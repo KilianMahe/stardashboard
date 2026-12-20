@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks release archives before publication. Fails (exit 1) when an archive holds a file of
-# .release-exclude or text matching a token pattern. Never prints the matching text itself.
+# .release-exclude, text matching a token pattern, or a private host name. Never prints the matching
+# text itself.
 #
 #   tools/release/check.sh <archive.zip>...
 set -euo pipefail
@@ -30,6 +31,12 @@ for archive in "$@"; do
       failed=1
     done < <(grep -rIlE -e "$pattern" "$work" || true)
   done
+  for pattern in "${PRIVATE_PATTERNS[@]}"; do
+    while IFS= read -r file; do
+      echo "::error::$(basename "$archive"): hôte privé nommé dans ${file#"$work"/}"
+      failed=1
+    done < <(grep -rIliE -e "$pattern" "$work" || true)
+  done
   rm -rf "$work"
   echo "$(basename "$archive") : $count fichiers vérifiés"
 done
@@ -38,4 +45,4 @@ if [[ $failed -ne 0 ]]; then
   echo "Release bloquée : voir les erreurs ci-dessus." >&2
   exit 1
 fi
-echo "Archives conformes à .release-exclude, aucun motif de jeton."
+echo "Archives conformes à .release-exclude, aucun motif de jeton ni hôte privé."

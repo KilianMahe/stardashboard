@@ -41,3 +41,9 @@ TOKEN_PATTERNS=(
   '[Aa]uthorization:[[:space:]]*(token|[Bb]earer)[[:space:]]+[A-Za-z0-9_.-]{16,}'
   'https?://[^/[:space:]:@]+:[^/[:space:]@]{8,}@'
 )
+
+# Private hosts of the development (git server, tracker): never named in what is published.
+# Matched case-insensitively; a match blocks the publication.
+PRIVATE_PATTERNS=(
+  'naroner\.fr'
+)

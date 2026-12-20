@@ -22,6 +22,7 @@ make_zip clean 'README.md=ok' 'web/src/main.ts=export {}'
 make_zip claude 'README.md=ok' 'CLAUDE.md=notes'
 make_zip skill 'README.md=ok' '.claude/skills/x/SKILL.md=x'
 make_zip token 'README.md=ok' "web/src/config.ts=const t = '$fake'"
+make_zip host 'README.md=ok' "docs/a.md=see https://git.NARONER"".fr/x"
 make_zip url 'README.md=ok' "docs/a.md=https://user:$(printf 'b%.0s' {1..12})@example.invalid/repo.git"
 
 expect() { # <status> <zip>
@@ -44,3 +45,4 @@ expect 1 claude
 expect 1 skill
 expect 1 token
 expect 1 url
+expect 1 host

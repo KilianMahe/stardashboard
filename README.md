@@ -1,27 +1,115 @@
 # StarDashboard
 
-Tableau de bord MFD (écrans multifonctions) pour **Star Citizen**, affiché dans un navigateur sur un
-écran secondaire. Il lit la télémétrie locale du jeu et s'adapte automatiquement à ce que fait le
-joueur : à pied, aux commandes d'un vaisseau, en tourelle ou en minage.
-
-> **Projet indépendant et non officiel, non affilié à Cloud Imperium Games.**
-> Star Citizen®, Roberts Space Industries® et Cloud Imperium® sont des marques de Cloud Imperium
-> Rights LLC et Cloud Imperium Rights Ltd. StarDashboard est gratuit et n'est ni approuvé ni soutenu
-> par Cloud Imperium Games.
+> **English summary.** StarDashboard is a free, unofficial dashboard for **Star Citizen**. It turns a
+> second screen into multi-function displays (MFD) fed by the game's official local telemetry. Its
+> views follow what you are doing: on foot, piloting, crewing a turret, mining. Game actions (power,
+> flight mode, landing gear, doors, ATC requests…) can be triggered with one click each. A small
+> Windows program (`sd-bridge.exe`) connects to the game and serves the dashboard at
+> <http://127.0.0.1:2943>; your data never leaves your computer.
 >
 > This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space
 > Industries or Cloud Imperium Games.
 
-## Statut
+Tableau de bord MFD (écrans multifonctions) pour **Star Citizen**, à afficher dans un navigateur sur
+un écran secondaire, une tablette ou un second PC. Il lit la télémétrie officielle du jeu, sur votre
+machine, et adapte son affichage à ce que vous faites.
 
-En développement, lot 0 (socle du dépôt et CI). Aucune version utilisable pour l'instant.
+![Vue Pilote](docs/captures/pilote-1920x1080.png)
 
-## But
+## Ce que fait StarDashboard
 
-- Afficher en temps réel les données de télémétrie du jeu dans un style MFD.
-- Basculer automatiquement entre quatre vues : **À pied**, **Pilote**, **Équipage / tourelle**, **Minage**.
-- Permettre de créer ses propres écrans dans un éditeur, puis de les exporter et de les importer en JSON.
-- Déclencher des actions du jeu par un clic, sans aucune automatisation.
+- **Quatre vues qui basculent seules** selon la situation du joueur, avec un anti-rebond pour éviter
+  le clignotement :
+  - **À pied** : santé, pouls, faim, soif, silhouette biométrique, environnement (oxygène,
+    température, gravité), casque, effets et conditions, lieu, contrat suivi, solde.
+  - **Pilote** : vaisseau et mode maître (NAV, SCM, quantique), vitesse, altitudes, vitesse
+    verticale, cap et facteur G, armement et contre-mesures, boucliers et coque, saut quantique,
+    carburant hydrogène et quantique, alarmes, état de vos vitaux et de votre contrat.
+  - **Équipage / tourelle** et **Opérateur / minage** : les données utiles au poste occupé.
+- **Boutons d'action, un clic = une action** : puissance (vaisseau, moteurs, boucliers, armes), mode
+  de vol et réglages IFCS, train, VTOL, feux, portes, demandes ATC (hangar et zone cargo), casque.
+  Rien n'est jamais déclenché tout seul : pas de macro, pas d'automatisme.
+- **Barre d'état** : shard, heure de l'univers, ping, images par seconde du client et du serveur.
+- **Raccourcis** : `1` à `4` choisissent la vue, `A` ou `0` revient au mode automatique, `F` passe en
+  plein écran, `S` ouvre le panneau Session.
+- **Écrans décrits en JSON** versionné et validé ; l'éditeur d'écrans avec import et export arrive
+  dans une prochaine version.
+- **Vos données restent chez vous** : le pont n'écoute que sur `127.0.0.1` et n'envoie rien vers
+  aucun serveur.
+
+## Aperçus
+
+Captures prises en mode démo (données simulées).
+
+| À pied                                         | Équipage / tourelle                               |
+| ---------------------------------------------- | ------------------------------------------------- |
+| ![Vue À pied](docs/captures/a-pied-1920x1080.png) | ![Vue Équipage](docs/captures/equipage-1920x1080.png) |
+| **Opérateur / minage**                         | **Pilote**                                        |
+| ![Vue Opérateur](docs/captures/operateur-1920x1080.png) | ![Vue Pilote](docs/captures/pilote-1920x1080.png) |
+
+## Installation
+
+1. Téléchargez `stardashboard-<version>-windows-x64.zip` depuis la page
+   [Releases](../../releases) et, si vous le souhaitez, vérifiez-le avec `SHA256SUMS`.
+2. Décompressez l'archive où vous voulez : `sd-bridge.exe` n'a besoin d'aucune installation.
+3. Activez la télémétrie dans Star Citizen (voir ci-dessous).
+4. Lancez `sd-bridge.exe`, puis ouvrez <http://127.0.0.1:2943> dans un navigateur.
+
+Le pont lit lui-même la passphrase de la télémétrie dans votre profil de jeu ; vous n'avez rien à
+copier. Il se reconnecte seul quand le jeu redémarre.
+
+### Activer la télémétrie dans le jeu
+
+Le service de télémétrie est désactivé par défaut. Dans le jeu, ouvrez **Options > Comms, FOIP, VR &
+Head Tracking**, tout en bas de la liste :
+
+- **Game Telemetry** : **Yes** ;
+- **Game Telemetry Actions** : **Yes**, pour que les boutons d'action fonctionnent (facultatif) ;
+- **Game Telemetry Debug Info** : **Yes**, pour afficher ping et images par seconde (facultatif).
+
+Ou ajoutez ces lignes au fichier `user.cfg` du dossier du jeu (par exemple `LIVE\user.cfg`) :
+
+```
+server.game.telemetry.enabled = 1
+server.game.telemetry.trigger.actions.enabled = 1
+server.game.telemetry.debug.displayinfo = 1
+```
+
+Laissez **Local Services Access** sur **Local Only** : le pont tourne sur le même PC que le jeu.
+
+## Options du pont
+
+```
+sd-bridge.exe [options]
+```
+
+| Option              | Effet                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `--demo`            | Joue une session simulée (à pied, vol, saut quantique, minage, tourelle) sans le jeu.     |
+| `--port <port>`     | Port du tableau de bord (2943 par défaut).                                                |
+| `--lan`             | Ouvre le tableau de bord au réseau local (tablette, autre PC). Désactivé par défaut.       |
+| `--record <fichier>` | Enregistre les trames du jeu dans un fichier, pour les rejouer plus tard.                |
+| `--replay <fichier>` | Rejoue en boucle un fichier enregistré avec `--record`, à la place du jeu.               |
+| `--game-addr <adresse>` | Adresse du service de télémétrie du jeu (`127.0.0.1:2942` par défaut).                    |
+| `--game-dir <dossier>` | Dossier d'installation de Star Citizen, s'il n'est pas à l'emplacement par défaut.  |
+
+`--lan` rend vos données lisibles par tout appareil du réseau : ne l'utilisez que chez vous, sur un
+réseau de confiance (voir [docs/securite-reseau.md](docs/securite-reseau.md)). Un fichier
+`--record` contient ce que le jeu envoie (nom du joueur, lieu, contrat) : ne le partagez pas sans
+l'avoir relu.
+
+## Compiler depuis les sources
+
+Prérequis : Rust 1.93 (`rust-toolchain.toml`), Node.js 26 et pnpm, `protoc`.
+
+```
+cd web && pnpm install && pnpm build          # interface, embarquée ensuite dans le pont
+cd ../bridge && cargo build --release -p sd-bridge
+cargo run -p sd-bridge -- --demo              # http://127.0.0.1:2943 avec des données simulées
+```
+
+Tests : `cargo test` dans `bridge/`, `pnpm check && pnpm test` dans `web/`, `pnpm e2e` pour les tests
+Playwright sur le pont en mode démo.
 
 ## Architecture
 
@@ -29,46 +117,45 @@ En développement, lot 0 (socle du dépôt et CI). Aucune version utilisable pou
 Star Citizen ── gRPC 127.0.0.1:2942 ──▶ pont Rust (sd-bridge) ── WebSocket 127.0.0.1:2943 ──▶ navigateur
 ```
 
-- **Pont local en Rust** (tokio + axum) : se connecte au service gRPC de télémétrie du jeu, sert
+- **Pont local en Rust** (tokio + axum) : se connecte au service de télémétrie du jeu, sert
   l'interface web embarquée et pousse l'état au navigateur en WebSocket (`snapshot`, puis `delta`
-  à 20 Hz maximum). Il réutilise les crates `sc-telemetry-*` du SDK CIG.
+  à 20 Hz au plus). Il réutilise les crates `sc-telemetry-*` du SDK Star Citizen.
 - **Interface Svelte 5 + TypeScript + Vite** : widgets SVG style MFD, courbes uPlot, thèmes en
-  variables CSS.
-- **Écrans en JSON versionné** (`schemaVersion`), validés strictement à l'import.
-- Le pont n'écoute que sur `127.0.0.1` par défaut. L'ouverture au réseau local (`--lan`) est
-  désactivée par défaut et affiche un avertissement (voir [docs/securite-reseau.md](docs/securite-reseau.md)).
-- Un mode `--demo` utilise le serveur simulé du SDK : tout se développe et se teste sans le jeu.
-- `--record session.capture` enregistre les trames du jeu dans un fichier (format de capture du SDK) ;
-  `--replay session.capture` les rejoue en boucle à la place du jeu. Le fichier reste sur votre
-  machine et contient ce que le jeu envoie (nom du joueur, lieu, contrat) : ne le partagez pas sans
-  le relire.
+  variables CSS, polices sous licence OFL et icônes Lucide.
+- **Écrans en JSON versionné** (`schemaVersion`, schéma dans `schemas/`), validés strictement.
 
-## Organisation du dépôt
+| Dossier    | Contenu                                           |
+| ---------- | ------------------------------------------------- |
+| `bridge/`  | Pont local en Rust (workspace cargo)              |
+| `web/`     | Interface Svelte 5 + TypeScript + Vite            |
+| `schemas/` | Schémas JSON des écrans et des messages WebSocket |
+| `screens/` | Écrans par défaut                                 |
+| `tools/`   | Scripts de génération et d'empaquetage            |
+| `docs/`    | Documentation et captures                         |
 
-| Dossier    | Contenu                                                        |
-| ---------- | -------------------------------------------------------------- |
-| `bridge/`  | Pont local en Rust (workspace cargo)                           |
-| `web/`     | Interface Svelte 5 + TypeScript + Vite                         |
-| `schemas/` | Schémas JSON des écrans et des messages WebSocket              |
-| `screens/` | Écrans par défaut livrés avec l'application                    |
-| `tools/`   | Scripts de développement, de CI et de génération               |
-| `docs/`    | Documentation utilisateur et technique                         |
+## Règles respectées
 
-## Règles imposées par les conditions de CIG
-
-StarDashboard respecte les conditions des développeurs tiers de Star Citizen. En résumé :
+StarDashboard suit les conditions des développeurs tiers de Star Citizen :
 
 - **Aucun contenu de CIG** dans le dépôt ni dans les builds : ni icône, ni artwork, ni police.
-  Seules des polices sous licence OFL et des icônes libres sont utilisées.
-- **Un clic = une action** : une action du jeu n'est déclenchée que par un clic du joueur. Aucune
-  macro, aucune automatisation, aucune action déclenchée par une mise à jour de données.
+- **Un clic = une action** : une action du jeu n'est déclenchée que par un clic du joueur, jamais
+  par une macro ni par une mise à jour de données.
 - **Les données restent sur la machine du joueur** : aucun envoi vers un serveur, aucune
   télémétrie externe.
-- **Gratuit et non officiel** : le projet ne se présente jamais comme un produit de CIG.
+- **Gratuit et non officiel.**
 
-## Contribuer
+> **Projet indépendant et non officiel.** Star Citizen®, Roberts Space Industries® et Cloud
+> Imperium® sont des marques de Cloud Imperium Rights LLC et Cloud Imperium Rights Ltd.
+> StarDashboard est gratuit et n'est ni approuvé ni soutenu par Roberts Space Industries ou Cloud
+> Imperium Games.
+>
+> This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space
+> Industries or Cloud Imperium Games.
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+## Développement
+
+Le développement se fait sur un dépôt git privé. Ce dépôt GitHub reçoit le code publié et les
+[releases](../../releases).
 
 ## Licence
 
