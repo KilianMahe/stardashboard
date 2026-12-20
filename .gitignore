@@ -1,0 +1,39 @@
+# Rust
+target/
+**/*.rs.bk
+
+# Node / web
+node_modules/
+dist/
+.svelte-kit/
+.vite/
+coverage/
+playwright-report/
+test-results/
+e2e-results/
+e2e-report/
+
+# Secrets et configuration locale
+.env
+.env*
+!.env.example
+.claude/
+settings.local.json
+*.pem
+*.key
+
+# Journaux
+*.log
+logs/
+
+# Éditeurs et système
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Enregistrements de sessions du jeu (--record) : données personnelles du joueur
+*.capture

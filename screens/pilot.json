@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "id": "pilot",
+  "name": "Pilote",
+  "view": "pilot",
+  "grid": {
+    "columns": 12,
+    "rows": 8
+  },
+  "widgets": [
+    {
+      "type": "ship",
+      "x": 0,
+      "y": 0,
+      "w": 12,
+      "h": 1
+    },
+    {
+      "type": "airdata",
+      "x": 0,
+      "y": 1,
+      "w": 3,
+      "h": 2,
+      "title": "Vitesse et altitude",
+      "icon": "gauge"
+    },
+    {
+      "type": "attitude",
+      "x": 3,
+      "y": 1,
+      "w": 3,
+      "h": 2,
+      "title": "Cap et facteur G",
+      "icon": "compass"
+    },
+    {
+      "type": "pilot",
+      "x": 0,
+      "y": 3,
+      "w": 3,
+      "h": 2,
+      "title": "Pilote",
+      "icon": "user"
+    },
+    {
+      "type": "weapons",
+      "x": 6,
+      "y": 1,
+      "w": 3,
+      "h": 4,
+      "title": "Armement",
+      "icon": "swords"
+    },
+    {
+      "type": "defense",
+      "x": 9,
+      "y": 1,
+      "w": 3,
+      "h": 2,
+      "title": "Défense",
+      "icon": "shield"
+    },
+    {
+      "type": "powercontrols",
+      "x": 0,
+      "y": 5,
+      "w": 6,
+      "h": 2,
+      "title": "Puissance",
+      "icon": "power"
+    },
+    {
+      "type": "quantum",
+      "x": 3,
+      "y": 3,
+      "w": 3,
+      "h": 2,
+      "title": "Saut quantique",
+      "icon": "orbit"
+    },
+    {
+      "type": "fuel",
+      "x": 9,
+      "y": 3,
+      "w": 3,
+      "h": 2,
+      "title": "Carburant",
+      "icon": "fuel"
+    },
+    {
+      "type": "lamps",
+      "x": 9,
+      "y": 5,
+      "w": 3,
+      "h": 2,
+      "title": "Alarmes",
+      "icon": "bell",
+      "preset": "annunciators",
+      "columns": 5
+    },
+    {
+      "type": "flight",
+      "x": 6,
+      "y": 5,
+      "w": 3,
+      "h": 2,
+      "title": "Mode de vol",
+      "icon": "navigation"
+    },
+    {
+      "type": "switches",
+      "x": 0,
+      "y": 7,
+      "w": 3,
+      "h": 1,
+      "fields": [
+        "gear",
+        "vtol",
+        "lights"
+      ],
+      "labels": {
+        "gear": "Train",
+        "vtol": "VTOL",
+        "lights": "Feux"
+      },
+      "columns": 3
+    },
+    {
+      "type": "actions",
+      "x": 3,
+      "y": 7,
+      "w": 5,
+      "h": 1,
+      "buttons": [
+        {
+          "action": "v_open_all_doors",
+          "label": "Ouvrir portes",
+          "lit": {
+            "field": "doors_open",
+            "state": "OPENED"
+          }
+        },
+        {
+          "action": "v_close_all_doors",
+          "label": "Fermer portes",
+          "lit": {
+            "field": "doors_open",
+            "state": "CLOSED"
+          }
+        },
+        {
+          "action": "v_lock_all_doors",
+          "label": "Verrouiller",
+          "lit": {
+            "field": "doors_lock",
+            "state": "LOCKED"
+          }
+        },
+        {
+          "action": "v_unlock_all_doors",
+          "label": "Déverrouiller",
+          "lit": {
+            "field": "doors_lock",
+            "state": "UNLOCKED"
+          }
+        }
+      ],
+      "columns": 4
+    },
+    {
+      "type": "actions",
+      "x": 8,
+      "y": 7,
+      "w": 4,
+      "h": 1,
+      "buttons": [
+        {
+          "action": "v_atc_request",
+          "label": "ATC"
+        },
+        {
+          "action": "v_atc_loading_area_request",
+          "label": "ATC cargo"
+        }
+      ],
+      "columns": 2
+    }
+  ]
+}

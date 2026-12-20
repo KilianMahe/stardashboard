@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "id": "mining",
+  "name": "Opérateur",
+  "view": "mining",
+  "grid": {
+    "columns": 12,
+    "rows": 8
+  },
+  "widgets": [
+    {
+      "type": "ship",
+      "x": 0,
+      "y": 0,
+      "w": 9,
+      "h": 1
+    },
+    {
+      "type": "readout",
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "title": "Mode",
+      "field": "operator_mode",
+      "size": "md"
+    },
+    {
+      "type": "power",
+      "x": 0,
+      "y": 1,
+      "w": 6,
+      "h": 3,
+      "title": "Puissance",
+      "icon": "zap"
+    },
+    {
+      "type": "defense",
+      "x": 6,
+      "y": 1,
+      "w": 3,
+      "h": 3,
+      "title": "Défense",
+      "icon": "shield"
+    },
+    {
+      "type": "bar",
+      "x": 9,
+      "y": 1,
+      "w": 3,
+      "h": 2,
+      "title": "Hydrogène",
+      "field": "h2_fuel",
+      "label": "H₂",
+      "icon": "fuel"
+    },
+    {
+      "type": "journal",
+      "x": 9,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "title": "Journal",
+      "icon": "list"
+    },
+    {
+      "type": "curve",
+      "x": 0,
+      "y": 4,
+      "w": 6,
+      "h": 2,
+      "title": "Vitesse",
+      "field": "speed",
+      "window": 120,
+      "icon": "gauge"
+    },
+    {
+      "type": "location",
+      "x": 6,
+      "y": 4,
+      "w": 3,
+      "h": 2,
+      "title": "Position",
+      "icon": "map-pin"
+    },
+    {
+      "type": "lamps",
+      "x": 0,
+      "y": 6,
+      "w": 6,
+      "h": 2,
+      "title": "Alarmes",
+      "preset": "annunciators",
+      "columns": 5,
+      "icon": "bell"
+    },
+    {
+      "type": "switches",
+      "x": 6,
+      "y": 6,
+      "w": 6,
+      "h": 1,
+      "fields": [
+        "lights",
+        "pwr_all",
+        "light_amp"
+      ],
+      "labels": {
+        "lights": "Feux",
+        "pwr_all": "Énergie",
+        "light_amp": "Amplif."
+      },
+      "columns": 3
+    },
+    {
+      "type": "actions",
+      "x": 6,
+      "y": 7,
+      "w": 6,
+      "h": 1,
+      "buttons": [
+        {
+          "action": "v_open_all_doors",
+          "label": "Ouvrir portes",
+          "lit": {
+            "field": "doors_open",
+            "state": "OPENED"
+          }
+        },
+        {
+          "action": "v_close_all_doors",
+          "label": "Fermer portes",
+          "lit": {
+            "field": "doors_open",
+            "state": "CLOSED"
+          }
+        },
+        {
+          "action": "v_lock_all_doors",
+          "label": "Verrouiller",
+          "lit": {
+            "field": "doors_lock",
+            "state": "LOCKED"
+          }
+        },
+        {
+          "action": "v_unlock_all_doors",
+          "label": "Déverrouiller",
+          "lit": {
+            "field": "doors_lock",
+            "state": "UNLOCKED"
+          }
+        }
+      ],
+      "columns": 4
+    }
+  ]
+}

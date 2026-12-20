@@ -1,0 +1,61 @@
+// Rows of the debug page: every catalog field, plus fields the bridge sent that the catalog lacks.
+
+import { FIELDS } from './catalog'
+import type { Fields, RawValue } from './protocol'
+
+export interface DebugRow {
+  id: string
+  label: string
+  longLabel: string
+  unit: string
+  /** Proto path, or the name of the SDK extractor. */
+  source: string
+  /** `toggle` / `cycle` when the field drives a game action. */
+  action: string
+  received: boolean
+  raw: string
+  text: string
+}
+
+/** The raw value as compact JSON, `—` when there is none. */
+export function rawText(value: RawValue | undefined): string {
+  return value === undefined ? '—' : JSON.stringify(value)
+}
+
+/** One row per catalog field, then one per extra field (`sd.*`), filtered by `query`. */
+export function debugRows(fields: Fields, query = ''): DebugRow[] {
+  const rows: DebugRow[] = FIELDS.map((def) => {
+    const field = fields[def.id]
+    return {
+      id: def.id,
+      label: def.label,
+      longLabel: def.longLabel,
+      unit: 'unit' in def ? def.unit : '',
+      source: 'path' in def ? def.path : `extract:${def.extract}`,
+      action: def.access.kind === 'toggle' ? def.access.action : def.access.kind === 'cycle' ? `${def.access.forward} / ${def.access.back}` : '',
+      received: field !== undefined,
+      raw: rawText(field?.value),
+      text: field?.text ?? '',
+    }
+  })
+  const known = new Set(rows.map((row) => row.id))
+  for (const [id, field] of Object.entries(fields).sort(([a], [b]) => a.localeCompare(b))) {
+    if (known.has(id)) continue
+    rows.push({
+      id,
+      label: '',
+      longLabel: 'Champ du pont',
+      unit: '',
+      source: 'sd-bridge',
+      action: '',
+      received: true,
+      raw: rawText(field.value),
+      text: field.text,
+    })
+  }
+  const needle = query.trim().toLowerCase()
+  if (needle === '') return rows
+  return rows.filter((row) =>
+    [row.id, row.label, row.longLabel, row.source].some((part) => part.toLowerCase().includes(needle)),
+  )
+}

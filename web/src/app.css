@@ -1,0 +1,113 @@
+/* Default MFD theme. Every color and font is a CSS variable: a screen's theme overrides them
+   (see src/lib/theme.ts). Fonts: Saira Condensed (text) and Rajdhani (numbers), SIL OFL 1.1,
+   embedded from @fontsource, Latin subset. */
+
+@import '@fontsource/saira-condensed/latin-400.css';
+@import '@fontsource/saira-condensed/latin-500.css';
+@import '@fontsource/saira-condensed/latin-600.css';
+@import '@fontsource/saira-condensed/latin-700.css';
+@import '@fontsource/rajdhani/latin-500.css';
+@import '@fontsource/rajdhani/latin-600.css';
+@import '@fontsource/rajdhani/latin-700.css';
+
+:root {
+  /* Surfaces */
+  --sd-bg: #050b16;
+  --sd-bg-glow: #0c2340;
+  --sd-nav: rgb(6 14 28 / 85%);
+  --sd-panel-top: #0c1b31;
+  --sd-panel-bottom: #08142a;
+  --sd-control: #0a1729;
+  --sd-control-active: #0f2c4d;
+  --sd-track: #16304f;
+  --sd-line: #1a3354;
+
+  /* Text */
+  --sd-fg: #e6f1ff;
+  --sd-label: #b9d3ef;
+  --sd-dim: #8fb0d4;
+  --sd-muted: #5f8fbf;
+
+  /* States */
+  --sd-accent: #39b6ff;
+  --sd-ok: #3ddc97;
+  --sd-warn: #f5a524;
+  --sd-danger: #ff5a6a;
+  --sd-critical: #ff2d55;
+
+  /* Type and shape */
+  --sd-font: 'Saira Condensed', 'Arial Narrow', sans-serif;
+  --sd-font-num: 'Rajdhani', 'Saira Condensed', sans-serif;
+  --sd-radius: 6px;
+  --sd-radius-control: 5px;
+  --sd-gap: 10px;
+
+  color-scheme: dark;
+  font-family: var(--sd-font);
+  font-size: 16px;
+  background: var(--sd-bg);
+  color: var(--sd-fg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: radial-gradient(ellipse at 50% 0%, var(--sd-bg-glow) 0%, var(--sd-bg) 60%) fixed;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+a {
+  color: var(--sd-dim);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--sd-fg);
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sd-accent);
+  outline-offset: 2px;
+}
+
+/* Numbers: fixed-width digits so values do not jitter. */
+.sd-num {
+  font-family: var(--sd-font-num);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes sd-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,236 @@
+<script lang="ts" module>
+  const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+  /** The ship name without a trailing type that repeats the vehicle type ("Railen - Spaceship"). */
+  export function shipName(name: string, type: string): string {
+    const match = /^(.*\S)\s*[-–—]\s*([^-–—]+)$/.exec(name.trim())
+    if (match && type && squash(match[2]!) === squash(type)) return match[1]!
+    return name.trim()
+  }
+</script>
+
+<script lang="ts">
+  import { isOn, stateName, text } from '../catalog'
+  import type { Fields } from '../protocol'
+  import Icon from '../ui/Icon.svelte'
+  import { masterMode } from './mode'
+
+  /** The ship: manufacturer and name, class, then landing, gear, VTOL and master mode at a glance. */
+  let { fields }: { fields: Fields } = $props()
+
+  const value = (id: string) => (fields[id] ? text(fields[id]) : '')
+  const name = $derived(shipName(value('veh_name'), value('veh_type')))
+  const maker = $derived(value('veh_manufacturer'))
+  const kind = $derived([value('veh_class'), value('veh_type')].filter(Boolean).join(' · '))
+
+  const MOVING: Record<string, string> = { DEPLOYED: 'Sorti', RETRACTED: 'Rentré', DEPLOYING: 'Sortie…', RETRACTING: 'Rentrée…' }
+  const moving = (id: string) => {
+    const state = stateName(fields[id]?.value)
+    return state ? (MOVING[state] ?? null) : null
+  }
+  const mode = $derived(masterMode(fields))
+
+  const chips = $derived(
+    [
+      fields.is_landed && { label: isOn(fields.is_landed.value) ? 'Posé' : 'En vol', on: !isOn(fields.is_landed.value) },
+      moving('gear') && { label: `Train ${moving('gear')!.toLowerCase()}`, on: stateName(fields.gear?.value) === 'DEPLOYED' },
+      moving('vtol') && { label: `VTOL ${moving('vtol')!.toLowerCase()}`, on: stateName(fields.vtol?.value) === 'DEPLOYED' },
+      moving('transformation') && { label: `Transformation ${moving('transformation')!.toLowerCase()}`, on: false },
+    ].filter((chip): chip is { label: string; on: boolean } => Boolean(chip)),
+  )
+</script>
+
+<div class="host">
+  <div class="ship">
+    <span class="icon"><Icon name="rocket" size="100%" stroke={1.5} /></span>
+    <div class="names">
+      {#if maker}<span class="maker" title={maker}>{maker}</span>{/if}
+      <span class="name" title={name}>{name || 'Aucun vaisseau'}</span>
+      {#if kind || chips.length}
+        <div class="line">
+          {#if kind}<span class="kind" title={kind}>{kind}</span>{/if}
+          {#if chips.length}
+            <ul class="chips">
+              {#each chips as chip (chip.label)}
+                <li data-on={chip.on}>{chip.label}</li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+      {/if}
+    </div>
+    {#if mode}
+      <div class="mode" data-kind={mode.kind} data-ready={mode.ready} role="status" aria-label="Mode maître">
+        <span class="mode-name">{mode.name}</span>
+        <span class="mode-detail">{mode.detail}</span>
+      </div>
+    {/if}
+  </div>
+</div>
+
+<style>
+  /*
+   * Icon, names and master mode side by side; the names column never gets narrower than it can be
+   * read: in a narrow cell the master mode goes under it. Each name stays on one line (smaller
+   * font, then an ellipsis with the full name as a tooltip); the state chips keep their pill shape
+   * and wrap between themselves.
+   */
+  .host {
+    container-type: inline-size;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .ship {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'icon names mode';
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 6px;
+    min-width: 0;
+    height: 100%;
+  }
+
+  @container (max-width: 520px) {
+    .ship {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        'icon names'
+        'mode mode';
+      align-content: center;
+    }
+
+    .ship .mode {
+      flex-direction: row;
+      gap: 10px;
+      justify-self: stretch;
+    }
+  }
+
+  .icon {
+    grid-area: icon;
+    flex: none;
+    display: flex;
+    width: clamp(28px, 7cqi, 48px);
+    height: clamp(28px, 7cqi, 48px);
+    color: var(--sd-accent);
+  }
+
+  .names {
+    grid-area: names;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.15;
+  }
+
+  .maker,
+  .kind {
+    overflow: hidden;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--sd-label);
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .kind {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .name {
+    overflow: hidden;
+    font-size: clamp(16px, 4.5cqi, 30px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    min-width: 0;
+    margin-top: 3px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chips li {
+    flex-shrink: 0;
+    padding: 1px 9px;
+    border: 1px solid var(--sd-line);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    color: var(--sd-dim);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .chips [data-on='true'] {
+    border-color: var(--sd-accent);
+    color: var(--sd-accent);
+  }
+
+  .mode {
+    --tone: var(--sd-accent);
+
+    grid-area: mode;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 9em;
+    padding: 2px 14px;
+    border: 2px solid var(--tone);
+    border-radius: var(--sd-radius-control);
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    color: var(--tone);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .mode[data-kind='scm'] {
+    --tone: var(--sd-ok);
+  }
+
+  .mode[data-kind='stealth'] {
+    --tone: var(--sd-dim);
+  }
+
+  .mode[data-kind='quantum'] {
+    --tone: var(--sd-quantum, #b48cff);
+  }
+
+  .mode[data-ready='false'] {
+    border-style: dashed;
+  }
+
+  .mode-name {
+    font-size: clamp(18px, 3.4cqi, 28px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+
+  .mode-detail {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+</style>

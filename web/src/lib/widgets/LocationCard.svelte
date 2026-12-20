@@ -1,0 +1,118 @@
+<script lang="ts">
+  import { isOn } from '../catalog'
+  import type { Fields } from '../protocol'
+  import { reading } from './reading'
+
+  /** Where the player is: system › body, local place, armistice zone, jurisdiction, CrimeStat. */
+  let { fields }: { fields: Fields } = $props()
+
+  const path = $derived(fields['sd.location_path']?.text ?? fields['location_system']?.text ?? '')
+  const parents = $derived(path.split(' › ').slice(0, -1).join(' › ').toUpperCase())
+  const place = $derived(fields['location']?.text ?? '—')
+  const armistice = $derived(isOn(fields['armistice_zone']?.value))
+  const jurisdiction = $derived(fields['jurisdiction']?.text)
+  const crime = $derived(reading(fields, 'crime_stat', { high: { warning: 1, danger: 3, critical: 5 } }))
+  const level = $derived(Math.max(0, Math.min(5, Math.round(crime.value ?? 0))))
+</script>
+
+<div class="location">
+  {#if parents}<div class="parents">{parents}</div>{/if}
+  <div class="place">{place}</div>
+  <div class="tags">
+    {#if armistice}<span class="tag ok">ZONE D’ARMISTICE</span>{/if}
+    {#if jurisdiction}<span class="tag">JURIDICTION · {jurisdiction.toUpperCase()}</span>{/if}
+  </div>
+  <div class="crime" data-severity={crime.severity}>
+    <span class="label">CRIMESTAT</span>
+    <span class="pips" aria-hidden="true">
+      {#each [1, 2, 3, 4, 5] as pip (pip)}<span class="pip" data-on={pip <= level}></span>{/each}
+    </span>
+    <span class="sd-num value">{crime.display}</span>
+  </div>
+</div>
+
+<style>
+  .location {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .parents {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--sd-dim);
+  }
+
+  .place {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    padding: 3px 8px;
+    border: 1px solid var(--sd-line);
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--sd-label);
+  }
+
+  .tag.ok {
+    border-color: var(--sd-ok);
+    color: var(--sd-ok);
+  }
+
+  .crime {
+    --tone: var(--sd-ok);
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .crime[data-severity='warning'] {
+    --tone: var(--sd-warn);
+  }
+
+  .crime[data-severity='danger'],
+  .crime[data-severity='critical'] {
+    --tone: var(--sd-danger);
+  }
+
+  .label {
+    flex: 1;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--sd-dim);
+  }
+
+  .pips {
+    display: flex;
+    gap: 3px;
+  }
+
+  .pip {
+    width: 14px;
+    height: 8px;
+    border-radius: 1px;
+    background: var(--sd-track);
+  }
+
+  .pip[data-on='true'] {
+    background: var(--tone);
+  }
+
+  .value {
+    font-size: 18px;
+    color: var(--tone);
+  }
+</style>

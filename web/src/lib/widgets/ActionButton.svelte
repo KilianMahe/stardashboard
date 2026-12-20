@@ -1,0 +1,170 @@
+<script lang="ts">
+  import type { ActionStatus } from '../protocol'
+  import { type ActionPort, actionMessage } from './action'
+
+  /**
+   * A button that fires one game action per click. It never repeats, never fires on its own and
+   * ignores clicks while the previous one is in flight.
+   */
+  interface Props {
+    port: ActionPort
+    action: string
+    label: string
+    /** `active` lights the button, for a switch that shows its state. */
+    active?: boolean | null
+    tone?: 'accent' | 'warn' | 'danger'
+    /** The game reports the setting missing on this vehicle. */
+    unavailable?: boolean
+  }
+
+  let { port, action, label, active = null, tone = 'accent', unavailable = false }: Props = $props()
+
+  let busy = $state(false)
+  let outcome: ActionStatus | null = $state(null)
+  let clear: ReturnType<typeof setTimeout> | undefined
+  const listed = $derived(port.canTrigger(action))
+  const enabled = $derived(listed && !unavailable)
+  /** Why the button is greyed out, shown under its label. */
+  const reason = $derived(!listed ? 'Hors liste du jeu' : unavailable ? 'Absent du vaisseau' : null)
+
+  async function click(): Promise<void> {
+    if (busy || !enabled) return
+    busy = true
+    clearTimeout(clear)
+    outcome = await port.trigger(action)
+    busy = false
+    clear = setTimeout(() => (outcome = null), outcome === 'ok' ? 1500 : 4000)
+  }
+</script>
+
+<button
+  type="button"
+  class="action"
+  data-tone={tone}
+  data-active={active}
+  data-outcome={outcome}
+  aria-pressed={active ?? undefined}
+  disabled={!enabled}
+  aria-busy={busy}
+  title={outcome
+    ? `${action} : ${actionMessage(outcome)}`
+    : !listed
+      ? `${action} : le jeu ne propose pas cette action en ce moment`
+      : unavailable
+        ? `${action} : réglage absent de ce vaisseau`
+        : action}
+  onclick={click}
+>
+  <span class="led" aria-hidden="true" data-shown={active !== null}></span>
+  <span class="label">{label}</span>
+  {#if outcome}
+    <span class="outcome" role="status">{actionMessage(outcome)}</span>
+  {:else if reason}
+    <span class="outcome reason">{reason}</span>
+  {:else}
+    <span class="outcome" aria-hidden="true"></span>
+  {/if}
+</button>
+
+<style>
+  .action {
+    --tone: var(--sd-accent);
+
+    /* Every button has the same size: the LED and the outcome line keep their row even when empty,
+       and the label stays on one line. */
+    display: inline-grid;
+    grid-template-rows: 6px minmax(0, 1fr) 10px;
+    justify-items: center;
+    align-items: center;
+    row-gap: 1px;
+    height: var(--sd-button-height, 44px);
+    min-width: 0;
+    padding: 4px 8px;
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-radius-control);
+    background: var(--sd-control);
+    color: var(--sd-fg);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background 0.1s,
+      border-color 0.1s;
+  }
+
+  [data-tone='warn'] {
+    --tone: var(--sd-warn);
+  }
+
+  [data-tone='danger'] {
+    --tone: var(--sd-danger);
+  }
+
+  .action:hover:enabled {
+    border-color: var(--tone);
+  }
+
+  .action:active:enabled {
+    background: var(--sd-control-active);
+  }
+
+  .action:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  [data-active='true'] {
+    border-color: var(--tone);
+    background: var(--sd-control-active);
+    box-shadow: inset 0 -2px 0 var(--tone);
+  }
+
+  .label,
+  .outcome {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .led[data-shown='false'] {
+    visibility: hidden;
+  }
+
+  .led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sd-track);
+  }
+
+  [data-active='true'] .led {
+    background: var(--tone);
+    box-shadow: 0 0 6px var(--tone);
+  }
+
+  [data-outcome='ok'] {
+    border-color: var(--sd-ok);
+  }
+
+  [data-outcome]:not([data-outcome='ok']) {
+    border-color: var(--sd-warn);
+  }
+
+  .outcome {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    color: var(--sd-warn);
+  }
+
+  [data-outcome='ok'] .outcome {
+    color: var(--sd-ok);
+  }
+
+  .reason {
+    color: var(--sd-muted);
+  }
+</style>

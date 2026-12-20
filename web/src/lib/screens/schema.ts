@@ -1,0 +1,150 @@
+// Screens: a grid of widgets, saved as versioned JSON that players export and import. Every
+// imported screen goes through `parseScreen`: unknown keys, unknown widgets, unknown fields and
+// anything that is not a plain value are refused.
+
+import * as z from 'zod'
+import { fieldDef, isFieldId } from '../catalog'
+import { THEME_VARIABLES, isColor } from '../theme'
+import { ICON_NAMES } from '../ui/icons'
+import { VIEWS, type ViewId } from '../views.svelte'
+
+/** Version of the screen format. Bumped on every incompatible change. */
+export const SCHEMA_VERSION = 1
+
+const MAX_GRID = 24
+const MAX_WIDGETS = 64
+
+/** A field of the catalog, or one the bridge adds (`sd.*`). */
+const fieldId = z
+  .string()
+  .max(64)
+  .refine((id) => isFieldId(id) || /^sd\.[a-z_]+$/.test(id), { error: (iss) => `champ inconnu : ${String(iss.input)}` })
+
+/** A field the player can switch from the dashboard (toggle or cycle). */
+const switchId = z.string().refine((id) => ['toggle', 'cycle'].includes(fieldDef(id)?.access.kind ?? ''), {
+  error: (iss) => `champ non commutable : ${String(iss.input)}`,
+})
+
+const label = z.string().min(1).max(40)
+const icon = z.enum(ICON_NAMES)
+const color = z.string().refine(isColor, { error: 'couleur hexadécimale attendue (#rrggbb)' })
+const limits = z.strictObject({ warning: z.number().optional(), danger: z.number().optional(), critical: z.number().optional() })
+const range = { min: z.number().optional(), max: z.number().optional() }
+const thresholds = { low: limits.optional(), high: limits.optional() }
+
+const themeShape = Object.fromEntries(Object.keys(THEME_VARIABLES).map((name) => [name, color.optional()])) as Record<
+  keyof typeof THEME_VARIABLES,
+  z.ZodOptional<typeof color>
+>
+const theme = z.strictObject(themeShape)
+
+const place = {
+  x: z.int().min(0).max(MAX_GRID - 1),
+  y: z.int().min(0).max(MAX_GRID - 1),
+  w: z.int().min(1).max(MAX_GRID),
+  h: z.int().min(1).max(MAX_GRID),
+  /** Title of the panel around the widget; no panel without it. */
+  title: label.optional(),
+  tone: z.enum(['accent', 'ok', 'warn', 'danger']).optional(),
+  /** Icon before the panel title. */
+  icon: icon.optional(),
+}
+
+const vitalItem = z.strictObject({ field: fieldId, label: label.optional(), icon: icon.optional(), ...range, ...thresholds })
+
+const widget = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('vitals'), ...place, items: z.array(vitalItem).min(1).max(6) }),
+  z.strictObject({ type: z.literal('biometrics'), ...place }),
+  z.strictObject({ type: z.literal('ship'), ...place }),
+  z.strictObject({ type: z.literal('power'), ...place }),
+  z.strictObject({ type: z.literal('journal'), ...place }),
+  z.strictObject({ type: z.literal('fuel'), ...place }),
+  z.strictObject({ type: z.literal('airdata'), ...place }),
+  z.strictObject({ type: z.literal('attitude'), ...place }),
+  z.strictObject({ type: z.literal('pilot'), ...place }),
+  z.strictObject({ type: z.literal('powercontrols'), ...place }),
+  z.strictObject({ type: z.literal('flight'), ...place }),
+  z.strictObject({ type: z.literal('helmet'), ...place }),
+  z.strictObject({ type: z.literal('defense'), ...place }),
+  z.strictObject({ type: z.literal('conditions'), ...place }),
+  z.strictObject({ type: z.literal('readout'), ...place, field: fieldId, label: label.optional(), symbol: icon.optional(), size: z.enum(['sm', 'md', 'lg']).optional(), precision: z.int().min(0).max(4).optional(), ...thresholds }),
+  z.strictObject({ type: z.literal('bar'), ...place, field: fieldId, label: label.optional(), orientation: z.enum(['horizontal', 'vertical']).optional(), ...range, ...thresholds }),
+  z.strictObject({ type: z.literal('ring'), ...place, field: fieldId, label: label.optional(), size: z.int().min(48).max(320).optional(), ...range, ...thresholds }),
+  z.strictObject({ type: z.literal('tape'), ...place, field: fieldId, label: label.optional(), step: z.number().positive().optional(), majorEvery: z.int().min(1).max(20).optional(), span: z.number().positive().optional(), side: z.enum(['left', 'right']).optional() }),
+  z.strictObject({ type: z.literal('compass'), ...place, field: fieldId.optional() }),
+  z.strictObject({ type: z.literal('vario'), ...place, field: fieldId.optional(), range: z.number().positive().optional() }),
+  z.strictObject({ type: z.literal('gmeter'), ...place, range: z.number().positive().optional() }),
+  z.strictObject({ type: z.literal('lamps'), ...place, preset: z.enum(['annunciators', 'power']).optional(), fields: z.array(fieldId).max(32).optional(), columns: z.int().min(1).max(10).optional() }),
+  z.strictObject({ type: z.literal('shields'), ...place }),
+  z.strictObject({ type: z.literal('weapons'), ...place }),
+  z.strictObject({ type: z.literal('location'), ...place }),
+  z.strictObject({ type: z.literal('contract'), ...place }),
+  z.strictObject({ type: z.literal('quantum'), ...place }),
+  z.strictObject({ type: z.literal('curve'), ...place, field: fieldId, label: label.optional(), window: z.int().min(5).max(600).optional(), ...range, color: z.enum(['accent', 'ok', 'warn', 'danger']).optional() }),
+  z.strictObject({ type: z.literal('switches'), ...place, fields: z.array(switchId).min(1).max(16), labels: z.record(z.string(), label).optional(), columns: z.int().min(1).max(8).optional() }),
+  z.strictObject({
+    type: z.literal('actions'),
+    ...place,
+    buttons: z
+      .array(
+        z.strictObject({
+          action: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/),
+          label,
+          tone: z.enum(['accent', 'warn', 'danger']).optional(),
+          /** Lights the button while the field is in this state (the game's state name). */
+          lit: z.strictObject({ field: fieldId, state: z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/) }).optional(),
+        }),
+      )
+      .min(1)
+      .max(16),
+    columns: z.int().min(1).max(8).optional(),
+  }),
+])
+
+export const screenSchema = z
+  .strictObject({
+    schemaVersion: z.literal(SCHEMA_VERSION),
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/),
+    name: label,
+    /** The view this screen shows in AUTO. */
+    view: z.enum(VIEWS.map((v) => v.id) as [ViewId, ...ViewId[]]).optional(),
+    theme: theme.optional(),
+    grid: z.strictObject({ columns: z.int().min(1).max(MAX_GRID), rows: z.int().min(1).max(MAX_GRID) }),
+    widgets: z.array(widget).max(MAX_WIDGETS),
+  })
+  .superRefine((screen, ctx) => {
+    screen.widgets.forEach((w, i) => {
+      if (w.x + w.w > screen.grid.columns || w.y + w.h > screen.grid.rows) {
+        ctx.addIssue({ code: 'custom', message: 'le widget dépasse de la grille', path: ['widgets', i] })
+      }
+    })
+  })
+
+export type Screen = z.infer<typeof screenSchema>
+export type Widget = Screen['widgets'][number]
+export type WidgetType = Widget['type']
+
+export type ParseResult = { ok: true; screen: Screen } | { ok: false; errors: string[] }
+
+/** Validates a screen (parsed JSON or text). */
+export function parseScreen(input: unknown): ParseResult {
+  let data = input
+  if (typeof input === 'string') {
+    try {
+      data = JSON.parse(input)
+    } catch {
+      return { ok: false, errors: ['JSON invalide'] }
+    }
+  }
+  const result = screenSchema.safeParse(data)
+  if (result.success) return { ok: true, screen: result.data }
+  return {
+    ok: false,
+    errors: result.error.issues.slice(0, 20).map((issue) => `${issue.path.join('.') || '(écran)'} : ${issue.message}`),
+  }
+}
+
+/** The JSON Schema of the screen format, for `schemas/screen.schema.json`. */
+export function screenJsonSchema(): object {
+  return z.toJSONSchema(screenSchema, { unrepresentable: 'any' })
+}

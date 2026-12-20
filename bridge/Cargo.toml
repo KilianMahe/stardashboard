@@ -1,0 +1,47 @@
+[workspace]
+resolver = "3"
+members = ["crates/sd-core", "crates/sd-bridge"]
+# The Star Citizen SDK copy is its own workspace, under the CIG licence (see vendor/starcitizen-sdk).
+exclude = ["vendor/starcitizen-sdk"]
+
+[workspace.package]
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.93"
+license = "MIT OR Apache-2.0"
+repository = "https://git.naroner.fr/naroner/StarDashboard"
+publish = false
+
+[workspace.dependencies]
+sd-core = { path = "crates/sd-core" }
+
+axum = { version = "0.8", features = ["ws"] }
+clap = { version = "4.6", features = ["derive"] }
+mime_guess = "2"
+quick-xml = "0.42"
+rust-embed = "8.14"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
+tokio-tungstenite = "0.30"
+futures-util = "0.3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Star Citizen SDK, tag sc-5.0.4 (vendored).
+sc-telemetry-client = { path = "vendor/starcitizen-sdk/crates/sc-telemetry-client" }
+sc-telemetry-mock = { path = "vendor/starcitizen-sdk/crates/sc-telemetry-mock" }
+sc-telemetry-proto = { path = "vendor/starcitizen-sdk/crates/sc-telemetry-proto" }
+sc-field-catalog = { path = "vendor/starcitizen-sdk/crates/sc-field-catalog" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "id": "on-foot",
+  "name": "À pied",
+  "view": "on_foot",
+  "grid": {
+    "columns": 12,
+    "rows": 8
+  },
+  "widgets": [
+    {
+      "type": "vitals",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 3,
+      "title": "Vitaux",
+      "icon": "heart-pulse",
+      "items": [
+        {
+          "field": "health",
+          "label": "Santé"
+        },
+        {
+          "field": "oxygen",
+          "label": "Oxygène"
+        },
+        {
+          "field": "body_temp",
+          "label": "Température",
+          "min": 30,
+          "max": 42
+        }
+      ]
+    },
+    {
+      "type": "biometrics",
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 5,
+      "title": "Biométrie",
+      "icon": "user"
+    },
+    {
+      "type": "vitals",
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "title": "Besoins",
+      "icon": "utensils",
+      "items": [
+        {
+          "field": "hunger",
+          "label": "Faim"
+        },
+        {
+          "field": "thirst",
+          "label": "Soif"
+        }
+      ]
+    },
+    {
+      "type": "vitals",
+      "x": 0,
+      "y": 3,
+      "w": 6,
+      "h": 3,
+      "title": "Environnement",
+      "icon": "globe",
+      "items": [
+        {
+          "field": "gravity",
+          "label": "Gravité",
+          "min": 0,
+          "max": 2
+        },
+        {
+          "field": "pressure",
+          "label": "Pression",
+          "min": 0,
+          "max": 1200
+        },
+        {
+          "field": "ambient_radiation",
+          "label": "Radiations",
+          "min": 0,
+          "max": 2
+        },
+        {
+          "field": "ext_temp",
+          "label": "Ext.",
+          "min": -60,
+          "max": 60
+        }
+      ]
+    },
+    {
+      "type": "conditions",
+      "x": 9,
+      "y": 3,
+      "w": 3,
+      "h": 2,
+      "title": "Conditions et effets",
+      "icon": "sparkles"
+    },
+    {
+      "type": "readout",
+      "x": 6,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "title": "Solde",
+      "field": "uec"
+    },
+    {
+      "type": "helmet",
+      "x": 9,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "title": "Casque",
+      "icon": "user"
+    },
+    {
+      "type": "location",
+      "x": 0,
+      "y": 6,
+      "w": 3,
+      "h": 2,
+      "title": "Position",
+      "icon": "map-pin"
+    },
+    {
+      "type": "contract",
+      "x": 3,
+      "y": 6,
+      "w": 3,
+      "h": 2,
+      "title": "Contrat",
+      "icon": "scroll-text"
+    },
+    {
+      "type": "curve",
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 2,
+      "title": "Pouls",
+      "icon": "activity",
+      "field": "heart_rate",
+      "window": 120,
+      "color": "danger"
+    },
+    {
+      "type": "journal",
+      "x": 6,
+      "y": 6,
+      "w": 3,
+      "h": 2,
+      "title": "Journal",
+      "icon": "list"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+// Page routing on the URL hash: works from the bridge's embedded files with no server rule.
+
+export type Page = 'home' | 'debug' | 'widgets' | 'ship'
+
+/** The page a hash names; anything unknown is the home page. */
+export function pageOf(hash: string): Page {
+  const path = hash.replace(/^#\/?/, '')
+  if (path === 'debug') return 'debug'
+  if (path === 'dev/widgets') return 'widgets'
+  if (path === 'dev/ship') return 'ship'
+  return 'home'
+}
+
+/** The current page, kept in step with the URL hash. */
+export class Route {
+  page = $state<Page>(pageOf(location.hash))
+
+  #sync = () => {
+    this.page = pageOf(location.hash)
+  }
+
+  start(): void {
+    addEventListener('hashchange', this.#sync)
+  }
+
+  stop(): void {
+    removeEventListener('hashchange', this.#sync)
+  }
+}

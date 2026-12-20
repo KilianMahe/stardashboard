@@ -1,0 +1,30 @@
+# Ce qui ne sort jamais dans une release publique (GitHub) : fichiers liés à Claude, outils internes,
+# secrets. Lu par tools/release/archive.sh et tools/release/check.sh.
+#
+# Un motif par ligne :
+#   dossier/      le dossier et tout son contenu, à la racine du dépôt
+#   chemin        ce fichier, à la racine du dépôt (jokers * et ? permis)
+#   **/nom        ce nom (fichier ou dossier) à n'importe quelle profondeur
+
+# Claude et ses outils
+CLAUDE.md
+**/CLAUDE.md
+.claude/
+**/.claude
+.mcp.json
+**/.mcp.json
+**/skills
+tools/wait-run.sh
+
+# Outils internes : CI Forgejo, image de CI, processus de travail
+.forgejo/
+tools/ci-image/
+CONTRIBUTING.md
+
+# Secrets et données locales
+**/.env
+**/.env.*
+**/settings.local.json
+**/*.pem
+**/*.key
+**/*.capture

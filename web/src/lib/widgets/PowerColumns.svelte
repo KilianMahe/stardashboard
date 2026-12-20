@@ -1,0 +1,152 @@
+<script lang="ts">
+  import { isOn } from '../catalog'
+  import type { Fields } from '../protocol'
+  import Icon from '../ui/Icon.svelte'
+  import type { IconName } from '../ui/icons'
+
+  /**
+   * Power by system group: one column of segments per group, lit when the group is powered. The
+   * game reports each group on or off, not how the power is shared, so a column is full or empty.
+   */
+  let { fields }: { fields: Fields } = $props()
+
+  const GROUPS: { id: string; label: string; icon: IconName }[] = [
+    { id: 'pwr_weapons', label: 'Armes', icon: 'swords' },
+    { id: 'pwr_engines', label: 'Moteurs', icon: 'rocket' },
+    { id: 'pwr_shields', label: 'Boucliers', icon: 'shield' },
+    { id: 'pwr_coolers', label: 'Refroid.', icon: 'snowflake' },
+    { id: 'pwr_sensors', label: 'Capteurs', icon: 'radar' },
+    { id: 'pwr_life_support', label: 'Survie', icon: 'wind' },
+    { id: 'pwr_gravity_gen', label: 'Gravité', icon: 'arrow-down-to-line' },
+  ]
+  const SEGMENTS = 6
+
+  const groups = $derived(GROUPS.map((g) => ({ ...g, present: fields[g.id] !== undefined, on: isOn(fields[g.id]?.value) })))
+  const known = $derived(groups.filter((g) => g.present))
+  const powered = $derived(known.filter((g) => g.on).length)
+  const plants = $derived(fields.pwr_plants === undefined ? null : isOn(fields.pwr_plants.value))
+  const status = $derived(
+    known.length === 0
+      ? 'Pas de données'
+      : plants === false
+        ? 'Réacteurs coupés'
+        : powered === known.length
+          ? 'Systèmes nominaux'
+          : `${known.length - powered} groupe${known.length - powered > 1 ? 's' : ''} coupé${known.length - powered > 1 ? 's' : ''}`,
+  )
+</script>
+
+<div class="power">
+  <header>
+    <span class="count sd-num">{powered}<small>/{known.length}</small></span>
+    <span class="status" data-ok={known.length > 0 && powered === known.length && plants !== false}>{status}</span>
+  </header>
+  <div class="columns" style:--count={GROUPS.length}>
+    {#each groups as group (group.id)}
+      <div class="column" data-on={group.on} data-present={group.present} title="{group.label} : {group.present ? (group.on ? 'alimenté' : 'coupé') : 'inconnu'}">
+        <div class="segments">
+          {#each { length: SEGMENTS }, i (i)}<span></span>{/each}
+        </div>
+        <span class="icon"><Icon name={group.icon} size={16} /></span>
+        <span class="label">{group.label}</span>
+      </div>
+    {/each}
+  </div>
+</div>
+
+<style>
+  .power {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .count {
+    font-size: 24px;
+  }
+
+  small {
+    font-size: 0.6em;
+    color: var(--sd-dim);
+  }
+
+  .status {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--sd-warn);
+    text-transform: uppercase;
+  }
+
+  .status[data-ok='true'] {
+    color: var(--sd-ok);
+  }
+
+  .columns {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 0;
+    color: var(--sd-muted);
+  }
+
+  .segments {
+    flex: 1;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    width: 100%;
+    min-height: 24px;
+  }
+
+  .segments span {
+    flex: 1;
+    border-radius: 2px;
+    background: var(--sd-track);
+  }
+
+  [data-on='true'] {
+    color: var(--sd-accent);
+  }
+
+  [data-on='true'] .segments span {
+    background: var(--sd-accent);
+    box-shadow: 0 0 4px color-mix(in srgb, var(--sd-accent) 50%, transparent);
+  }
+
+  [data-present='true'][data-on='false'] .segments span:first-child {
+    background: var(--sd-warn);
+  }
+
+  .icon {
+    display: flex;
+  }
+
+  .label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+</style>

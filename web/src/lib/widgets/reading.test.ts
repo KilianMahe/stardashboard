@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { formatNumber, reading } from './reading'
+
+describe('reading', () => {
+  it('scales ratios to percent and finds their range', () => {
+    const r = reading({ h2_fuel: { value: 0.42, text: '42%' } }, 'h2_fuel')
+    expect(r.value).toBeCloseTo(42)
+    expect(r.max).toBe(100)
+    expect(r.ratio).toBeCloseTo(0.42)
+    expect(r.display).toBe('42')
+    expect(r.unit).toBe('%')
+    expect(r.severity).toBe('warning')
+  })
+
+  it('takes a gauge maximum from the value', () => {
+    const r = reading({ health: { value: { current: 20, max: 80 }, text: '20' } }, 'health')
+    expect(r.ratio).toBeCloseTo(0.25)
+    expect(r.severity).toBe('danger')
+  })
+
+  it('lets the widget override range, precision and thresholds', () => {
+    const r = reading({ alt: { value: 150, text: '150' } }, 'alt', {
+      max: 300,
+      precision: 1,
+      high: { warning: 100 },
+    })
+    expect(r.ratio).toBeCloseTo(0.5)
+    expect(r.display).toBe('150,0')
+    expect(r.severity).toBe('warning')
+  })
+
+  it('shows a dash for a missing field and the text for others', () => {
+    expect(reading({}, 'speed')).toMatchObject({ present: false, display: '—', value: null, ratio: null })
+    expect(reading({ veh_name: { value: 'Cutlass', text: 'Cutlass' } }, 'veh_name').display).toBe('Cutlass')
+  })
+
+  it('clamps the ratio', () => {
+    expect(reading({ alt: { value: 900, text: '' } }, 'alt', { max: 300 }).ratio).toBe(1)
+  })
+})
+
+it('formats numbers the French way', () => {
+  expect(formatNumber(1234.5, 1).replace(/\s/g, ' ')).toBe('1 234,5')
+})

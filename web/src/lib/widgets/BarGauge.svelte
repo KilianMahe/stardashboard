@@ -1,0 +1,116 @@
+<script lang="ts">
+  import type { Fields } from '../protocol'
+  import { type ReadingOptions, reading } from './reading'
+  import { toneColor } from './tone'
+
+  /** A bar gauge: horizontal with its value, or vertical. Needs a range (field or `max`). */
+  interface Props extends ReadingOptions {
+    fields: Fields
+    field: string
+    label?: string
+    orientation?: 'horizontal' | 'vertical'
+  }
+
+  let { fields, field, label, orientation = 'horizontal', ...options }: Props = $props()
+
+  const r = $derived(reading(fields, field, options))
+  const percent = $derived((r.ratio ?? 0) * 100)
+</script>
+
+<div
+  class="bar"
+  data-orientation={orientation}
+  data-severity={r.severity}
+  role="meter"
+  aria-label={label ?? r.def?.longLabel ?? field}
+  aria-valuemin={r.min}
+  aria-valuemax={r.max ?? undefined}
+  aria-valuenow={r.value ?? undefined}
+  title={r.def?.longLabel}
+>
+  <div class="head">
+    <span class="label">{label ?? r.def?.label ?? field}</span>
+    <span class="value sd-num">{r.display}{#if r.unit && r.value !== null}<small>{r.unit}</small>{/if}</span>
+  </div>
+  <div class="track">
+    <div
+      class="fill"
+      style:--fill={toneColor(r.severity)}
+      style:width={orientation === 'horizontal' ? `${percent}%` : undefined}
+      style:height={orientation === 'vertical' ? `${percent}%` : undefined}
+    ></div>
+  </div>
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--sd-dim);
+    text-transform: uppercase;
+  }
+
+  .value {
+    font-size: 16px;
+  }
+
+  small {
+    margin-left: 2px;
+    font-size: 0.65em;
+    color: var(--sd-dim);
+  }
+
+  .track {
+    position: relative;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--sd-track);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--fill);
+    box-shadow: 0 0 6px var(--fill);
+    transition: width 0.15s linear, height 0.15s linear;
+  }
+
+  [data-orientation='vertical'] {
+    flex-direction: column-reverse;
+    align-items: center;
+    height: 100%;
+  }
+
+  [data-orientation='vertical'] .head {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  [data-orientation='vertical'] .track {
+    flex: 1;
+    width: 14px;
+    height: auto;
+    min-height: 60px;
+  }
+
+  [data-orientation='vertical'] .fill {
+    inset: auto 0 0 0;
+  }
+</style>
