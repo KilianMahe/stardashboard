@@ -1,5 +1,6 @@
 <script lang="ts">
   import { debugMissing, type SessionGroup } from '../session'
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
 
@@ -10,8 +11,8 @@
 <div class="session">
   {#if debugMissing(fields)}
     <p class="hint">
-      Le jeu n’envoie pas les informations de session : activez <code>server.game.telemetry.debug.displayinfo</code>
-      dans la console du jeu (ou dans <code>user.cfg</code>).
+      {t('widgets.session.debug.before')} <code>server.game.telemetry.debug.displayinfo</code>
+      {t('widgets.session.debug.after')} <code>user.cfg</code>).
     </p>
   {/if}
   <div class="groups">

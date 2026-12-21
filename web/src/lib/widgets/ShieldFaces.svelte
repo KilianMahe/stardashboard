@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { reading } from './reading'
   import { toneColor } from './tone'
@@ -30,7 +31,7 @@
   )
 </script>
 
-<figure class="shields" role="img" aria-label="Boucliers : {total.display} %">
+<figure class="shields" role="img" aria-label={t('widgets.shields.aria', { value: total.display })}>
   <svg viewBox="-6 -6 132 132" style:max-width="{size}px" style:max-height="{size}px">
     <!-- Plain arrow outline: no game artwork. -->
     <path class="ship" d="M60 30 L70 52 L60 47 L50 52 Z" />
@@ -40,10 +41,10 @@
     <text x="60" y="76" text-anchor="middle" class="sd-num total" fill={toneColor(total.severity, 'var(--sd-fg)')}>{total.display}{total.value !== null ? ' %' : ''}</text>
   </svg>
   <div class="values">
-    <span>AV <b class="sd-num">{faces.front.display}</b></span>
-    <span>AR <b class="sd-num">{faces.back.display}</b></span>
-    <span>G <b class="sd-num">{faces.left.display}</b></span>
-    <span>D <b class="sd-num">{faces.right.display}</b></span>
+    <span>{t('widgets.shields.front')} <b class="sd-num">{faces.front.display}</b></span>
+    <span>{t('widgets.shields.back')} <b class="sd-num">{faces.back.display}</b></span>
+    <span>{t('widgets.shields.left')} <b class="sd-num">{faces.left.display}</b></span>
+    <span>{t('widgets.shields.right')} <b class="sd-num">{faces.right.display}</b></span>
   </div>
 </figure>
 

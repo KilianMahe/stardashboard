@@ -1,5 +1,6 @@
 <script lang="ts">
   import { isOn } from '../catalog'
+  import { type Key, t, tn } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
   import type { IconName } from '../ui/icons'
@@ -10,29 +11,29 @@
    */
   let { fields }: { fields: Fields } = $props()
 
-  const GROUPS: { id: string; label: string; icon: IconName }[] = [
-    { id: 'pwr_weapons', label: 'Armes', icon: 'swords' },
-    { id: 'pwr_engines', label: 'Moteurs', icon: 'rocket' },
-    { id: 'pwr_shields', label: 'Boucliers', icon: 'shield' },
-    { id: 'pwr_coolers', label: 'Refroid.', icon: 'snowflake' },
-    { id: 'pwr_sensors', label: 'Capteurs', icon: 'radar' },
-    { id: 'pwr_life_support', label: 'Survie', icon: 'wind' },
-    { id: 'pwr_gravity_gen', label: 'Gravité', icon: 'arrow-down-to-line' },
+  const GROUPS: { id: string; label: Key; icon: IconName }[] = [
+    { id: 'pwr_weapons', label: 'widgets.power.group.weapons', icon: 'swords' },
+    { id: 'pwr_engines', label: 'widgets.power.group.engines', icon: 'rocket' },
+    { id: 'pwr_shields', label: 'widgets.power.group.shields', icon: 'shield' },
+    { id: 'pwr_coolers', label: 'widgets.power.group.coolers', icon: 'snowflake' },
+    { id: 'pwr_sensors', label: 'widgets.power.group.sensors', icon: 'radar' },
+    { id: 'pwr_life_support', label: 'widgets.power.group.lifeSupport', icon: 'wind' },
+    { id: 'pwr_gravity_gen', label: 'widgets.power.group.gravity', icon: 'arrow-down-to-line' },
   ]
   const SEGMENTS = 6
 
-  const groups = $derived(GROUPS.map((g) => ({ ...g, present: fields[g.id] !== undefined, on: isOn(fields[g.id]?.value) })))
+  const groups = $derived(GROUPS.map((g) => ({ ...g, label: t(g.label), present: fields[g.id] !== undefined, on: isOn(fields[g.id]?.value) })))
   const known = $derived(groups.filter((g) => g.present))
   const powered = $derived(known.filter((g) => g.on).length)
   const plants = $derived(fields.pwr_plants === undefined ? null : isOn(fields.pwr_plants.value))
   const status = $derived(
     known.length === 0
-      ? 'Pas de données'
+      ? t('widgets.power.noData')
       : plants === false
-        ? 'Réacteurs coupés'
+        ? t('widgets.power.plantsOff')
         : powered === known.length
-          ? 'Systèmes nominaux'
-          : `${known.length - powered} groupe${known.length - powered > 1 ? 's' : ''} coupé${known.length - powered > 1 ? 's' : ''}`,
+          ? t('widgets.power.nominal')
+          : tn('widgets.power.groupsOff', known.length - powered),
   )
 </script>
 
@@ -43,7 +44,7 @@
   </header>
   <div class="columns" style:--count={GROUPS.length}>
     {#each groups as group (group.id)}
-      <div class="column" data-on={group.on} data-present={group.present} title="{group.label} : {group.present ? (group.on ? 'alimenté' : 'coupé') : 'inconnu'}">
+      <div class="column" data-on={group.on} data-present={group.present} title={t('widgets.colon', { label: group.label, value: t(group.present ? (group.on ? 'widgets.power.state.on' : 'widgets.power.state.off') : 'widgets.power.state.unknown') })}>
         <div class="segments">
           {#each { length: SEGMENTS }, i (i)}<span></span>{/each}
         </div>

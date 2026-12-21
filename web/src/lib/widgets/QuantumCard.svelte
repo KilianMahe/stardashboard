@@ -1,5 +1,6 @@
 <script lang="ts">
   import { stateName } from '../catalog'
+  import { type Key, t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import BarGauge from './BarGauge.svelte'
   import { reading } from './reading'
@@ -9,13 +10,7 @@
    * (Quantum fuel has its own gauge.) */
   let { fields }: { fields: Fields } = $props()
 
-  const LABELS: Record<string, string> = {
-    OFF: 'ÉTEINT',
-    IDLE: 'PRÊT',
-    ALIGNING: 'ALIGNEMENT',
-    TRAVELING: 'EN VOYAGE',
-    COOLDOWN: 'REFROIDISSEMENT',
-  }
+  const STATES = new Set(['OFF', 'IDLE', 'ALIGNING', 'TRAVELING', 'COOLDOWN'])
   const state = $derived(stateName(fields['qt_state']?.value) ?? '')
   const destination = $derived(fields['qt_dest']?.text)
   const distance = $derived(reading(fields, 'qt_dist').value)
@@ -24,15 +19,15 @@
 
 <div class="quantum" data-state={state}>
   <div class="head">
-    <span class="state">{LABELS[state] ?? '—'}</span>
-    <span class="dest">{destination || 'Aucune destination'}</span>
+    <span class="state">{STATES.has(state) ? t(`widgets.quantum.state.${state}` as Key) : '—'}</span>
+    <span class="dest">{destination || t('widgets.quantum.noDestination')}</span>
   </div>
   <div class="numbers">
-    <div><span class="label">DISTANCE</span><span class="sd-num">{formatDistance(distance)}</span></div>
-    <div><span class="label">ARRIVÉE</span><span class="sd-num">{formatDuration(eta)}</span></div>
+    <div><span class="label">{t('widgets.quantum.distance')}</span><span class="sd-num">{formatDistance(distance)}</span></div>
+    <div><span class="label">{t('widgets.quantum.arrival')}</span><span class="sd-num">{formatDuration(eta)}</span></div>
   </div>
   <div class="bars">
-    <BarGauge {fields} field="qt_calib" label="Calibration" />
+    <BarGauge {fields} field="qt_calib" label={t('widgets.quantum.calibration')} />
     <BarGauge {fields} field="qt_spool" label="Spool" />
   </div>
 </div>

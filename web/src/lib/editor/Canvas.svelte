@@ -5,7 +5,8 @@
   import Panel from '../ui/Panel.svelte'
   import type { ActionPort } from '../widgets/action'
   import WidgetHost from '../screens/WidgetHost.svelte'
-  import { cellDelta, clampBox, moveTo, place, presetOf } from './model'
+  import { t } from '../i18n/index.svelte'
+  import { cellDelta, clampBox, moveTo, place, presetLabel } from './model'
 
   /**
    * The screen being edited, drawn with its real widgets on live data. Widgets do not take clicks
@@ -160,7 +161,7 @@
     <div class="slot" style:grid-area="{Math.floor(cell / screen.grid.columns) + 1} / {(cell % screen.grid.columns) + 1}"></div>
   {/each}
   {#if preview && !preview.next}
-    <div class="target blocked" style:grid-area={area(preview.box)} data-testid="blocked">Place occupée</div>
+    <div class="target blocked" style:grid-area={area(preview.box)} data-testid="blocked">{t('editor.canvas.occupied')}</div>
   {:else if preview && moving}
     <div class="target" style:grid-area={area(preview.box)} data-testid="target"></div>
   {/if}
@@ -183,21 +184,21 @@
         class="frame"
         role="button"
         tabindex="-1"
-        aria-label="{presetOf(widget.type)?.label ?? widget.type} : déplacer"
+        aria-label={t('editor.canvas.move', { name: presetLabel(widget.type) })}
         onpointerdown={(e) => start(e, i, 'move')}
         onpointermove={move}
         onpointerup={end}
         onpointercancel={end}
         onclick={(e) => e.stopPropagation()}
       >
-        <span class="tag">{presetOf(widget.type)?.label ?? widget.type}</span>
+        <span class="tag">{presetLabel(widget.type)}</span>
       </div>
       {#if selected === i}
         <div
           class="resize"
           role="button"
           tabindex="-1"
-          aria-label="Redimensionner"
+          aria-label={t('editor.canvas.resize')}
           onpointerdown={(e) => start(e, i, 'resize')}
           onpointermove={move}
           onpointerup={end}

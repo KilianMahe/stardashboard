@@ -87,9 +87,14 @@ function problemsOf(page: Page): Promise<string[]> {
   })
 }
 
-test('default screens show whole at tablet and monitor sizes', async ({ browser, page, baseURL }) => {
+// French, and German: the longest texts of the six languages.
+for (const { lang, locale } of [
+  { lang: 'fr', locale: 'fr-FR' },
+  { lang: 'de', locale: 'de-DE' },
+]) test(`default screens show whole at tablet and monitor sizes (${lang})`, async ({ browser, page, baseURL }) => {
   test.setTimeout(400_000)
-  const captures = process.env.CAPTURE_DIR
+  // Captures of the documentation: in French only.
+  const captures = lang === 'fr' ? process.env.CAPTURE_DIR : undefined
   if (captures) mkdirSync(captures, { recursive: true })
   // The demo flies from 90 s on: wait for the ship's weapons so every view has its data.
   await page.goto('/')
@@ -99,14 +104,21 @@ test('default screens show whole at tablet and monitor sizes', async ({ browser,
   const problems: string[] = []
   for (const size of SIZES) {
     // A page of its own for each size: the device pixel ratio is set with the page.
-    const context = await browser.newContext({ baseURL, viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale ?? 1 })
+    const context = await browser.newContext({
+      baseURL,
+      locale,
+      viewport: { width: size.width, height: size.height },
+      deviceScaleFactor: size.scale ?? 1,
+    })
     const tab = await context.newPage()
     await tab.goto('/')
     await expect(tab.locator('.screen > .cell').first()).toBeVisible()
+    await expect(tab.locator('html')).toHaveAttribute('lang', lang)
     for (const view of VIEWS) {
       await tab.keyboard.press(view.key)
       await tab.waitForTimeout(600)
       for (const what of await problemsOf(tab)) problems.push(`${size.name} ${view.name} : ${what}`)
+      for (const what of await topBarProblems(tab)) problems.push(`${size.name} ${view.name} : ${what}`)
       // Everything in the window: no scrolling, in either direction.
       const scroll = await tab.evaluate(() => {
         const doc = document.scrollingElement ?? document.documentElement
@@ -152,6 +164,36 @@ function shipHeaderProblems(page: Page): Promise<string[]> {
   })
 }
 
+/**
+ * The top bar: the shard name whole (never cut nor shortened), the player context whole, and
+ * nothing past the bar.
+ */
+function topBarProblems(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const found: string[] = []
+    const bar = document.querySelector<HTMLElement>('.topbar')
+    if (!bar) return ['no top bar']
+    const box = bar.getBoundingClientRect()
+    for (const child of bar.children) {
+      const r = child.getBoundingClientRect()
+      if (r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1))
+        found.push(`top bar: ${child.className.split(' ')[0]} past the bar`)
+    }
+    const shard = bar.querySelector<HTMLElement>('[data-item="sd.shard"] .sd-num')
+    if (!shard) found.push('top bar: no shard')
+    else {
+      if (shard.scrollWidth > shard.clientWidth + 1 || getComputedStyle(shard).textOverflow === 'ellipsis')
+        found.push(`top bar: shard « ${shard.textContent} » cut`)
+      const strip = shard.closest('.strip')!
+      if (strip.scrollWidth > strip.clientWidth + 1) found.push('top bar: server strip cut')
+    }
+    const context = bar.querySelector<HTMLElement>('.context')
+    if (context && context.scrollWidth > context.clientWidth + 1)
+      found.push(`top bar: context « ${context.textContent?.trim()} » cut (${context.scrollWidth - context.clientWidth} px)`)
+    return found
+  })
+}
+
 test('the ship header keeps long names readable at 1600×900, 1920×1080 and 2560×1440', async ({ page }) => {
   await page.goto('/#/dev/ship')
   await expect(page.locator('.sample').first()).toBeVisible()
@@ -162,4 +204,36 @@ test('the ship header keeps long names readable at 1600×900, 1920×1080 and 256
     for (const what of await shipHeaderProblems(page)) problems.push(`${size.name} ${what}`)
   }
   expect(problems, 'ship header overlaps').toEqual([])
+})
+
+test('the dashboard speaks the six languages, chosen in the settings', async ({ browser, baseURL, request }) => {
+  const captures = process.env.CAPTURE_DIR
+  if (captures) mkdirSync(captures, { recursive: true })
+  const headers = { Origin: baseURL! }
+  const settings = {
+    fr: 'Réglages',
+    en: 'Settings',
+    es: 'Ajustes',
+    pt: 'Definições',
+    de: 'Einstellungen',
+    it: 'Impostazioni',
+  }
+  try {
+    for (const [lang, word] of Object.entries(settings)) {
+      expect((await request.put('/api/settings/language', { headers, data: { language: lang } })).ok()).toBe(true)
+      // A browser in another language: the language of the settings wins.
+      const context = await browser.newContext({ baseURL, locale: 'fr-FR', viewport: { width: 1920, height: 1080 } })
+      const tab = await context.newPage()
+      await tab.goto('/')
+      await expect(tab.locator('html')).toHaveAttribute('lang', lang)
+      await tab.keyboard.press('2')
+      await tab.getByRole('button', { name: /^(Menu|Menú|Menü)$/ }).click()
+      await expect(tab.getByRole('menuitem', { name: new RegExp(`^${word}`) })).toBeVisible()
+      await tab.keyboard.press('Escape')
+      if (captures) await tab.screenshot({ path: join(captures, `langue-${lang}.png`) })
+      await context.close()
+    }
+  } finally {
+    await request.put('/api/settings/language', { headers, data: { language: null } })
+  }
 })

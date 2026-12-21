@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { panelTitle } from '../widgets/titles'
   import Icon from './Icon.svelte'
   import type { IconName } from './icons'
 
@@ -21,7 +22,7 @@
 <section class="panel" data-tone={tone}>
   <header>
     {#if icon}<span class="icon"><Icon name={icon} size={15} /></span>{:else}<span class="mark" aria-hidden="true"></span>{/if}
-    <h2>{title}</h2>
+    <h2>{panelTitle(title)}</h2>
     {@render actions?.()}
   </header>
   <div class="body">

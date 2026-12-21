@@ -1,5 +1,6 @@
 <script lang="ts">
   import { fieldDef } from '../catalog'
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { type ActionPort, switchState } from './action'
   import ActionButton from './ActionButton.svelte'
@@ -32,7 +33,7 @@
     <ActionButton {port} action={def.access.forward} label="›" />
   </div>
 {:else}
-  <span class="readonly" title="Ce champ ne correspond à aucune action du jeu">{label ?? def?.label ?? field}</span>
+  <span class="readonly" title={t('widgets.fieldSwitch.readonly')}>{label ?? def?.label ?? field}</span>
 {/if}
 
 <style>

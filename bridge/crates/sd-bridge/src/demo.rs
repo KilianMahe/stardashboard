@@ -340,7 +340,7 @@ fn frame(
                 }),
                 universe_time_unix_ms: game_time_ms,
                 shard_id: Some("demo_eu_042".to_owned()),
-                shard_name: Some("Démo EU 042".to_owned()),
+                shard_name: Some("pub_euw1b_13456789_100".to_owned()),
             }),
         }),
     }

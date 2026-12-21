@@ -1,5 +1,6 @@
 <script lang="ts">
   import { isOn } from '../catalog'
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { reading } from './reading'
 
@@ -19,8 +20,8 @@
   {#if parents}<div class="parents">{parents}</div>{/if}
   <div class="place">{place}</div>
   <div class="tags">
-    {#if armistice}<span class="tag ok">ZONE D’ARMISTICE</span>{/if}
-    {#if jurisdiction}<span class="tag">JURIDICTION · {jurisdiction.toUpperCase()}</span>{/if}
+    {#if armistice}<span class="tag ok">{t('widgets.location.armistice')}</span>{/if}
+    {#if jurisdiction}<span class="tag">{t('widgets.location.jurisdiction', { name: jurisdiction.toUpperCase() })}</span>{/if}
   </div>
   <div class="crime" data-severity={crime.severity}>
     <span class="label">CRIMESTAT</span>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
   import { reading } from './reading'
@@ -14,8 +15,8 @@
 
 <div class="defense">
   <ShieldFaces {fields} />
-  <div class="hull" style:--tone={tone} role="meter" aria-label="Coque" aria-valuemin={0} aria-valuemax={100} aria-valuenow={hull.value ?? undefined}>
-    <span class="label"><Icon name="wrench" size={13} /> Coque</span>
+  <div class="hull" style:--tone={tone} role="meter" aria-label={t('widgets.defense.hull')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={hull.value ?? undefined}>
+    <span class="label"><Icon name="wrench" size={13} /> {t('widgets.defense.hull')}</span>
     <span class="value sd-num" data-field="hull">{hull.display}<small>{hull.present ? ' %' : ''}</small></span>
     <div class="track"><div class="fill" style:height="{(hull.ratio ?? 0) * 100}%"></div></div>
   </div>

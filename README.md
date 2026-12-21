@@ -32,7 +32,7 @@ machine, et adapte son affichage à ce que vous faites.
 - **Barre d'état** : shard, heure de l'univers, ping, images par seconde du client et du serveur.
 - **Raccourcis** : `1` à `4` choisissent la vue, `A` ou `0` revient au mode automatique, `F` passe en
   plein écran, `S` ouvre le panneau Session.
-- **Éditeur d'écrans** (lien « éditeur » en bas de page) : ajoutez, déplacez et réglez les widgets,
+- **Éditeur d'écrans** (menu ☰ en haut à droite, « Éditeur ») : ajoutez, déplacez et réglez les widgets,
   personnalisez une copie des écrans par défaut. Vos écrans sont enregistrés dans
   `%APPDATA%\StarDashboard\screens` et ne sont jamais écrasés par une mise à jour.
 - **Vos données restent chez vous** : le pont n'écoute que sur `127.0.0.1` et n'envoie rien vers
@@ -95,7 +95,7 @@ Laissez **Local Services Access** sur **Local Only** : le pont tourne sur le mê
 sd-bridge.exe [options]
 ```
 
-La page **Réglages** du tableau de bord (lien en bas de page, ou `#/settings`) change le port, l'ouverture
+La page **Réglages** du tableau de bord (menu ☰ en haut à droite, ou `#/settings`) change le port, l'ouverture
 au réseau local et l'écran de chaque vue, et peut garder une passphrase saisie à la main (chiffrée pour
 votre compte Windows). Le port et le réseau local s'appliquent en redémarrant le pont depuis cette page.
 Au démarrage, `--port` et `--lan` passent avant les réglages.

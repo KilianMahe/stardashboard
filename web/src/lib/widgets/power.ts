@@ -2,29 +2,31 @@
 // exposes: power on or off for the whole ship, the thrusters, the shields and the weapons only.
 
 import { isOn } from '../catalog'
+import type { Key } from '../i18n/index.svelte'
 import type { Fields } from '../protocol'
 import type { IconName } from '../ui/icons'
 
 export interface PowerGroup {
   /** Field of the group's state, or `null` for the whole ship. */
   field: string | null
-  label: string
+  /** Key of the group's name. */
+  label: Key
   icon: IconName
   /** Toggle action the game offers for this group, or `null`: no command exposed. */
   toggle: string | null
 }
 
 export const POWER_GROUPS: PowerGroup[] = [
-  { field: null, label: 'Tout', icon: 'power', toggle: 'v_power_toggle' },
-  { field: 'pwr_engines', label: 'Moteurs', icon: 'rocket', toggle: 'v_power_toggle_thrusters' },
-  { field: 'pwr_shields', label: 'Boucliers', icon: 'shield', toggle: 'v_power_toggle_shields' },
-  { field: 'pwr_weapons', label: 'Armes', icon: 'swords', toggle: 'v_power_toggle_weapons' },
-  { field: 'pwr_plants', label: 'Réacteurs', icon: 'zap', toggle: null },
-  { field: 'pwr_shield_emitters', label: 'Émetteurs', icon: 'shield-half', toggle: null },
-  { field: 'pwr_coolers', label: 'Refroid.', icon: 'snowflake', toggle: null },
-  { field: 'pwr_sensors', label: 'Capteurs', icon: 'radar', toggle: null },
-  { field: 'pwr_life_support', label: 'Survie', icon: 'wind', toggle: null },
-  { field: 'pwr_gravity_gen', label: 'Gravité', icon: 'arrow-down-to-line', toggle: null },
+  { field: null, label: 'widgets.power.group.all', icon: 'power', toggle: 'v_power_toggle' },
+  { field: 'pwr_engines', label: 'widgets.power.group.engines', icon: 'rocket', toggle: 'v_power_toggle_thrusters' },
+  { field: 'pwr_shields', label: 'widgets.power.group.shields', icon: 'shield', toggle: 'v_power_toggle_shields' },
+  { field: 'pwr_weapons', label: 'widgets.power.group.weapons', icon: 'swords', toggle: 'v_power_toggle_weapons' },
+  { field: 'pwr_plants', label: 'widgets.power.group.plants', icon: 'zap', toggle: null },
+  { field: 'pwr_shield_emitters', label: 'widgets.power.group.emitters', icon: 'shield-half', toggle: null },
+  { field: 'pwr_coolers', label: 'widgets.power.group.coolers', icon: 'snowflake', toggle: null },
+  { field: 'pwr_sensors', label: 'widgets.power.group.sensors', icon: 'radar', toggle: null },
+  { field: 'pwr_life_support', label: 'widgets.power.group.lifeSupport', icon: 'wind', toggle: null },
+  { field: 'pwr_gravity_gen', label: 'widgets.power.group.gravity', icon: 'arrow-down-to-line', toggle: null },
 ]
 
 const GROUP_FIELDS = POWER_GROUPS.flatMap((g) => (g.field ? [g.field] : []))

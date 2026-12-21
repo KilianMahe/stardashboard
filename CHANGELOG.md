@@ -5,6 +5,37 @@ Toutes les évolutions notables de StarDashboard. Format inspiré de
 
 Projet indépendant et non officiel, ni approuvé ni soutenu par Roberts Space Industries ou Cloud Imperium Games.
 
+## [1.1.0] - 2026-12-21
+
+Un tableau de bord plus pratique sur tablette et en six langues : menus dans le bandeau, adresse et QR
+code pour la tablette, écran toujours allumé en plein écran, liens vers des sites.
+
+### Ajouts
+
+- Menu de navigation ☰ dans le bandeau du haut : tableau de bord, éditeur, réglages, champs, widgets.
+- Paramètres ⚙ rapides dans le bandeau : réseau local, langue, liens. Les réglages ne se changent que
+  depuis le PC où tourne StarDashboard (403 depuis un autre appareil), sauf la langue.
+- Adresse du tableau de bord pour la tablette, avec un QR code, dans les Paramètres et le menu de
+  l'icône (clic : copiée).
+- Liens de raccourci vers des sites (RSI, Spectrum, Erkul, UEX, SC Trade Tools), ouverts dans un
+  nouvel onglet, modifiables dans la page Réglages.
+- En plein écran, l'écran reste allumé : verrou de veille du navigateur, sinon une vidéo muette en
+  boucle (tablette en http://).
+- Six langues : français, anglais, espagnol, portugais, allemand, italien. Par défaut celle du
+  navigateur ; le menu de l'icône et les notifications Windows suivent la langue choisie.
+
+### Corrections
+
+- Le nom du shard s'affiche toujours en entier dans le bandeau.
+- La vidéo anti-veille garde vraiment l'écran allumé sur Android (Chrome, Brave) : elle couvre la
+  fenêtre derrière le tableau de bord, démarre dans le clic plein écran et est vérifiée toutes les 5 s ;
+  message si le navigateur la bloque.
+
+### CI
+
+- Notes de release tirées du tag annoté, de la mention « unofficial and independent », du lien
+  Confidentialité et de la section du CHANGELOG ; la release échoue si elles manquent.
+
 ## [1.0.0] - 2026-12-21
 
 Une application de bureau : sans console, dans la zone de notification, avec un éditeur d'écrans,

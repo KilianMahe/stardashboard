@@ -51,6 +51,7 @@ export type ClientMessage =
   | { type: 'trigger'; request: number; action: string }
   /** Window size in CSS pixels and device pixel ratio in percent, for the bridge's logs. */
   | { type: 'viewport'; width: number; height: number; scale: number; agent: string }
+  | { type: 'keep_awake'; mode: string; detail: string; agent: string }
 
 /** Raw value of a field, as the SDK's field catalog reads it. */
 export type RawValue =

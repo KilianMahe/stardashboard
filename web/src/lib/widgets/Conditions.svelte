@@ -1,5 +1,6 @@
 <script lang="ts">
   import { conditions } from '../conditions'
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
 
@@ -9,7 +10,7 @@
 </script>
 
 {#if list.length === 0}
-  <p class="none"><Icon name="sparkles" size={15} /> Aucun effet</p>
+  <p class="none"><Icon name="sparkles" size={15} /> {t('widgets.conditions.none')}</p>
 {:else}
   <ul class="conditions">
     {#each list as condition (condition.id)}

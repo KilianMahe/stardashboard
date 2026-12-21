@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { reading } from './reading'
 
@@ -23,7 +24,7 @@
 </script>
 
 <figure class="vario" title={r.def?.longLabel}>
-  <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label="Vitesse verticale : {r.display} {r.unit}">
+  <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={t('widgets.vario.aria', { value: r.display, unit: r.unit })}>
     <path class="dial" d="M 50 8 A 42 42 0 0 0 50 92" />
     {#each marks as mark (mark)}
       <line

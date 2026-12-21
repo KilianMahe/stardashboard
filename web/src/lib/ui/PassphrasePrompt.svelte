@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte'
   import { sendPassphrase } from '../passphrase'
 
   /**
@@ -30,13 +31,12 @@
 </script>
 
 <form class="prompt" onsubmit={submit} data-testid="passphrase">
-  <h2>{refused ? 'Le jeu a refusé la passphrase' : 'Passphrase de télémétrie introuvable'}</h2>
+  <h2>{refused ? t('ui.passphrase.refusedTitle') : t('ui.passphrase.missingTitle')}</h2>
   {#if sent}
-    <p role="status">Passphrase envoyée : le pont redémarre pour l’utiliser…</p>
+    <p role="status">{t('settings.passphrase.sent')}</p>
   {:else}
     <p>
-      Dans Star Citizen : <strong>Options › Comms, FOIP, VR &amp; Head Tracking</strong>, activez la télémétrie du jeu, puis copiez
-      la passphrase ici. Elle reste sur ce PC : seul le pont local la reçoit.
+      {t('ui.passphrase.where')} <strong>Options › Comms, FOIP, VR &amp; Head Tracking</strong>{t('ui.passphrase.how')}
     </p>
     <div class="row">
       <input
@@ -44,14 +44,14 @@
         autocomplete="off"
         spellcheck="false"
         maxlength="256"
-        placeholder="Passphrase"
-        aria-label="Passphrase de télémétrie"
+        placeholder={t('settings.passphrase.label')}
+        aria-label={t('settings.passphrase.legend')}
         bind:value
         disabled={busy}
       />
-      <button type="submit" disabled={busy || value.trim() === ''}>Utiliser</button>
+      <button type="submit" disabled={busy || value.trim() === ''}>{t('settings.passphrase.use')}</button>
     </div>
-    <label class="remember"><input type="checkbox" bind:checked={remember} disabled={busy} /> La garder sur ce PC (chiffrée pour votre compte Windows)</label>
+    <label class="remember"><input type="checkbox" bind:checked={remember} disabled={busy} /> {t('settings.passphrase.remember')}</label>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   {/if}
 </form>

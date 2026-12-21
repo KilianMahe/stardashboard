@@ -2,6 +2,7 @@
 
 import { text } from './catalog'
 import type { Severity } from './catalog'
+import { type Key, t } from './i18n/index.svelte'
 import type { Fields } from './protocol'
 import type { IconName } from './ui/icons'
 import { reading } from './widgets/reading'
@@ -22,11 +23,7 @@ export interface SessionGroup {
 
 const DASH = '—'
 
-const GAME_STATES: Record<string, string> = {
-  FRONT_END: 'Menu principal',
-  LOADING: 'Chargement',
-  IN_GAME: 'En jeu',
-}
+const GAME_STATES = new Set(['FRONT_END', 'LOADING', 'IN_GAME'])
 
 function plain(fields: Fields, id: string): string {
   return fields[id] ? text(fields[id]) || DASH : DASH
@@ -52,10 +49,10 @@ function universeTime(fields: Fields): string {
 export function sessionStrip(fields: Fields): SessionItem[] {
   return [
     { id: 'sd.shard', label: 'Shard', icon: 'server', value: plain(fields, 'sd.shard'), severity: 'normal' },
-    { id: 'sd.universe_time', label: 'Heure de l’univers (UTC)', icon: 'orbit', value: universeTime(fields), severity: 'normal' },
+    { id: 'sd.universe_time', label: t('session.universeTime'), icon: 'orbit', value: universeTime(fields), severity: 'normal' },
     { id: 'ping', label: 'Ping', icon: 'wifi', ...measure(fields, 'ping', { ...PING, precision: 0 }) },
     { id: 'fps', label: 'FPS', icon: 'monitor', ...measure(fields, 'fps', { ...FPS, precision: 0 }) },
-    { id: 'server_fps', label: 'Serveur', icon: 'cpu', ...measure(fields, 'server_fps', { ...SERVER_FPS, precision: 0 }) },
+    { id: 'server_fps', label: t('session.server'), icon: 'cpu', ...measure(fields, 'server_fps', { ...SERVER_FPS, precision: 0 }) },
   ]
 }
 
@@ -73,51 +70,51 @@ export function sessionGroups({ fields, telemetry, telemetrySeverity, bridgeVers
   const menu = fields['sd.menu_open']?.value === true
   return [
     {
-      title: 'Session',
+      title: t('session.group.session'),
       icon: 'globe',
       items: [
-        { id: 'sd.game_state', label: 'État', icon: 'activity', value: (GAME_STATES[state] ?? DASH) + (menu ? ' · menu ouvert' : ''), severity: 'normal' },
-        { id: 'sd.game_mode', label: 'Mode de jeu', icon: 'layers', value: plain(fields, 'sd.game_mode'), severity: 'normal' },
-        { id: 'sd.location_path', label: 'Lieu', icon: 'map-pin', value: plain(fields, 'sd.location_path'), severity: 'normal' },
-        { id: 'sd.universe_time', label: 'Heure de l’univers (UTC)', icon: 'clock', value: plain(fields, 'sd.universe_time'), severity: 'normal' },
+        { id: 'sd.game_state', label: t('session.state'), icon: 'activity', value: (GAME_STATES.has(state) ? t(`session.state.${state}` as Key) : DASH) + (menu ? ` · ${t('session.menuOpen')}` : ''), severity: 'normal' },
+        { id: 'sd.game_mode', label: t('session.gameMode'), icon: 'layers', value: plain(fields, 'sd.game_mode'), severity: 'normal' },
+        { id: 'sd.location_path', label: t('session.location'), icon: 'map-pin', value: plain(fields, 'sd.location_path'), severity: 'normal' },
+        { id: 'sd.universe_time', label: t('session.universeTime'), icon: 'clock', value: plain(fields, 'sd.universe_time'), severity: 'normal' },
       ],
     },
     {
-      title: 'Serveur',
+      title: t('session.server'),
       icon: 'server',
       items: [
         { id: 'sd.shard', label: 'Shard', icon: 'server', value: plain(fields, 'sd.shard'), severity: 'normal' },
-        { id: 'server_fps', label: 'FPS serveur', icon: 'cpu', ...measure(fields, 'server_fps', { ...SERVER_FPS, precision: 1 }) },
-        { id: 'sd.server_frame_max', label: 'Image la plus longue', icon: 'timer', value: plain(fields, 'sd.server_frame_max'), severity: 'normal' },
-        { id: 'sd.server_hitches', label: 'À-coups', icon: 'zap', value: plain(fields, 'sd.server_hitches'), severity: 'normal' },
+        { id: 'server_fps', label: t('session.serverFps'), icon: 'cpu', ...measure(fields, 'server_fps', { ...SERVER_FPS, precision: 1 }) },
+        { id: 'sd.server_frame_max', label: t('session.frameMax'), icon: 'timer', value: plain(fields, 'sd.server_frame_max'), severity: 'normal' },
+        { id: 'sd.server_hitches', label: t('session.hitches'), icon: 'zap', value: plain(fields, 'sd.server_hitches'), severity: 'normal' },
       ],
     },
     {
-      title: 'Réseau',
+      title: t('session.group.network'),
       icon: 'wifi',
       items: [
         { id: 'ping', label: 'Ping', icon: 'wifi', ...measure(fields, 'ping', { ...PING, precision: 0 }) },
-        { id: 'packet_loss', label: 'Paquets perdus', icon: 'signal', ...measure(fields, 'packet_loss', { ...LOSS, precision: 1 }) },
-        { id: 'sd.net_in', label: 'Réception', icon: 'arrow-down-to-line', value: plain(fields, 'sd.net_in'), severity: 'normal' },
-        { id: 'sd.net_out', label: 'Envoi', icon: 'arrow-up-down', value: plain(fields, 'sd.net_out'), severity: 'normal' },
+        { id: 'packet_loss', label: t('session.packetLoss'), icon: 'signal', ...measure(fields, 'packet_loss', { ...LOSS, precision: 1 }) },
+        { id: 'sd.net_in', label: t('session.netIn'), icon: 'arrow-down-to-line', value: plain(fields, 'sd.net_in'), severity: 'normal' },
+        { id: 'sd.net_out', label: t('session.netOut'), icon: 'arrow-up-down', value: plain(fields, 'sd.net_out'), severity: 'normal' },
       ],
     },
     {
-      title: 'Client',
+      title: t('session.group.client'),
       icon: 'monitor',
       items: [
         { id: 'fps', label: 'FPS', icon: 'monitor', ...measure(fields, 'fps', { ...FPS, precision: 0 }) },
-        { id: 'frame_ms', label: 'Temps d’image', icon: 'timer', ...measure(fields, 'frame_ms', { precision: 1 }) },
+        { id: 'frame_ms', label: t('session.frameTime'), icon: 'timer', ...measure(fields, 'frame_ms', { precision: 1 }) },
         { id: 'gpu_ms', label: 'GPU', icon: 'cpu', ...measure(fields, 'gpu_ms', { precision: 1 }) },
-        { id: 'vram', label: 'Mémoire vidéo', icon: 'layers', ...measure(fields, 'vram') },
+        { id: 'vram', label: t('session.vram'), icon: 'layers', ...measure(fields, 'vram') },
       ],
     },
     {
-      title: 'Télémétrie',
+      title: t('session.group.telemetry'),
       icon: 'satellite',
       items: [
-        { id: 'telemetry', label: 'Liaison', icon: 'satellite', value: telemetry, severity: telemetrySeverity },
-        { id: 'bridge', label: 'Pont', icon: 'power', value: bridgeVersion ? `sd-bridge ${bridgeVersion}` : DASH, severity: 'normal' },
+        { id: 'telemetry', label: t('session.link'), icon: 'satellite', value: telemetry, severity: telemetrySeverity },
+        { id: 'bridge', label: t('session.bridge'), icon: 'power', value: bridgeVersion ? `sd-bridge ${bridgeVersion}` : DASH, severity: 'normal' },
       ],
     },
   ]

@@ -2,6 +2,7 @@
 // it is saved apart, so an update of the default screens never overwrites it. For a view, the most
 // recently saved player screen wins over the default one; deleting it brings the default back.
 
+import { t } from '../i18n/index.svelte'
 import { DEFAULT_SCREENS } from './defaults'
 import { parseScreen, type Screen } from './schema'
 
@@ -24,7 +25,7 @@ export class ScreenLibrary {
   user = $state<Screen[]>([])
   broken = $state<BrokenScreen[]>([])
   loaded = $state(false)
-  /** Last load or save error, in French. */
+  /** Last load or save error, in the language of the interface. */
   error = $state<string | null>(null)
 
   /** Every screen: the player's first, then the defaults they do not replace. */
@@ -59,7 +60,7 @@ export class ScreenLibrary {
       this.broken = broken
       this.error = null
     } catch (error) {
-      this.error = `Écrans enregistrés illisibles : ${message(error)}`
+      this.error = t('screens.loadFailed', { error: message(error) })
     } finally {
       this.loaded = true
     }
@@ -72,7 +73,7 @@ export class ScreenLibrary {
     try {
       await this.backend.save(parsed.screen)
     } catch (error) {
-      return [`Enregistrement impossible : ${message(error)}`]
+      return [t('screens.saveFailed', { error: message(error) })]
     }
     this.user = [parsed.screen, ...this.user.filter((s) => s.id !== parsed.screen.id)]
     return []
@@ -82,7 +83,7 @@ export class ScreenLibrary {
     try {
       await this.backend.remove(id)
     } catch (error) {
-      return [`Suppression impossible : ${message(error)}`]
+      return [t('screens.deleteFailed', { error: message(error) })]
     }
     this.user = this.user.filter((s) => s.id !== id)
     return []
@@ -91,7 +92,7 @@ export class ScreenLibrary {
 
 function nameOf(item: unknown): string {
   if (item !== null && typeof item === 'object' && 'name' in item && typeof item.name === 'string') return item.name.slice(0, 40)
-  return 'Écran sans nom'
+  return t('screens.unnamed')
 }
 
 function message(error: unknown): string {
@@ -110,7 +111,7 @@ export class LocalBackend implements ScreenBackend {
   }
 
   private write(screens: unknown[]): void {
-    if (!this.storage) throw new Error('stockage du navigateur indisponible')
+    if (!this.storage) throw new Error(t('screens.noStorage'))
     this.storage.setItem(STORAGE_KEY, JSON.stringify(screens))
   }
 
@@ -139,7 +140,7 @@ async function refusal(response: Response): Promise<string> {
   } catch {
     // Not JSON: the status says enough.
   }
-  return `le pont a répondu ${response.status}`
+  return t('screens.bridgeStatus', { status: response.status })
 }
 
 /**

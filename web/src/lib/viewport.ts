@@ -1,6 +1,8 @@
 // The browser window as the dashboard sees it: size in CSS pixels, pixel ratio and a short browser
 // name. Shown on the fields page and sent to the bridge's logs, to know what a tablet really shows.
 
+import { t } from './i18n/index.svelte'
+
 export interface Viewport {
   width: number
   height: number
@@ -28,7 +30,7 @@ const SYSTEMS: [RegExp, string][] = [
 
 /** "Chrome · Android" from a user agent string; Brave says it is Chrome. */
 export function shortAgent(userAgent: string): string {
-  const browser = BROWSERS.find(([re]) => re.test(userAgent))?.[1] ?? 'Navigateur'
+  const browser = BROWSERS.find(([re]) => re.test(userAgent))?.[1] ?? t('ui.agent.browser')
   const system = SYSTEMS.find(([re]) => re.test(userAgent))?.[1]
   return system ? `${browser} · ${system}` : browser
 }

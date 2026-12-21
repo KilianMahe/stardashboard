@@ -46,7 +46,11 @@ pub fn router(state: AppState) -> Router {
             "/api/settings",
             get(get_settings)
                 .put(put_settings)
-                .layer(DefaultBodyLimit::max(4096)),
+                .layer(DefaultBodyLimit::max(16 * 1024)),
+        )
+        .route(
+            "/api/settings/language",
+            put(put_language).layer(DefaultBodyLimit::max(256)),
         )
         .route("/api/restart", axum::routing::post(restart))
         .route("/api/screens", get(list_screens))
@@ -72,9 +76,12 @@ pub async fn serve(
     state: AppState,
     shutdown: impl Future<Output = ()> + Send + 'static,
 ) -> std::io::Result<()> {
-    axum::serve(listener, router(state))
-        .with_graceful_shutdown(shutdown)
-        .await
+    axum::serve(
+        listener,
+        router(state).into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown)
+    .await
 }
 
 /// Without `--lan`, only answers requests addressed to the loopback by name or address, so that a
@@ -123,6 +130,30 @@ fn same_origin(headers: &HeaderMap) -> bool {
         (Some(_), None) => false,
     }
 }
+
+/// Whether the request comes from this PC (a loopback address). Only this PC may change the
+/// settings or restart the bridge: with the local network open, a tablet sees them but cannot
+/// change them. Without the peer address (never the case when served), the answer is no.
+pub struct FromThisPc(pub bool);
+
+impl<S: Send + Sync> axum::extract::FromRequestParts<S> for FromThisPc {
+    type Rejection = std::convert::Infallible;
+
+    async fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        _state: &S,
+    ) -> Result<Self, Self::Rejection> {
+        let peer = parts
+            .extensions
+            .get::<axum::extract::ConnectInfo<SocketAddr>>()
+            .map(|info| info.0.ip());
+        Ok(Self(peer.is_some_and(|ip| {
+            ip.is_loopback() || ip.to_canonical().is_loopback()
+        })))
+    }
+}
+
+const ONLY_FROM_THIS_PC: &str = "réglable seulement depuis le PC où tourne StarDashboard";
 
 #[derive(serde::Deserialize)]
 struct PassphraseBody {
@@ -185,28 +216,41 @@ async fn set_passphrase(
     }
 }
 
-/// The settings, and whether a restart is needed to apply them.
-fn settings_answer(store: &crate::settings::SettingsStore) -> Response {
+/// The settings, whether a restart is needed to apply them, and whether this browser may change them.
+fn settings_answer(store: &crate::settings::SettingsStore, can_change: bool) -> Response {
     let mut body = serde_json::to_value(store.public()).unwrap_or_default();
     body["restartNeeded"] = store.restart_needed().into();
+    body["canChange"] = can_change.into();
+    // With the local network open, where a tablet reaches the dashboard.
+    let (port, lan) = store.running;
+    let addresses = if lan {
+        crate::lan::dashboard_urls(port)
+    } else {
+        Vec::new()
+    };
+    body["addresses"] = addresses.into();
     Json(body).into_response()
 }
 
-async fn get_settings(State(hub): State<AppState>) -> Response {
+async fn get_settings(State(hub): State<AppState>, FromThisPc(local): FromThisPc) -> Response {
     match &hub.settings {
-        Some(store) => settings_answer(store),
+        Some(store) => settings_answer(store, local),
         None => errors(StatusCode::SERVICE_UNAVAILABLE, "réglages indisponibles"),
     }
 }
 
-/// Saves the settings. Only from the dashboard itself.
+/// Saves the settings. Only from the dashboard itself, on this PC.
 async fn put_settings(
     State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
     headers: HeaderMap,
     body: axum::body::Bytes,
 ) -> Response {
     if !same_origin(&headers) {
         return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    if !local {
+        return errors(StatusCode::FORBIDDEN, ONLY_FROM_THIS_PC);
     }
     let Some(store) = hub.settings.clone() else {
         return errors(StatusCode::SERVICE_UNAVAILABLE, "réglages indisponibles");
@@ -215,7 +259,39 @@ async fn put_settings(
         return errors(StatusCode::BAD_REQUEST, "réglages invalides");
     };
     match store.change(|settings| settings.update(&public)) {
-        Ok(()) => settings_answer(&store),
+        Ok(()) => settings_answer(&store, true),
+        Err(list) => (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "errors": list })),
+        )
+            .into_response(),
+    }
+}
+
+/// The language, as `{"language": "de"}` (or `null`: automatic). From the tablet too: it changes
+/// only the texts shown, on every screen of the dashboard.
+async fn put_language(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Body {
+        language: Option<String>,
+    }
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    let Some(store) = hub.settings.clone() else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "réglages indisponibles");
+    };
+    let Ok(Body { language }) = serde_json::from_slice::<Body>(&body) else {
+        return errors(StatusCode::BAD_REQUEST, "langue invalide");
+    };
+    match store.change(|settings| settings.set_language(language.as_deref())) {
+        Ok(()) => settings_answer(&store, local),
         Err(list) => (
             StatusCode::BAD_REQUEST,
             Json(serde_json::json!({ "errors": list })),
@@ -225,9 +301,16 @@ async fn put_settings(
 }
 
 /// Restarts the bridge to apply the settings. Answers the port it comes back on.
-async fn restart(State(hub): State<AppState>, headers: HeaderMap) -> Response {
+async fn restart(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+) -> Response {
     if !same_origin(&headers) {
         return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    if !local {
+        return errors(StatusCode::FORBIDDEN, ONLY_FROM_THIS_PC);
     }
     let (Some(store), Some(restart)) = (hub.settings.clone(), hub.on_restart.clone()) else {
         return errors(StatusCode::SERVICE_UNAVAILABLE, "redémarrage indisponible");
@@ -404,6 +487,15 @@ async fn ws_session(mut socket: WebSocket, hub: Hub) {
                             }
                             continue;
                         }
+                        Ok(ClientMessage::KeepAwake { mode, detail, agent }) => {
+                            tracing::info!(
+                                mode = clean(&mode, 16).as_str(),
+                                detail = clean(&detail, sd_core::protocol::MAX_DETAIL_LEN).as_str(),
+                                agent = clean_agent(&agent).as_str(),
+                                "keep the screen on"
+                            );
+                            continue;
+                        }
                         Err(_) => continue,
                     };
                     let gap = Duration::from_millis(MIN_TRIGGER_GAP_MS);
@@ -437,10 +529,14 @@ async fn ws_session(mut socket: WebSocket, hub: Hub) {
 
 /// The browser name of a `viewport` message, short and printable, fit for a log line.
 fn clean_agent(agent: &str) -> String {
-    agent
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || " .·/-_()".contains(*c))
-        .take(sd_core::protocol::MAX_AGENT_LEN)
+    clean(agent, sd_core::protocol::MAX_AGENT_LEN)
+}
+
+/// A text from the browser, safe for the logs: letters, digits and a few signs, cut to `max`.
+fn clean(text: &str, max: usize) -> String {
+    text.chars()
+        .filter(|c| c.is_ascii_alphanumeric() || " .·/-_():,".contains(*c))
+        .take(max)
         .collect()
 }
 
@@ -617,6 +713,43 @@ mod tests {
             .await
             .unwrap();
         (status, String::from_utf8_lossy(&body).into_owned())
+    }
+
+    #[tokio::test]
+    async fn only_this_pc_changes_the_settings_or_restarts_the_bridge() {
+        let from = |ip: &str, method: &str, path: &str| {
+            let ip: std::net::IpAddr = ip.parse().unwrap();
+            let peer = SocketAddr::new(ip, 50000);
+            Request::builder()
+                .method(method)
+                .uri(path)
+                .header(header::HOST, "127.0.0.1:2943")
+                .extension(axum::extract::ConnectInfo(peer))
+        };
+        for (method, path) in [("PUT", "/api/settings"), ("POST", "/api/restart")] {
+            let (code, body) = send(state_with(true), from("192.168.1.30", method, path)).await;
+            assert_eq!(code, StatusCode::FORBIDDEN, "{path}");
+            assert!(body.contains("seulement depuis le PC"), "{body}");
+            // From this PC, the request goes through (no settings store in this test).
+            let (code, _) = send(state_with(true), from("127.0.0.1", method, path)).await;
+            assert_ne!(code, StatusCode::FORBIDDEN, "{path}");
+            let (code, _) = send(state_with(true), from("::1", method, path)).await;
+            assert_ne!(code, StatusCode::FORBIDDEN, "{path}");
+        }
+        // The language only: from the tablet too.
+        let (code, _) = send(
+            state_with(true),
+            from("192.168.1.30", "PUT", "/api/settings/language"),
+        )
+        .await;
+        assert_ne!(code, StatusCode::FORBIDDEN);
+        // Without the peer address, no.
+        let (code, _) = send(
+            state(),
+            Request::put("/api/settings").header(header::HOST, "127.0.0.1:2943"),
+        )
+        .await;
+        assert_eq!(code, StatusCode::FORBIDDEN);
     }
 
     #[tokio::test]

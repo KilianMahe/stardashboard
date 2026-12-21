@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { type Key, t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
   import type { IconName } from '../ui/icons'
@@ -12,9 +13,9 @@
    */
   let { fields }: { fields: Fields } = $props()
 
-  const TANKS: { field: string; label: string; icon: IconName }[] = [
-    { field: 'h2_fuel', label: 'Hydrogène', icon: 'fuel' },
-    { field: 'qt_fuel', label: 'Quantique', icon: 'orbit' },
+  const TANKS: { field: string; label: Key; icon: IconName }[] = [
+    { field: 'h2_fuel', label: 'widgets.fuel.hydrogen', icon: 'fuel' },
+    { field: 'qt_fuel', label: 'widgets.quantum', icon: 'orbit' },
   ]
 
   const tanks = $derived(
@@ -23,7 +24,7 @@
       const warn = r.def?.low?.warning ?? null
       const color = r.present ? toneColor(r.severity, 'var(--sd-accent)') : 'var(--sd-muted)'
       const { ratio, value, display, present, severity } = r
-      return { ...tank, ratio, value, display, present, severity, warn, color, state: null as string | null }
+      return { ...tank, label: t(tank.label), ratio, value, display, present, severity, warn, color, state: null as string | null }
     }),
   )
 
@@ -33,11 +34,13 @@
     const engaged = fields.boost_engaged?.value === true
     const critical = fields.boost_critical?.value === true
     const percent = r.value === null ? null : Math.round(r.value * 100)
-    const state = !r.present ? null : critical ? 'Critique' : engaged ? 'Actif' : (percent ?? 0) < 100 ? 'Recharge' : 'Prêt'
+    const state = !r.present
+      ? null
+      : t(critical ? 'widgets.fuel.state.critical' : engaged ? 'widgets.fuel.state.active' : (percent ?? 0) < 100 ? 'widgets.fuel.state.recharging' : 'widgets.fuel.state.ready')
     const color = !r.present ? 'var(--sd-muted)' : critical ? 'var(--sd-danger)' : engaged ? 'var(--sd-ok)' : 'var(--sd-accent)'
     return {
       field: 'boost_reserves',
-      label: 'Boost',
+      label: t('widgets.fuel.boost'),
       icon: 'zap' as IconName,
       ratio: r.ratio,
       value: percent,
@@ -67,7 +70,7 @@
     >
       <div class="tube">
         <div class="level" style:height="{(tank.ratio ?? 0) * 100}%"></div>
-        {#if tank.warn !== null}<div class="warn" style:bottom="{tank.warn}%" title="Alerte à {tank.warn} %"></div>{/if}
+        {#if tank.warn !== null}<div class="warn" style:bottom="{tank.warn}%" title={t('widgets.fuel.warnAt', { value: tank.warn })}></div>{/if}
       </div>
       <div class="info">
         <span class="icon"><Icon name={tank.icon} size={18} /></span>

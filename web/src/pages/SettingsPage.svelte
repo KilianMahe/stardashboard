@@ -3,12 +3,16 @@
   import type { BridgeClient } from '../lib/bridge.svelte'
   import { sendPassphrase } from '../lib/passphrase'
   import type { ScreenLibrary } from '../lib/screens/library.svelte'
-  import { loadSettings, restartBridge, saveSettings, validPort, type Settings } from '../lib/settings'
+  import { LANGUAGES, langOf, locale, setLanguage, t } from '../lib/i18n/index.svelte'
+  import { loadSettings, restartBridge, saveLanguage, saveSettings, validLink, validPort, type Link, type Settings } from '../lib/settings'
+  import LinksEditor from '../lib/ui/LinksEditor.svelte'
+  import TabletAddress from '../lib/ui/TabletAddress.svelte'
   import { VIEWS, type ViewId } from '../lib/views.svelte'
 
   /**
    * The player's settings: port and local network (applied by restarting the bridge), the screen of
-   * each view, and the game's telemetry passphrase when the bridge cannot read it.
+   * each view, the language (saved at once, also from a tablet), and the game's telemetry passphrase
+   * when the bridge cannot read it.
    */
   let { bridge, library, onsaved }: { bridge: BridgeClient; library: ScreenLibrary; onsaved: (settings: Settings) => void } = $props()
 
@@ -16,6 +20,7 @@
   let port = $state('')
   let lan = $state(false)
   let screens = $state<Partial<Record<ViewId, string>>>({})
+  let links = $state<Link[]>([])
   let message = $state<{ tone: 'ok' | 'error'; text: string } | null>(null)
   let busy = $state(false)
 
@@ -23,6 +28,7 @@
   let remember = $state(true)
 
   const portOk = $derived(validPort(port))
+  const linksOk = $derived(links.every(validLink))
   const demo = $derived(bridge.status?.demo ?? false)
 
   function take(next: Settings) {
@@ -30,27 +36,28 @@
     port = String(next.port)
     lan = next.lan
     screens = { ...next.screens }
+    links = next.links.map((link) => ({ ...link }))
     onsaved(next)
   }
 
   onMount(async () => {
     const loaded = await loadSettings()
     if (loaded.ok) take(loaded.value)
-    else message = { tone: 'error', text: `Réglages indisponibles : ${loaded.error}` }
+    else message = { tone: 'error', text: t('pages.settings.unavailable', { error: loaded.error }) }
   })
 
   async function save(event: SubmitEvent) {
     event.preventDefault()
-    if (!portOk) return
+    if (!portOk || !linksOk) return
     busy = true
     const chosen = Object.fromEntries(Object.entries(screens).filter(([, id]) => id)) as Partial<Record<ViewId, string>>
-    const saved = await saveSettings({ port: Number(port), lan, screens: chosen })
+    const saved = await saveSettings({ port: Number(port), lan, screens: chosen, links, language: settings?.language ?? null })
     busy = false
     if (saved.ok) {
       take(saved.value)
-      message = { tone: 'ok', text: saved.value.restartNeeded ? 'Réglages enregistrés : redémarrez le pont pour les appliquer.' : 'Réglages enregistrés.' }
+      message = { tone: 'ok', text: saved.value.restartNeeded ? t('pages.settings.savedRestart') : t('pages.settings.saved') }
     } else {
-      message = { tone: 'error', text: `Réglages refusés : ${saved.error}` }
+      message = { tone: 'error', text: t('pages.settings.refused', { error: saved.error }) }
     }
   }
 
@@ -59,10 +66,10 @@
     const answer = await restartBridge()
     busy = false
     if (!answer.ok) {
-      message = { tone: 'error', text: `Redémarrage impossible : ${answer.error}` }
+      message = { tone: 'error', text: t('settings.restartFailed', { error: answer.error }) }
       return
     }
-    message = { tone: 'ok', text: 'Le pont redémarre…' }
+    message = { tone: 'ok', text: t('pages.settings.restarting') }
     // On another port, the dashboard follows it.
     if (answer.value.port !== Number(location.port || 80)) {
       const next = new URL(location.href)
@@ -71,48 +78,75 @@
     }
   }
 
+  /** The language is saved and applied at once, apart from the Save button; only it changes. */
+  async function chooseLanguage(code: string) {
+    const language = langOf(code)
+    setLanguage(language)
+    const saved = await saveLanguage(language)
+    if (!saved.ok) {
+      message = { tone: 'error', text: t('settings.languageFailed', { error: saved.error }) }
+      return
+    }
+    // Keep what the player is editing: only the language is taken from the answer.
+    if (settings) settings = { ...settings, language: saved.value.language }
+    onsaved(saved.value)
+  }
+
   async function usePassphrase(event: SubmitEvent) {
     event.preventDefault()
     busy = true
     const sent = await sendPassphrase(passphrase, remember)
     busy = false
     passphrase = ''
-    message = sent.ok ? { tone: 'ok', text: 'Passphrase envoyée : le pont redémarre pour l’utiliser…' } : { tone: 'error', text: sent.error }
+    message = sent.ok ? { tone: 'ok', text: t('settings.passphrase.sent') } : { tone: 'error', text: sent.error }
   }
 </script>
 
 <section class="settings" data-testid="settings">
-  <h1>Réglages</h1>
+  <h1>{t('pages.settings.title')}</h1>
   {#if message}<p class="message {message.tone}" role={message.tone === 'error' ? 'alert' : 'status'}>{message.text}</p>{/if}
 
   {#if settings}
+    {#if !settings.canChange}<p class="message" role="status">{t('pages.settings.pcOnly')}</p>{/if}
+    <fieldset>
+      <legend>{t('language.label')}</legend>
+      <label>
+        {t('language.label')}
+        <select aria-label={t('language.label')} value={locale.chosen ?? ''} onchange={(event) => chooseLanguage(event.currentTarget.value)}>
+          <option value="">{t('language.auto')}</option>
+          {#each LANGUAGES as language (language.code)}
+            <option value={language.code} lang={language.code}>{language.name}</option>
+          {/each}
+        </select>
+      </label>
+      <p class="hint">{t('settings.languageHint')}</p>
+    </fieldset>
+
     <form onsubmit={save}>
-      <fieldset>
-        <legend>Pont local</legend>
+      <fieldset disabled={!settings.canChange}>
+        <legend>{t('pages.settings.bridge')}</legend>
         <label>
-          Port du tableau de bord
-          <input type="text" inputmode="numeric" aria-label="Port du tableau de bord" bind:value={port} aria-invalid={!portOk} disabled={busy} />
+          {t('pages.settings.port')}
+          <input type="text" inputmode="numeric" aria-label={t('pages.settings.port')} bind:value={port} aria-invalid={!portOk} disabled={busy} />
         </label>
-        {#if !portOk}<p class="hint error">Un port entre 1024 et 65535.</p>{/if}
+        {#if !portOk}<p class="hint error">{t('pages.settings.portHint')}</p>{/if}
         <label class="check">
           <input type="checkbox" bind:checked={lan} disabled={busy} />
-          Ouvrir au réseau local
+          {t('pages.settings.openLan')}
         </label>
+        {#if settings.lan && lan}<TabletAddress addresses={settings.addresses ?? []} />{/if}
         {#if lan}
-          <p class="hint warn">
-            Tout appareil de ce réseau pourra lire la télémétrie et déclencher les boutons d’action. Seulement sur un réseau de
-            confiance ; Windows demandera d’autoriser le pare-feu.
-          </p>
+          <p class="hint warn">{t('settings.lanWarning')}</p>
         {/if}
       </fieldset>
 
-      <fieldset>
-        <legend>Écran de chaque vue</legend>
+      <fieldset disabled={!settings.canChange}>
+        <legend>{t('pages.settings.screens')}</legend>
         {#each VIEWS as view (view.id)}
           <label>
             {view.label}
-            <select bind:value={screens[view.id]} disabled={busy} aria-label={`Écran de la vue ${view.label}`}>
-              <option value={undefined}>Automatique</option>
+            <select bind:value={screens[view.id]} disabled={busy} aria-label={t('pages.settings.screenOf', { view: view.label })}>
+              <option value={undefined}>{t('pages.settings.auto')}</option>
               {#each library.screens as screen (screen.id)}
                 <option value={screen.id}>{screen.name}</option>
               {/each}
@@ -121,35 +155,42 @@
         {/each}
       </fieldset>
 
+      <fieldset disabled={!settings.canChange}>
+        <legend>{t('settings.links')}</legend>
+        <p class="hint">{t('pages.settings.linksHint')}</p>
+        <LinksEditor bind:links disabled={busy || !settings.canChange} />
+        {#if !linksOk}<p class="hint error">{t('pages.settings.linksInvalid')}</p>{/if}
+      </fieldset>
+
       <div class="buttons">
-        <button type="submit" disabled={busy || !portOk}>Enregistrer</button>
+        <button type="submit" disabled={busy || !portOk || !linksOk || !settings.canChange}>{t('pages.settings.save')}</button>
         {#if settings.restartNeeded}
-          <button type="button" class="restart" onclick={restart} disabled={busy}>Redémarrer le pont</button>
+          <button type="button" class="restart" onclick={restart} disabled={busy || !settings.canChange}>{t('pages.settings.restart')}</button>
         {/if}
       </div>
     </form>
 
     <form onsubmit={usePassphrase}>
       <fieldset>
-        <legend>Passphrase de télémétrie</legend>
+        <legend>{t('settings.passphrase.legend')}</legend>
         <p class="hint">
           {#if demo}
-            Mode démo : pas de passphrase.
+            {t('settings.passphrase.demo')}
           {:else}
-            Le pont la lit dans votre profil de jeu. Saisissez-la ici seulement s’il ne la trouve pas ou si le jeu la refuse.
-            {settings.passphraseSaved ? 'Une passphrase saisie ici est gardée sur ce PC.' : ''}
+            {t('settings.passphrase.help')}
+            {settings.passphraseSaved ? t('settings.passphrase.saved') : ''}
           {/if}
         </p>
         <label>
-          Passphrase
+          {t('settings.passphrase.label')}
           <input type="password" autocomplete="off" spellcheck="false" maxlength="256" bind:value={passphrase} disabled={busy || demo} />
         </label>
         <label class="check">
           <input type="checkbox" bind:checked={remember} disabled={busy || demo} />
-          La garder sur ce PC (chiffrée pour votre compte Windows)
+          {t('settings.passphrase.remember')}
         </label>
         <div class="buttons">
-          <button type="submit" disabled={busy || demo || passphrase.trim() === ''}>Utiliser</button>
+          <button type="submit" disabled={busy || demo || passphrase.trim() === ''}>{t('settings.passphrase.use')}</button>
         </div>
       </fieldset>
     </form>
@@ -161,7 +202,9 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    max-width: 640px;
+    max-width: 760px;
+    max-height: 100%;
+    overflow-y: auto;
     padding: 16px 24px;
   }
 

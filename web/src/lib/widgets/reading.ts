@@ -2,6 +2,7 @@
 
 import { type FieldDef, fieldDef, gaugeMax, numeric, type Severity, severity } from '../catalog'
 import type { Limits } from '../catalog.gen'
+import { formatNumber as formatLocal } from '../i18n/index.svelte'
 import type { FieldValue, Fields } from '../protocol'
 
 export interface Reading {
@@ -32,12 +33,10 @@ export interface ReadingOptions {
 
 const DASH = '—'
 
-/** Formats a number with a fixed number of decimals, French style (comma, thin space groups). */
+/** Formats a number with a fixed number of decimals, in the format of the current language
+ * (French: comma, thin space groups). */
 export function formatNumber(value: number, precision = 0): string {
-  return new Intl.NumberFormat('fr-FR', {
-    minimumFractionDigits: precision,
-    maximumFractionDigits: precision,
-  }).format(value)
+  return formatLocal(value, { minimumFractionDigits: precision, maximumFractionDigits: precision })
 }
 
 /** Reads field `id` out of the bridge's fields for a widget. */

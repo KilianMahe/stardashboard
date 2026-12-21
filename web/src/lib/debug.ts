@@ -1,6 +1,7 @@
 // Rows of the debug page: every catalog field, plus fields the bridge sent that the catalog lacks.
 
 import { FIELDS } from './catalog'
+import { t } from './i18n/index.svelte'
 import type { Fields, RawValue } from './protocol'
 
 export interface DebugRow {
@@ -44,7 +45,7 @@ export function debugRows(fields: Fields, query = ''): DebugRow[] {
     rows.push({
       id,
       label: '',
-      longLabel: 'Champ du pont',
+      longLabel: t('debug.bridgeField'),
       unit: '',
       source: 'sd-bridge',
       action: '',

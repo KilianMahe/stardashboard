@@ -25,6 +25,8 @@ export default defineConfig({
   outputDir: 'e2e-results',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
+    // The tests read the French texts; the language of the browser decides it while none is chosen.
+    locale: 'fr-FR',
     trace: 'off',
     launchOptions: chromium ? { executablePath: chromium, args: ['--no-sandbox'] } : {},
     channel: !chromium && process.platform === 'win32' ? 'msedge' : undefined,

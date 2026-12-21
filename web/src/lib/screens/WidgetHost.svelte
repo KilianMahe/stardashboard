@@ -34,10 +34,13 @@
   import VitalGroup from '../widgets/VitalGroup.svelte'
   import Weapons from '../widgets/Weapons.svelte'
   import { fieldIcon } from '../ui/icons'
+  import { localized } from '../widgets/titles'
   import type { Widget } from './schema'
 
   /** One widget of a screen, by its type. */
-  let { widget: w, fields, port }: { widget: Widget; fields: Fields; port: ActionPort } = $props()
+  let { widget, fields, port }: { widget: Widget; fields: Fields; port: ActionPort } = $props()
+  /** The default screens' French titles and labels, in the current language. */
+  const w = $derived(localized(widget))
 </script>
 
 {#if w.type === 'vitals'}

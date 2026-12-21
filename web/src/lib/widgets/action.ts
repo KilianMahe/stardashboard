@@ -1,6 +1,7 @@
 // Action widgets: what they need from the bridge, and how they report the outcome.
 
 import { type FieldDef, isOn, stateName } from '../catalog'
+import { type Key, t } from '../i18n/index.svelte'
 import type { ActionStatus, Fields, RawValue } from '../protocol'
 
 /** The part of the bridge client action widgets use. */
@@ -9,32 +10,21 @@ export interface ActionPort {
   trigger(action: string): Promise<ActionStatus>
 }
 
-const MESSAGES: Record<ActionStatus, string> = {
-  ok: 'Accepté par le jeu',
-  no_game: 'Jeu non connecté',
-  not_allowed: 'Action non autorisée par le jeu',
-  too_fast: 'Trop rapide',
-  unknown_action: 'Action inconnue du jeu',
-  map_inactive: 'Indisponible ici',
-  rate_limited: 'Trop rapide pour le jeu',
-  filtered: 'Bloquée par le jeu pour le moment',
-  failed: 'Échec',
-}
-
 /** What the player should know before clicking: the game accepts the action, but acts only there. */
-const HINTS: Record<string, string> = {
-  v_atc_request: "L'ATC ne répond qu'à portée d'une station ou d'une ville",
-  v_atc_loading_area_request: "L'ATC ne répond qu'à portée d'une station ou d'une ville",
+const HINTS: Record<string, Key> = {
+  v_atc_request: 'widgets.action.hint.atc',
+  v_atc_loading_area_request: 'widgets.action.hint.atc',
 }
 
-/** Hint shown in the tooltip of an action's button, if any. */
+/** Hint shown in the tooltip of an action's button, if any, in the current language. */
 export function actionHint(action: string): string | null {
-  return HINTS[action] ?? null
+  const key = HINTS[action]
+  return key ? t(key) : null
 }
 
-/** Short French text for the outcome of an action. */
+/** Short text for the outcome of an action, in the current language. */
 export function actionMessage(status: ActionStatus): string {
-  return MESSAGES[status]
+  return t(`widgets.action.status.${status}` as Key)
 }
 
 /** Enum states that mean "on" for a switch: deployed gear, open doors, locked doors… */

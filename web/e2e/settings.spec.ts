@@ -42,3 +42,30 @@ test('chooses the screen of a view and refuses a bad port', async ({ page }) => 
   await settings.getByRole('button', { name: 'Enregistrer' }).click()
   await expect(settings.getByRole('status')).toHaveText('Réglages enregistrés.')
 })
+
+test('the links are edited in the settings and open in a new tab from the quick settings', async ({ page, request, baseURL }) => {
+  const before = (await (await request.get('/api/settings')).json()) as { links: { name: string; url: string }[] }
+  try {
+    await page.goto('/#/settings')
+    const links = page.getByRole('list', { name: 'Liens' })
+    await expect(links.getByRole('textbox', { name: 'Nom du lien 1' })).toHaveValue(before.links[0].name)
+    await page.getByRole('button', { name: 'Ajouter un lien' }).click()
+    const last = before.links.length + 1
+    await links.getByRole('textbox', { name: `Nom du lien ${last}` }).fill('Wiki')
+    const address = links.getByRole('textbox', { name: `Adresse du lien ${last}` })
+    await address.fill('http://starcitizen.tools/')
+    await expect(page.getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
+    await address.fill('https://starcitizen.tools/')
+    await links.getByRole('button', { name: `Monter le lien ${last}` }).click()
+    await page.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByText(/^Réglages enregistrés/)).toBeVisible()
+
+    await page.getByRole('button', { name: 'Paramètres' }).click()
+    const wiki = page.getByRole('dialog', { name: 'Paramètres' }).getByRole('link', { name: 'Wiki' })
+    await expect(wiki).toHaveAttribute('target', '_blank')
+    await expect(wiki).toHaveAttribute('rel', 'noopener noreferrer')
+    await expect(wiki).toHaveAttribute('href', 'https://starcitizen.tools/')
+  } finally {
+    await request.put('/api/settings', { headers: { Origin: baseURL! }, data: { port: 2950, lan: false, screens: {}, links: before.links } })
+  }
+})

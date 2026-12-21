@@ -1,13 +1,18 @@
 // Which view the dashboard shows: the one the bridge detects (AUTO), or the one the player picked.
 
+import { t, type Key } from './i18n/index.svelte'
+
 export type ViewId = 'on_foot' | 'pilot' | 'crew' | 'mining'
 
-export const VIEWS: readonly { id: ViewId; label: string }[] = [
-  { id: 'on_foot', label: 'À pied' },
-  { id: 'pilot', label: 'Pilote' },
-  { id: 'crew', label: 'Équipage' },
-  { id: 'mining', label: 'Opérateur' },
-]
+/** The four views; `label` is read in the current language each time it is shown. */
+export const VIEWS: readonly { readonly id: ViewId; readonly label: string }[] = (['on_foot', 'pilot', 'crew', 'mining'] as const).map(
+  (id) => ({
+    id,
+    get label(): string {
+      return t(`ui.views.${id}` as Key)
+    },
+  }),
+)
 
 export function isViewId(value: unknown): value is ViewId {
   return VIEWS.some((view) => view.id === value)

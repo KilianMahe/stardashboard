@@ -2,6 +2,7 @@
   import { onDestroy, onMount } from 'svelte'
   import uPlot from 'uplot'
   import 'uplot/dist/uPlot.min.css'
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { reading } from './reading'
   import { SlidingSeries } from './series'
@@ -98,7 +99,7 @@
     <span class="label">{label ?? current.def?.label ?? field}</span>
     <span class="value sd-num">{current.display}{#if current.unit && current.value !== null}<small> {current.unit}</small>{/if}</span>
   </figcaption>
-  <div class="plot" bind:this={box} role="img" aria-label="Courbe de {label ?? current.def?.longLabel ?? field} sur {seconds} s"></div>
+  <div class="plot" bind:this={box} role="img" aria-label={t('widgets.curve.aria', { label: label ?? current.def?.longLabel ?? field, seconds })}></div>
 </figure>
 
 <style>

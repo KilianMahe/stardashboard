@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { formatNumber, reading } from './reading'
   import { toneColor } from './tone'
@@ -21,7 +22,7 @@
   const to = $derived(g.value === null ? 50 : Math.max(50, pos(g.value)))
 </script>
 
-<div class="gmeter" title="Facteur de charge" role="meter" aria-label="Facteur de charge" aria-valuemin={-range} aria-valuemax={range} aria-valuenow={g.value ?? undefined}>
+<div class="gmeter" title={t('widgets.gmeter.load')} role="meter" aria-label={t('widgets.gmeter.load')} aria-valuemin={-range} aria-valuemax={range} aria-valuenow={g.value ?? undefined}>
   <div class="head">
     <span class="label">G</span>
     <span class="value sd-num" style:color={toneColor(g.severity, 'var(--sd-fg)')}>{g.display}</span>

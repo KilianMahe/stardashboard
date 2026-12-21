@@ -5,6 +5,7 @@
 // Elsewhere the menu, the icon and its helpers are only built for the tests.
 #![cfg_attr(not(windows), allow(dead_code))]
 
+use crate::i18n::{Lang, Text, t};
 use std::sync::{Arc, Mutex};
 
 use sd_core::protocol::{BridgeStatus, GameStatus};
@@ -83,16 +84,22 @@ pub enum Tone {
 
 /// The icon's colour and text for a status.
 #[must_use]
-pub fn describe(status: &BridgeStatus) -> (Tone, String) {
+pub fn describe(status: &BridgeStatus, lang: Lang) -> (Tone, String) {
     let (tone, text) = match status.game {
-        GameStatus::Connected if status.stale => (Tone::Waiting, "connecté, pas de données"),
-        GameStatus::Connected => (Tone::Ok, "connecté au jeu"),
-        GameStatus::Connecting | GameStatus::Disconnected => (Tone::Waiting, "en attente du jeu"),
-        GameStatus::NoPassphrase => (Tone::Error, "passphrase introuvable"),
-        GameStatus::Unauthenticated => (Tone::Error, "passphrase refusée par le jeu"),
+        GameStatus::Connected if status.stale => (Tone::Waiting, Text::ConnectedNoData),
+        GameStatus::Connected => (Tone::Ok, Text::Connected),
+        GameStatus::Connecting | GameStatus::Disconnected => (Tone::Waiting, Text::WaitingForGame),
+        GameStatus::NoPassphrase => (Tone::Error, Text::NoPassphrase),
+        GameStatus::Unauthenticated => (Tone::Error, Text::PassphraseRefused),
     };
-    let demo = if status.demo { " (démo)" } else { "" };
-    (tone, format!("{text}{demo}"))
+    let mut text = t(lang, text).to_owned();
+    if text.starts_with(char::is_uppercase) && lang != Lang::De {
+        text = text.to_lowercase();
+    }
+    if status.demo {
+        text = format!("{text} ({})", t(lang, Text::Demo));
+    }
+    (tone, text)
 }
 
 /// The arguments to start again with: those of this start, without the port and local network
@@ -210,6 +217,7 @@ pub fn open(_target: &str) {}
 mod windows {
     use std::path::PathBuf;
 
+    use crate::i18n::{Lang, Text, t};
     use sd_core::protocol::BridgeStatus;
     use tokio::sync::watch;
     use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
@@ -335,6 +343,43 @@ mod windows {
         }
     }
 
+    /// Puts `text` on the clipboard. Answers whether it worked.
+    fn copy(text: &str) -> bool {
+        use windows_sys::Win32::Foundation::GlobalFree;
+        use windows_sys::Win32::System::DataExchange::{
+            CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData,
+        };
+        use windows_sys::Win32::System::Memory::{
+            GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock,
+        };
+        const CF_UNICODETEXT: u32 = 13;
+        let data = wide(text);
+        let bytes = data.len() * std::mem::size_of::<u16>();
+        // SAFETY: the memory is allocated for `bytes`, filled while locked, then given to the
+        // clipboard, which owns it once SetClipboardData succeeds; freed otherwise.
+        unsafe {
+            if OpenClipboard(std::ptr::null_mut()) == 0 {
+                return false;
+            }
+            EmptyClipboard();
+            let memory = GlobalAlloc(GMEM_MOVEABLE, bytes);
+            let mut copied = false;
+            if !memory.is_null() {
+                let target = GlobalLock(memory).cast::<u16>();
+                if !target.is_null() {
+                    std::ptr::copy_nonoverlapping(data.as_ptr(), target, data.len());
+                    GlobalUnlock(memory);
+                    copied = !SetClipboardData(CF_UNICODETEXT, memory).is_null();
+                }
+                if !copied {
+                    GlobalFree(memory);
+                }
+            }
+            CloseClipboard();
+            copied
+        }
+    }
+
     /// A Windows notification. Shown under PowerShell's name until an installer registers the
     /// application's own.
     fn notify(title: &str, text: &str) {
@@ -379,13 +424,46 @@ mod windows {
         logs: Option<PathBuf>,
         control: &Control,
     ) -> Result<(), String> {
-        let open_item = MenuItem::new("Ouvrir le tableau de bord", true, None);
-        let state_item = MenuItem::new("État : démarrage", false, None);
-        let autostart_item = CheckMenuItem::new("Démarrer avec Windows", true, autostart(), None);
+        // The language chosen in the dashboard, followed while the icon runs.
+        let language = || {
+            Lang::chosen(
+                control
+                    .settings
+                    .as_ref()
+                    .and_then(|store| store.public().language)
+                    .as_deref(),
+            )
+        };
+        let mut lang = language();
+        let open_item = MenuItem::new(t(lang, Text::OpenDashboard), true, None);
+        let state_item = MenuItem::new(
+            format!("{} : {}", t(lang, Text::State), t(lang, Text::Starting)),
+            false,
+            None,
+        );
+        let autostart_item =
+            CheckMenuItem::new(t(lang, Text::StartWithWindows), true, autostart(), None);
         let lan = status.borrow().lan;
-        let lan_item = CheckMenuItem::new("Réseau local", true, lan, None);
-        let logs_item = MenuItem::new("Ouvrir les journaux", logs.is_some(), None);
-        let quit_item = MenuItem::new("Quitter", true, None);
+        let lan_item = CheckMenuItem::new(t(lang, Text::LocalNetwork), true, lan, None);
+        let logs_item = MenuItem::new(t(lang, Text::OpenLogs), logs.is_some(), None);
+        // With the local network open: where a tablet reaches the dashboard; a click copies it.
+        let port = control.settings.as_ref().map_or(0, |store| store.running.0);
+        let tablet_url = if lan {
+            crate::lan::dashboard_urls(port).into_iter().next()
+        } else {
+            None
+        };
+        let address_text = |lang: Lang| {
+            tablet_url.as_deref().map_or_else(String::new, |url| {
+                format!(
+                    "{} : {url} ({})",
+                    t(lang, Text::Tablet),
+                    t(lang, Text::Copy)
+                )
+            })
+        };
+        let address_item = MenuItem::new(address_text(lang), true, None);
+        let quit_item = MenuItem::new(t(lang, Text::Quit), true, None);
         let menu = Menu::new();
         let separator = PredefinedMenuItem::separator();
         menu.append_items(&[
@@ -395,12 +473,15 @@ mod windows {
             &autostart_item,
             &lan_item,
             &logs_item,
-            &PredefinedMenuItem::separator(),
-            &quit_item,
         ])
         .map_err(|e| e.to_string())?;
+        if tablet_url.is_some() {
+            menu.insert(&address_item, 5).map_err(|e| e.to_string())?;
+        }
+        menu.append_items(&[&PredefinedMenuItem::separator(), &quit_item])
+            .map_err(|e| e.to_string())?;
 
-        let (tone, text) = describe(&status.borrow_and_update());
+        let (tone, text) = describe(&status.borrow_and_update(), lang);
         let tray = TrayIconBuilder::new()
             .with_menu(Box::new(menu))
             .with_menu_on_left_click(false)
@@ -408,14 +489,14 @@ mod windows {
             .with_icon(icon(tone).ok_or("icon")?)
             .build()
             .map_err(|e| e.to_string())?;
-        state_item.set_text(format!("État : {text}"));
+        state_item.set_text(format!("{} : {text}", t(lang, Text::State)));
         let mut shown = (tone, text);
         let mut was_refused =
             status.borrow().game == sd_core::protocol::GameStatus::Unauthenticated;
         if was_refused {
             notify(
-                "Passphrase refusée par le jeu",
-                "Ouvrez le tableau de bord pour saisir la passphrase de télémétrie du jeu.",
+                t(lang, Text::PassphraseRefused),
+                t(lang, Text::PassphraseRefusedHelp),
             );
         }
 
@@ -434,21 +515,34 @@ mod windows {
                 }
             }
 
-            if status.has_changed().unwrap_or(false) {
+            // The language changed in the dashboard: every text again.
+            let now_lang = language();
+            let relabel = now_lang != lang;
+            if relabel {
+                lang = now_lang;
+                open_item.set_text(t(lang, Text::OpenDashboard));
+                autostart_item.set_text(t(lang, Text::StartWithWindows));
+                lan_item.set_text(t(lang, Text::LocalNetwork));
+                logs_item.set_text(t(lang, Text::OpenLogs));
+                address_item.set_text(address_text(lang));
+                quit_item.set_text(t(lang, Text::Quit));
+            }
+
+            if relabel || status.has_changed().unwrap_or(false) {
                 let refused = status.borrow_and_update().game
                     == sd_core::protocol::GameStatus::Unauthenticated;
                 if refused && !was_refused {
                     notify(
-                        "Passphrase refusée par le jeu",
-                        "Ouvrez le tableau de bord pour saisir la passphrase de télémétrie du jeu.",
+                        t(lang, Text::PassphraseRefused),
+                        t(lang, Text::PassphraseRefusedHelp),
                     );
                 }
                 was_refused = refused;
-                let now = describe(&status.borrow());
-                if now != shown {
+                let now = describe(&status.borrow(), lang);
+                if relabel || now != shown {
                     let _ = tray.set_icon(icon(now.0));
                     let _ = tray.set_tooltip(Some(format!("StarDashboard : {}", now.1)));
-                    state_item.set_text(format!("État : {}", now.1));
+                    state_item.set_text(format!("{} : {}", t(lang, Text::State), now.1));
                     shown = now;
                 }
             }
@@ -476,12 +570,7 @@ mod windows {
                     autostart_item.set_checked(autostart());
                 } else if id == lan_item.id() {
                     let wanted = lan_item.is_checked();
-                    let ok = !wanted
-                        || confirm(
-                            "Ouvrir le tableau de bord au réseau local ?\n\nTout appareil de ce réseau pourra lire la \
-                             télémétrie et déclencher les actions du jeu proposées par le tableau de bord. \
-                             À n'utiliser que sur un réseau de confiance.\n\nStarDashboard va redémarrer.",
-                        );
+                    let ok = !wanted || confirm(t(lang, Text::LanConfirm));
                     let saved = ok
                         && control.settings.as_ref().is_some_and(|store| {
                             store
@@ -495,6 +584,12 @@ mod windows {
                         control.restart();
                     } else {
                         lan_item.set_checked(!wanted);
+                    }
+                } else if id == address_item.id() {
+                    if let Some(url) = &tablet_url
+                        && copy(url)
+                    {
+                        notify(t(lang, Text::AddressCopied), url);
                     }
                 } else if id == logs_item.id() {
                     if let Some(dir) = &logs {
@@ -529,21 +624,29 @@ mod tests {
     #[test]
     fn describes_the_state_for_the_icon() {
         assert_eq!(
-            describe(&status(GameStatus::Connected)),
+            describe(&status(GameStatus::Connected), Lang::Fr),
             (Tone::Ok, "connecté au jeu".into())
         );
-        assert_eq!(describe(&status(GameStatus::Connecting)).0, Tone::Waiting);
         assert_eq!(
-            describe(&status(GameStatus::Unauthenticated)).0,
-            Tone::Error
+            describe(&status(GameStatus::Connecting), Lang::Fr).0,
+            Tone::Waiting
+        );
+        assert_eq!(
+            describe(&status(GameStatus::Unauthenticated), Lang::Fr),
+            (Tone::Error, "passphrase refusée par le jeu".into())
+        );
+        assert_eq!(
+            describe(&status(GameStatus::Unauthenticated), Lang::De).1,
+            "Passphrase vom Spiel abgelehnt"
         );
         let mut demo = status(GameStatus::Connected);
         demo.demo = true;
         demo.stale = true;
         assert_eq!(
-            describe(&demo),
+            describe(&demo, Lang::Fr),
             (Tone::Waiting, "connecté, pas de données (démo)".into())
         );
+        assert_eq!(describe(&demo, Lang::En).1, "connected, no data (demo)");
     }
 
     #[test]

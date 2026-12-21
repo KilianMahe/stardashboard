@@ -2,58 +2,71 @@
 // edited (add, move, resize, remove, duplicate). Every operation returns a new screen and keeps it
 // inside its grid; validation stays with `parseScreen`.
 
+import { t, type Key } from '../i18n/index.svelte'
 import type { IconName } from '../ui/icons'
 import { SCHEMA_VERSION, type Screen, type Widget, type WidgetType } from '../screens/schema'
 
-/** A widget of the palette: its name, its icon, its default size and its default settings. */
+export type PresetGroup = 'editor.group.data' | 'editor.group.player' | 'editor.group.ship' | 'editor.group.controls'
+
+/**
+ * A widget of the palette: its name (a text key), its icon, its default size and its default
+ * settings. `title`: the key of the panel title a new widget gets, in the language of the moment.
+ */
 export interface WidgetPreset {
   type: WidgetType
-  label: string
+  label: Key
   icon: IconName
-  group: 'Données' | 'Joueur' | 'Vaisseau' | 'Commandes'
+  group: PresetGroup
   w: number
   h: number
-  /** Settings of a new widget besides its place (a field, buttons…). */
+  /** Settings of a new widget besides its place and its title (a field, buttons…). */
   settings: Record<string, unknown>
+  title?: Key
 }
 
 export const PRESETS: readonly WidgetPreset[] = [
-  { type: 'readout', label: 'Valeur', icon: 'gauge', group: 'Données', w: 2, h: 1, settings: { field: 'health', title: 'Valeur' } },
-  { type: 'bar', label: 'Jauge barre', icon: 'battery', group: 'Données', w: 3, h: 1, settings: { field: 'oxygen', title: 'Jauge' } },
-  { type: 'ring', label: 'Jauge circulaire', icon: 'target', group: 'Données', w: 2, h: 2, settings: { field: 'health', title: 'Jauge' } },
-  { type: 'curve', label: 'Courbe', icon: 'activity', group: 'Données', w: 4, h: 2, settings: { field: 'speed', title: 'Courbe' } },
-  { type: 'tape', label: 'Ruban', icon: 'arrow-up-down', group: 'Données', w: 2, h: 3, settings: { field: 'alt', title: 'Ruban' } },
-  { type: 'lamps', label: 'Voyants', icon: 'lightbulb', group: 'Données', w: 3, h: 2, settings: { preset: 'annunciators', title: 'Alarmes' } },
-  { type: 'vitals', label: 'Vitaux', icon: 'heart-pulse', group: 'Joueur', w: 4, h: 1, settings: { items: [{ field: 'health' }, { field: 'oxygen' }] } },
-  { type: 'biometrics', label: 'Biométrie', icon: 'user', group: 'Joueur', w: 3, h: 3, settings: { title: 'Biométrie' } },
-  { type: 'conditions', label: 'Conditions et effets', icon: 'sparkles', group: 'Joueur', w: 3, h: 2, settings: { title: 'Conditions et effets' } },
-  { type: 'helmet', label: 'Casque', icon: 'shield-half', group: 'Joueur', w: 3, h: 2, settings: { title: 'Casque' } },
-  { type: 'pilot', label: 'Bloc pilote', icon: 'user', group: 'Joueur', w: 3, h: 2, settings: { title: 'Pilote' } },
-  { type: 'location', label: 'Lieu', icon: 'map-pin', group: 'Joueur', w: 3, h: 2, settings: { title: 'Lieu' } },
-  { type: 'contract', label: 'Contrat', icon: 'scroll-text', group: 'Joueur', w: 3, h: 2, settings: { title: 'Contrat' } },
-  { type: 'journal', label: 'Journal', icon: 'list', group: 'Joueur', w: 3, h: 3, settings: { title: 'Journal' } },
-  { type: 'ship', label: 'En-tête vaisseau', icon: 'rocket', group: 'Vaisseau', w: 12, h: 1, settings: {} },
-  { type: 'airdata', label: 'Vitesse et altitude', icon: 'gauge', group: 'Vaisseau', w: 3, h: 2, settings: { title: 'Vitesse et altitude' } },
-  { type: 'attitude', label: 'Cap et facteur G', icon: 'compass', group: 'Vaisseau', w: 3, h: 2, settings: { title: 'Cap et facteur G' } },
-  { type: 'compass', label: 'Compas', icon: 'compass', group: 'Vaisseau', w: 3, h: 1, settings: { title: 'Cap' } },
-  { type: 'vario', label: 'Vario', icon: 'move-vertical', group: 'Vaisseau', w: 1, h: 2, settings: {} },
-  { type: 'gmeter', label: 'G-mètre', icon: 'weight', group: 'Vaisseau', w: 2, h: 1, settings: { title: 'Facteur G' } },
-  { type: 'defense', label: 'Défense', icon: 'shield', group: 'Vaisseau', w: 3, h: 2, settings: { title: 'Défense' } },
-  { type: 'shields', label: 'Boucliers', icon: 'shield-half', group: 'Vaisseau', w: 3, h: 2, settings: { title: 'Boucliers' } },
-  { type: 'weapons', label: 'Armement', icon: 'swords', group: 'Vaisseau', w: 3, h: 3, settings: { title: 'Armement' } },
-  { type: 'fuel', label: 'Carburant', icon: 'fuel', group: 'Vaisseau', w: 3, h: 2, settings: { title: 'Carburant' } },
-  { type: 'quantum', label: 'Saut quantique', icon: 'orbit', group: 'Vaisseau', w: 3, h: 2, settings: { title: 'Saut quantique' } },
-  { type: 'power', label: 'Puissance par groupe', icon: 'zap', group: 'Vaisseau', w: 3, h: 2, settings: { title: 'Puissance' } },
-  { type: 'powercontrols', label: 'Commande puissance', icon: 'power', group: 'Commandes', w: 6, h: 2, settings: { title: 'Puissance' } },
-  { type: 'flight', label: 'Mode de vol', icon: 'navigation', group: 'Commandes', w: 3, h: 2, settings: { title: 'Mode de vol' } },
-  { type: 'switches', label: 'Interrupteurs', icon: 'power', group: 'Commandes', w: 3, h: 1, settings: { fields: ['gear', 'vtol', 'lights'] } },
-  { type: 'actions', label: 'Boutons d\u2019action', icon: 'crosshair', group: 'Commandes', w: 4, h: 1, settings: { buttons: [{ action: 'v_atc_request', label: 'ATC' }] } },
+  { type: 'readout', label: 'editor.widget.readout', icon: 'gauge', group: 'editor.group.data', w: 2, h: 1, settings: { field: 'health' }, title: 'editor.title.value' },
+  { type: 'bar', label: 'editor.widget.bar', icon: 'battery', group: 'editor.group.data', w: 3, h: 1, settings: { field: 'oxygen' }, title: 'editor.title.gauge' },
+  { type: 'ring', label: 'editor.widget.ring', icon: 'target', group: 'editor.group.data', w: 2, h: 2, settings: { field: 'health' }, title: 'editor.title.gauge' },
+  { type: 'curve', label: 'editor.widget.curve', icon: 'activity', group: 'editor.group.data', w: 4, h: 2, settings: { field: 'speed' }, title: 'editor.title.curve' },
+  { type: 'tape', label: 'editor.widget.tape', icon: 'arrow-up-down', group: 'editor.group.data', w: 2, h: 3, settings: { field: 'alt' }, title: 'editor.title.tape' },
+  { type: 'lamps', label: 'editor.widget.lamps', icon: 'lightbulb', group: 'editor.group.data', w: 3, h: 2, settings: { preset: 'annunciators' }, title: 'editor.title.alarms' },
+  { type: 'vitals', label: 'editor.widget.vitals', icon: 'heart-pulse', group: 'editor.group.player', w: 4, h: 1, settings: { items: [{ field: 'health' }, { field: 'oxygen' }] } },
+  { type: 'biometrics', label: 'editor.widget.biometrics', icon: 'user', group: 'editor.group.player', w: 3, h: 3, settings: {}, title: 'editor.title.biometrics' },
+  { type: 'conditions', label: 'editor.widget.conditions', icon: 'sparkles', group: 'editor.group.player', w: 3, h: 2, settings: {}, title: 'editor.title.conditions' },
+  { type: 'helmet', label: 'editor.widget.helmet', icon: 'shield-half', group: 'editor.group.player', w: 3, h: 2, settings: {}, title: 'editor.title.helmet' },
+  { type: 'pilot', label: 'editor.widget.pilot', icon: 'user', group: 'editor.group.player', w: 3, h: 2, settings: {}, title: 'editor.title.pilot' },
+  { type: 'location', label: 'editor.widget.location', icon: 'map-pin', group: 'editor.group.player', w: 3, h: 2, settings: {}, title: 'editor.title.location' },
+  { type: 'contract', label: 'editor.widget.contract', icon: 'scroll-text', group: 'editor.group.player', w: 3, h: 2, settings: {}, title: 'editor.title.contract' },
+  { type: 'journal', label: 'editor.widget.journal', icon: 'list', group: 'editor.group.player', w: 3, h: 3, settings: {}, title: 'editor.title.journal' },
+  { type: 'ship', label: 'editor.widget.ship', icon: 'rocket', group: 'editor.group.ship', w: 12, h: 1, settings: {} },
+  { type: 'airdata', label: 'editor.widget.airdata', icon: 'gauge', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.airdata' },
+  { type: 'attitude', label: 'editor.widget.attitude', icon: 'compass', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.attitude' },
+  { type: 'compass', label: 'editor.widget.compass', icon: 'compass', group: 'editor.group.ship', w: 3, h: 1, settings: {}, title: 'editor.title.heading' },
+  { type: 'vario', label: 'editor.widget.vario', icon: 'move-vertical', group: 'editor.group.ship', w: 1, h: 2, settings: {} },
+  { type: 'gmeter', label: 'editor.widget.gmeter', icon: 'weight', group: 'editor.group.ship', w: 2, h: 1, settings: {}, title: 'editor.title.gforce' },
+  { type: 'defense', label: 'editor.widget.defense', icon: 'shield', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.defense' },
+  { type: 'shields', label: 'editor.widget.shields', icon: 'shield-half', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.shields' },
+  { type: 'weapons', label: 'editor.widget.weapons', icon: 'swords', group: 'editor.group.ship', w: 3, h: 3, settings: {}, title: 'editor.title.weapons' },
+  { type: 'fuel', label: 'editor.widget.fuel', icon: 'fuel', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.fuel' },
+  { type: 'quantum', label: 'editor.widget.quantum', icon: 'orbit', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.quantum' },
+  { type: 'power', label: 'editor.widget.power', icon: 'zap', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.power' },
+  { type: 'powercontrols', label: 'editor.widget.powercontrols', icon: 'power', group: 'editor.group.controls', w: 6, h: 2, settings: {}, title: 'editor.title.power' },
+  { type: 'flight', label: 'editor.widget.flight', icon: 'navigation', group: 'editor.group.controls', w: 3, h: 2, settings: {}, title: 'editor.title.flight' },
+  { type: 'switches', label: 'editor.widget.switches', icon: 'power', group: 'editor.group.controls', w: 3, h: 1, settings: { fields: ['gear', 'vtol', 'lights'] } },
+  { type: 'actions', label: 'editor.widget.actions', icon: 'crosshair', group: 'editor.group.controls', w: 4, h: 1, settings: { buttons: [{ action: 'v_atc_request', label: 'ATC' }] } },
 ]
 
-export const PRESET_GROUPS = ['Données', 'Joueur', 'Vaisseau', 'Commandes'] as const
+export const PRESET_GROUPS: readonly PresetGroup[] = ['editor.group.data', 'editor.group.player', 'editor.group.ship', 'editor.group.controls']
 
 export function presetOf(type: WidgetType): WidgetPreset | undefined {
   return PRESETS.find((preset) => preset.type === type)
+}
+
+/** The name of a widget type in the current language (the type itself when unknown). */
+export function presetLabel(type: string): string {
+  const preset = presetOf(type as WidgetType)
+  return preset ? t(preset.label) : type
 }
 
 interface Box {
@@ -104,7 +117,8 @@ export function addWidget(screen: Screen, type: WidgetType): { screen: Screen; i
   ]) {
     const spot = freeSpot(screen, cw, ch)
     if (spot) {
-      const widget = { type, ...spot, w: cw, h: ch, ...structuredClone(preset.settings) } as Widget
+      const title = preset.title ? { title: t(preset.title) } : {}
+      const widget = { type, ...spot, w: cw, h: ch, ...structuredClone(preset.settings), ...title } as Widget
       return { screen: withWidgets(screen, [...screen.widgets, widget]), index: screen.widgets.length }
     }
   }
@@ -202,13 +216,14 @@ export function uniqueId(name: string, taken: Iterable<string>): string {
 
 /** A copy of `screen` under a new identifier and name, for the same view. */
 export function duplicate(screen: Screen, taken: Iterable<string>): Screen {
-  const name = `${screen.name} (perso)`.slice(0, 40)
+  const name = t('editor.copyName', { name: screen.name }).slice(0, 40)
   return { ...(JSON.parse(JSON.stringify(screen)) as Screen), id: uniqueId(name, taken), name }
 }
 
 /** An empty screen. */
 export function blankScreen(taken: Iterable<string>): Screen {
-  return { schemaVersion: SCHEMA_VERSION, id: uniqueId('Nouvel écran', taken), name: 'Nouvel écran', grid: { columns: 12, rows: 8 }, widgets: [] }
+  const name = t('editor.newScreen')
+  return { schemaVersion: SCHEMA_VERSION, id: uniqueId(name, taken), name, grid: { columns: 12, rows: 8 }, widgets: [] }
 }
 
 /** The grid cell distance a pointer moved: `dx`, `dy` in pixels over a grid of `cell` pixels. */

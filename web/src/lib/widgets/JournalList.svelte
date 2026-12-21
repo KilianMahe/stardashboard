@@ -1,14 +1,15 @@
 <script lang="ts">
+  import { intlTag, t } from '../i18n/index.svelte'
   import type { JournalEntry } from '../journal.svelte'
   import Icon from '../ui/Icon.svelte'
 
   /** The session journal, newest first. */
   let { entries }: { entries: JournalEntry[] } = $props()
-  const time = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  const time = $derived(new Intl.DateTimeFormat(intlTag(), { hour: '2-digit', minute: '2-digit', second: '2-digit' }))
 </script>
 
 {#if entries.length === 0}
-  <p class="empty">Rien pour l’instant.</p>
+  <p class="empty">{t('widgets.journal.empty')}</p>
 {:else}
   <ol class="journal">
     {#each entries as entry (entry.id)}

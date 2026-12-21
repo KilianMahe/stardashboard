@@ -68,6 +68,11 @@ Copiez-la depuis les options du jeu, collez-la, et cochez « La garder sur ce PC
 à la saisir.
 
 Déplacez l'onglet du navigateur sur votre écran secondaire et passez en plein écran avec `F`.
+En plein écran, l'écran reste allumé (utile sur une tablette) : le tableau de bord le demande au
+navigateur, ou joue en boucle une vidéo muette, presque transparente, derrière le tableau de bord quand
+le navigateur refuse (page ouverte en `http://` depuis la tablette). Une icône de soleil près du bouton
+plein écran le signale, une fois la vidéo vérifiée. Si le navigateur bloque la vidéo (Brave : bouclier,
+Lecture automatique), un message l'indique : autorisez la lecture automatique pour ce site.
 
 ### Menu de l'icône
 
@@ -107,7 +112,7 @@ vaisseau).
 
 ## Personnaliser les écrans
 
-Lien **éditeur** en bas de page :
+Menu du bandeau (icône ☰ en haut à droite), **Éditeur** :
 
 - choisissez un écran à gauche ; un écran par défaut est copié dans vos écrans dès le premier
   changement, l'original reste disponible ;
@@ -120,20 +125,33 @@ Lien **éditeur** en bas de page :
 
 ![Page Réglages](captures/reglages-1920x1080.png)
 
-Lien **réglages** en bas de page :
+Menu du bandeau (icône ☰ en haut à droite), **Réglages** :
 
+- **Langue** : français, anglais, espagnol, portugais, allemand ou italien ; « Automatique » prend
+  celle du navigateur (le français si elle n'en fait pas partie). Appliquée tout de suite, sur le PC
+  comme sur la tablette, et au menu de l'icône près de l'heure ;
 - **Port du tableau de bord** (2943 par défaut) et **Ouvrir au réseau local** : appliqués en cliquant
   **Redémarrer le pont** après **Enregistrer** ; le tableau de bord suit le nouveau port ;
 - **Écran de chaque vue** : « Automatique » prend l'écran prévu pour la vue, sinon celui choisi ;
+- **Liens** : les sites ouverts dans un nouvel onglet depuis les Paramètres ⚙ (RSI, Spectrum, Erkul,
+  UEX, SC Trade Tools par défaut) ; ajoutez, renommez, déplacez ou retirez-les (adresses https://) ;
 - **Passphrase de télémétrie** : seulement si le pont ne la trouve pas.
 
 Les options de la ligne de commande (`--port`, `--lan`…, voir le README) passent avant ces réglages.
 
+L'icône ⚙ du bandeau ouvre les **Paramètres** rapides : le réseau local s'y ouvre ou s'y ferme
+(le pont redémarre), avec un lien vers cette page. Les réglages ne se changent que depuis le PC où
+tourne StarDashboard : sur une tablette, ils sont visibles mais grisés, sauf la **langue**, qui se
+choisit aussi depuis la tablette.
+
 ## Tablette ou autre PC
 
-Cochez **Réseau local** (menu de l'icône ou page Réglages), acceptez l'avertissement et autorisez le
-pare-feu Windows sur les **réseaux privés** quand il le demande. Ouvrez ensuite
-`http://<adresse IP du PC>:2943` sur l'autre appareil.
+Activez **Réseau local** (Paramètres ⚙ du bandeau, menu de l'icône ou page Réglages), acceptez l'avertissement et autorisez le
+pare-feu Windows sur les **réseaux privés** quand il le demande. L'adresse à ouvrir sur l'autre
+appareil, `http://<adresse IP du PC>:2943/`, s'affiche avec un QR code dans les Paramètres ⚙ et dans
+la page Réglages ; le menu de l'icône près de l'heure la montre aussi et la copie d'un clic.
+
+![Paramètres avec le réseau local ouvert](captures/parametres-1920x1080.png)
 
 Tout appareil du réseau peut alors lire votre télémétrie et cliquer sur les boutons d'action : ne le
 faites que chez vous, sur un réseau de confiance (détails dans [securite-reseau.md](securite-reseau.md)).

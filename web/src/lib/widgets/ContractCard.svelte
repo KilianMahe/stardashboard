@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { reading } from './reading'
   import { formatDuration } from './units'
@@ -27,13 +28,13 @@
       <div class="objective"><span class="mark" aria-hidden="true">›</span>{objective}</div>
     {/if}
     <div class="foot">
-      <span class="label">OBJECTIFS</span>
+      <span class="label">{t('widgets.contract.objectives')}</span>
       <span class="sd-num">{progress.present ? fields['sd.contract_progress']?.text : '—'}</span>
       <div class="track"><div class="fill" style:width="{(progress.ratio ?? 0) * 100}%"></div></div>
       {#if left !== null}<span class="time sd-num" data-late={left < 300}>{formatDuration(left)}</span>{/if}
     </div>
   {:else}
-    <div class="none">Aucun contrat suivi.</div>
+    <div class="none">{t('widgets.noContract')}.</div>
   {/if}
 </div>
 

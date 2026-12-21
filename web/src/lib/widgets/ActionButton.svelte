@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte'
   import type { ActionStatus } from '../protocol'
   import { type ActionPort, actionHint, actionMessage } from './action'
 
@@ -26,7 +27,7 @@
   const enabled = $derived(listed && !unavailable)
   /** Why the button is greyed out, shown under its label. */
   const hint = $derived(actionHint(action))
-  const reason = $derived(!listed ? 'Hors liste du jeu' : unavailable ? 'Absent du vaisseau' : null)
+  const reason = $derived(!listed ? t('widgets.action.reason.unlisted') : unavailable ? t('widgets.action.reason.absent') : null)
 
   async function click(): Promise<void> {
     if (busy || !enabled) return
@@ -48,13 +49,13 @@
   disabled={!enabled}
   aria-busy={busy}
   title={outcome
-    ? `${action} : ${actionMessage(outcome)}${hint ? ` (${hint})` : ''}`
+    ? t('widgets.colon', { label: action, value: `${actionMessage(outcome)}${hint ? ` (${hint})` : ''}` })
     : !listed
-      ? `${action} : le jeu ne propose pas cette action en ce moment`
+      ? t('widgets.colon', { label: action, value: t('widgets.action.title.unlisted') })
       : unavailable
-        ? `${action} : réglage absent de ce vaisseau`
+        ? t('widgets.colon', { label: action, value: t('widgets.action.title.absent') })
         : hint
-          ? `${action} : ${hint}`
+          ? t('widgets.colon', { label: action, value: hint })
           : action}
   onclick={click}
 >

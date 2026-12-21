@@ -22,6 +22,7 @@
   import SettingsPage from './pages/SettingsPage.svelte'
   import { loadSettings, type Settings } from './lib/settings'
   import { fitZoom } from './lib/zoom'
+  import { setLanguage, t } from './lib/i18n/index.svelte'
   import { currentViewport } from './lib/viewport'
 
   const bridge = new BridgeClient()
@@ -44,11 +45,16 @@
     )
   })
 
-  // The screen chosen for each view in the settings.
+  // The screen chosen for each view and the language, from the settings: loaded each time the bridge
+  // comes back (until then, the browser's language).
   let chosen = $state<Settings['screens']>({})
+  function takeSettings(settings: Settings): void {
+    chosen = settings.screens
+    setLanguage(settings.language)
+  }
   $effect(() => {
     if (bridge.link !== 'online') return
-    void untrack(() => loadSettings().then((answer) => answer.ok && (chosen = answer.value.screens)))
+    void untrack(() => loadSettings().then((answer) => answer.ok && takeSettings(answer.value)))
   })
 
   const views = new ViewChoice()
@@ -110,6 +116,7 @@
     demo={bridge.status?.demo ?? false}
     strip={bridge.link === 'online' ? sessionStrip(bridge.fields) : []}
     onsession={() => (sessionOpen = true)}
+    page={route.page}
   />
   {#if sessionOpen}<SessionDialog {groups} fields={bridge.fields} onclose={() => (sessionOpen = false)} />{/if}
   {#if route.page === 'debug'}
@@ -118,30 +125,27 @@
     <main class="widgets"><WidgetsPage {bridge} /></main>
   {:else if route.page === 'editor'}
     <main class="page">
-      {#if library.loaded}<EditorPage {bridge} {library} />{:else}<p class="waiting">En attente du pont local.</p>{/if}
+      {#if library.loaded}<EditorPage {bridge} {library} />{:else}<p class="waiting">{t('app.waiting')}</p>{/if}
     </main>
   {:else if route.page === 'settings'}
     <main class="page">
-      {#if library.loaded}<SettingsPage {bridge} {library} onsaved={(next) => (chosen = next.screens)} />{:else}<p class="waiting">En attente du pont local.</p>{/if}
+      {#if library.loaded}<SettingsPage {bridge} {library} onsaved={takeSettings} />{:else}<p class="waiting">{t('app.waiting')}</p>{/if}
     </main>
   {:else if route.page === 'ship'}
     <main class="widgets"><ShipSamplesPage /></main>
   {:else}
-    <ViewTabs {views} />
+    <ViewTabs {views} onawake={(mode, detail) => bridge.reportAwake(mode, detail)} />
     <main class="screen" style:--rows={screen?.grid.rows ?? 8}>
       {#if bridge.link === 'online' && screen}
         <ScreenView {screen} fields={bridge.fields} port={bridge} />
       {:else}
-        <p class="waiting">En attente du pont local.</p>
+        <p class="waiting">{t('app.waiting')}</p>
       {/if}
       {#if veil}<Overlay overlay={veil} />{/if}
       {#if askPassphrase}<PassphrasePrompt refused={bridge.status?.game === 'unauthenticated'} />{/if}
     </main>
   {/if}
-  <footer class="disclaimer">
-    Projet indépendant et non officiel, non affilié à Cloud Imperium Games ·
-    <a href="#/">tableau de bord</a> · <a href="#/editor">éditeur</a> · <a href="#/settings">réglages</a> · <a href="#/debug">champs</a> · <a href="#/dev/widgets">widgets</a>
-  </footer>
+  <footer class="disclaimer">{t('app.disclaimer')}</footer>
 </div>
 
 <style>
@@ -182,9 +186,5 @@
     font-size: 0.75rem;
     color: var(--sd-muted);
     text-align: center;
-  }
-
-  .disclaimer a {
-    color: var(--sd-dim);
   }
 </style>

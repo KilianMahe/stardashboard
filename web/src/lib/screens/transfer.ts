@@ -1,9 +1,10 @@
 // Export and import of screens as `.json` files. An imported file is read as text, never run:
 // size limit, JSON only, no markup in any text, migration from an older `schemaVersion`, then the
-// strict schema. Errors are in French and name the widget concerned.
+// strict schema. Errors are in the language of the interface and name the widget concerned.
 
-import { presetOf, uniqueId } from '../editor/model'
-import { SCHEMA_VERSION, markup, parseScreen, type Screen, type WidgetType } from './schema'
+import { presetLabel, uniqueId } from '../editor/model'
+import { t } from '../i18n/index.svelte'
+import { SCHEMA_VERSION, markup, parseScreen, type Screen } from './schema'
 
 /** Largest screen file accepted (the bridge has the same limit). */
 export const MAX_FILE_BYTES = 64 * 1024
@@ -24,28 +25,28 @@ export function migrate(
 ): { ok: true; screen: Record<string, unknown>; migrated: boolean } | { ok: false; error: string } {
   const version = data.schemaVersion
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
-    return { ok: false, error: 'schemaVersion : numéro de version du format manquant ou invalide' }
+    return { ok: false, error: t('screens.version.missing') }
   }
   if (version > current) {
-    return { ok: false, error: `schemaVersion : écran fait pour une version plus récente de StarDashboard (format ${version}, celle-ci lit le format ${current})` }
+    return { ok: false, error: t('screens.version.newer', { version, current }) }
   }
   let screen = data
   for (let v = version; v < current; v++) {
     const step = migrations[v]
-    if (!step) return { ok: false, error: `schemaVersion : le format ${v} n'est plus pris en charge` }
+    if (!step) return { ok: false, error: t('screens.version.dropped', { version: v }) }
     screen = { ...step(screen), schemaVersion: v + 1 }
   }
   return { ok: true, screen, migrated: version < current }
 }
 
-/** `widgets.3.field : …` becomes `widgets.3 (Jauge barre) field : …`. */
+/** `widgets.3.field : …` becomes `Widget 4 (Jauge barre), field : …` (`: ` without a space in English…). */
 function readable(error: string, data: Record<string, unknown>): string {
-  const match = /^widgets\.(\d+)(\.(.+?))? : (.*)$/.exec(error)
+  const match = /^widgets\.(\d+)(\.(.+?))? ?: (.*)$/.exec(error)
   if (!match) return error
   const widgets = Array.isArray(data.widgets) ? data.widgets : []
   const type = (widgets[Number(match[1])] as { type?: unknown } | undefined)?.type
-  const label = typeof type === 'string' ? (presetOf(type as WidgetType)?.label ?? type) : 'widget'
-  return `Widget ${Number(match[1]) + 1} (${label})${match[3] ? `, ${match[3]}` : ''} : ${match[4]}`
+  const label = typeof type === 'string' ? presetLabel(type) : 'widget'
+  return t('screens.widgetError', { n: Number(match[1]) + 1, type: label, detail: match[3] ? `, ${match[3]}` : '', message: match[4] })
 }
 
 /**
@@ -53,15 +54,15 @@ function readable(error: string, data: Record<string, unknown>): string {
  * one gets a new identifier, so an import never replaces a screen.
  */
 export function importScreen(text: string, taken: Iterable<string>): ImportResult {
-  if (new Blob([text]).size > MAX_FILE_BYTES) return { ok: false, errors: [`Fichier trop gros (${MAX_FILE_BYTES / 1024} Kio au plus)`] }
+  if (new Blob([text]).size > MAX_FILE_BYTES) return { ok: false, errors: [t('screens.fileTooBig', { kib: MAX_FILE_BYTES / 1024 })] }
   let data: unknown
   try {
     data = JSON.parse(text)
   } catch {
-    return { ok: false, errors: ['Ce fichier n\u2019est pas du JSON valide'] }
+    return { ok: false, errors: [t('screens.notJson')] }
   }
   if (data === null || typeof data !== 'object' || Array.isArray(data)) {
-    return { ok: false, errors: ['Un écran StarDashboard est un objet JSON'] }
+    return { ok: false, errors: [t('screens.notObject')] }
   }
   const record = data as Record<string, unknown>
   const unsafe = markup(record)

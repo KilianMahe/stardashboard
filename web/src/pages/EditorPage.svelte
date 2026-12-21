@@ -2,6 +2,7 @@
   import type { BridgeClient } from '../lib/bridge.svelte'
   import Canvas from '../lib/editor/Canvas.svelte'
   import Inspector from '../lib/editor/Inspector.svelte'
+  import { t, tn, type Key } from '../lib/i18n/index.svelte'
   import {
     PRESETS,
     PRESET_GROUPS,
@@ -43,7 +44,7 @@
   const takenIds = $derived([...library.screens.map((s) => s.id), draft.id])
 
   function open(screen: Screen) {
-    if (dirty && !confirm('Abandonner les modifications non enregistrées ?')) return
+    if (dirty && !confirm(t('editor.confirm.discard'))) return
     draft = structuredClone($state.snapshot(screen))
     saved = JSON.stringify(screen)
     selected = null
@@ -57,7 +58,7 @@
     if (readOnly) {
       draft = duplicate(next, takenIds)
       saved = ''
-      notice = 'Copie personnelle créée : enregistrez-la pour qu\u2019elle remplace l\u2019écran par défaut dans sa vue.'
+      notice = t('editor.notice.autoCopy')
       return
     }
     draft = next
@@ -69,28 +70,28 @@
     messages = await library.save(draft)
     if (messages.length === 0) {
       saved = JSON.stringify(draft)
-      notice = 'Écran enregistré.'
+      notice = t('editor.notice.saved')
     }
   }
 
   async function remove() {
     if (!library.isUser(draft.id)) return
     const restores = library.defaults.some((d) => d.id === draft.id)
-    const question = restores ? `Rétablir l'écran par défaut « ${draft.name} » ?` : `Supprimer l'écran « ${draft.name} » ?`
+    const question = t(restores ? 'editor.confirm.restore' : 'editor.confirm.delete', { name: draft.name })
     if (!confirm(question)) return
     messages = await library.remove(draft.id)
     if (messages.length === 0) {
       const next = library.screens.find((s) => s.id === draft.id) ?? library.screens[0]
       saved = JSON.stringify(draft) // no prompt for the screen just deleted
       open(next)
-      notice = restores ? 'Écran par défaut rétabli.' : 'Écran supprimé.'
+      notice = t(restores ? 'editor.notice.restored' : 'editor.notice.deleted')
     }
   }
 
   function customise() {
     open(duplicate(draft, takenIds))
     saved = ''
-    notice = 'Copie créée : enregistrez-la pour qu\u2019elle remplace l\u2019écran par défaut dans sa vue.'
+    notice = t('editor.notice.copy')
   }
 
   function create() {
@@ -107,7 +108,7 @@
     link.download = exportName(draft)
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-    notice = `Écran exporté : ${exportName(draft)}`
+    notice = t('editor.notice.exported', { file: exportName(draft) })
   }
 
   /** Reads a `.json` file into the editor, unsaved: it never replaces a screen by itself. */
@@ -117,21 +118,21 @@
     input.value = ''
     if (!file) return
     if (file.size > MAX_FILE_BYTES) {
-      messages = [`Import refusé : fichier trop gros (${MAX_FILE_BYTES / 1024} Kio au plus)`]
+      messages = [t('editor.import.tooBig', { kib: MAX_FILE_BYTES / 1024 })]
       return
     }
     const result = importScreen(await file.text(), takenIds)
     if (!result.ok) {
-      messages = [`Import refusé : « ${file.name} » n’est pas un écran valide.`, ...result.errors]
+      messages = [t('editor.import.invalid', { file: file.name }), ...result.errors]
       notice = null
       return
     }
     open(result.screen)
     saved = ''
     notice = [
-      `Écran « ${result.screen.name} » importé : vérifiez-le puis enregistrez-le.`,
-      result.renamed ? `Identifiant déjà pris, devenu « ${result.screen.id} ».` : '',
-      result.migrated ? 'Converti depuis une version plus ancienne du format.' : '',
+      t('editor.import.done', { name: result.screen.name }),
+      result.renamed ? t('editor.import.renamed', { id: result.screen.id }) : '',
+      result.migrated ? t('editor.import.migrated') : '',
     ]
       .filter(Boolean)
       .join(' ')
@@ -140,7 +141,7 @@
   function add(type: Screen['widgets'][number]['type']) {
     const result = addWidget(draft, type)
     if (!result) {
-      notice = 'Plus de place libre : agrandissez la grille ou libérez des cases.'
+      notice = t('editor.notice.noRoom')
       return
     }
     edit(result.screen)
@@ -154,21 +155,8 @@
     edit({ ...draft, theme: Object.keys(theme).length > 0 ? theme : undefined })
   }
 
-  const COLOR_NAMES: Record<ThemeColor, string> = {
-    accent: 'Accent',
-    ok: 'Normal',
-    warning: 'Alerte',
-    danger: 'Danger',
-    critical: 'Critique',
-    background: 'Fond',
-    glow: 'Halo du fond',
-    panel: 'Panneau (haut)',
-    panelBottom: 'Panneau (bas)',
-    line: 'Bordures',
-    text: 'Texte',
-    label: 'Libellés',
-    dim: 'Texte atténué',
-  }
+  /** The name of a theme colour, shown with `t()`. */
+  const colorName = (color: ThemeColor): string => t(`editor.color.${color}` as Key)
 
   /** `<input type="color">` takes #rrggbb only. */
   function sixDigits(color: string): string {
@@ -205,15 +193,15 @@
 
 <div class="editor">
   <aside class="left">
-    <h3>Écrans</h3>
+    <h3>{t('editor.screens')}</h3>
     <ul class="screens" data-testid="screen-list">
       {#each library.screens as screen (screen.id)}
         <li>
           <button type="button" class={{ current: screen.id === draft.id }} onclick={() => open(screen)}>
             <span class="name">{screen.name}</span>
             <span class="meta">
-              {VIEWS.find((v) => v.id === screen.view)?.label ?? 'sans vue'} ·
-              {library.isDefault(screen.id) ? 'par défaut' : 'personnel'}
+              {VIEWS.find((v) => v.id === screen.view)?.label ?? t('editor.noView')} ·
+              {t(library.isDefault(screen.id) ? 'editor.isDefault' : 'editor.isPersonal')}
             </span>
           </button>
         </li>
@@ -222,30 +210,30 @@
     {#if library.broken.length > 0}
       <div class="broken" role="alert">
         {#each library.broken as screen (screen.name)}
-          <p><strong>{screen.name}</strong> ignoré : {screen.errors[0]}</p>
+          <p><strong>{screen.name}</strong> {t('editor.broken', { error: screen.errors[0] })}</p>
         {/each}
       </div>
     {/if}
     <div class="buttons">
-      <button type="button" onclick={create}>Nouveau</button>
-      <button type="button" onclick={customise}>Dupliquer</button>
+      <button type="button" onclick={create}>{t('editor.new')}</button>
+      <button type="button" onclick={customise}>{t('editor.duplicate')}</button>
     </div>
     <div class="buttons">
-      <button type="button" disabled={errors.length > 0} title="Télécharger cet écran en .json" onclick={exportCurrent}>Exporter</button>
-      <label class="button" title="Ouvrir un écran .json">
-        Importer
+      <button type="button" disabled={errors.length > 0} title={t('editor.export.title')} onclick={exportCurrent}>{t('editor.export')}</button>
+      <label class="button" title={t('editor.import.title')}>
+        {t('editor.import')}
         <input type="file" accept=".json,application/json" data-testid="import" onchange={importFile} />
       </label>
     </div>
 
-    <h3>Ajouter un widget</h3>
+    <h3>{t('editor.addWidget')}</h3>
     {#each PRESET_GROUPS as group (group)}
-      <p class="group">{group}</p>
+      <p class="group">{t(group)}</p>
       <div class="palette">
         {#each PRESETS.filter((p) => p.group === group) as preset (preset.type)}
-          <button type="button" title="Ajouter : {preset.label}" onclick={() => add(preset.type)}>
+          <button type="button" title={t('editor.addWidget.title', { name: t(preset.label) })} onclick={() => add(preset.type)}>
             <Icon name={preset.icon} size={14} />
-            {preset.label}
+            {t(preset.label)}
           </button>
         {/each}
       </div>
@@ -255,41 +243,41 @@
   <section class="center">
     <div class="toolbar">
       <label>
-        <span>Nom</span>
+        <span>{t('editor.name')}</span>
         <input type="text" maxlength="40" value={draft.name} disabled={readOnly} oninput={(e) => edit({ ...draft, name: e.currentTarget.value })} />
       </label>
       <label>
-        <span>Vue</span>
+        <span>{t('editor.view')}</span>
         <select
           value={draft.view ?? ''}
           disabled={readOnly}
           onchange={(e) => edit({ ...draft, view: (e.currentTarget.value || undefined) as ViewId | undefined })}
         >
-          <option value="">Aucune</option>
+          <option value="">{t('editor.view.none')}</option>
           {#each VIEWS as view (view.id)}<option value={view.id}>{view.label}</option>{/each}
         </select>
       </label>
       <label class="small">
-        <span>Colonnes</span>
+        <span>{t('editor.columns')}</span>
         <input type="number" min="1" max="24" value={draft.grid.columns} disabled={readOnly} onchange={(e) => edit(resizeGrid(draft, Number(e.currentTarget.value), draft.grid.rows))} />
       </label>
       <label class="small">
-        <span>Lignes</span>
+        <span>{t('editor.rows')}</span>
         <input type="number" min="1" max="24" value={draft.grid.rows} disabled={readOnly} onchange={(e) => edit(resizeGrid(draft, draft.grid.columns, Number(e.currentTarget.value)))} />
       </label>
       <span class="spacer"></span>
       {#if readOnly}
-        <span class="status">Écran par défaut : une modification crée une copie personnelle</span>
-        <button type="button" class="primary" onclick={customise}>Personnaliser</button>
+        <span class="status">{t('editor.readOnly')}</span>
+        <button type="button" class="primary" onclick={customise}>{t('editor.customise')}</button>
       {:else}
         <span class="status" data-state={errors.length > 0 ? 'error' : dirty ? 'dirty' : 'saved'} role="status">
-          {errors.length > 0 ? `${errors.length} erreur(s)` : dirty ? 'Modifié' : 'Enregistré'}
+          {errors.length > 0 ? tn('editor.errors', errors.length) : t(dirty ? 'editor.modified' : 'editor.saved')}
         </span>
         {#if library.isUser(draft.id)}
-          <button type="button" onclick={remove}>{library.defaults.some((d) => d.id === draft.id) ? 'Rétablir le défaut' : 'Supprimer'}</button>
+          <button type="button" onclick={remove}>{t(library.defaults.some((d) => d.id === draft.id) ? 'editor.restoreDefault' : 'editor.delete')}</button>
         {/if}
-        <button type="button" disabled={!dirty} onclick={() => (saved ? open(JSON.parse(saved) as Screen) : undefined)}>Annuler</button>
-        <button type="button" class="primary" disabled={!dirty || errors.length > 0} onclick={save}>Enregistrer</button>
+        <button type="button" disabled={!dirty} onclick={() => (saved ? open(JSON.parse(saved) as Screen) : undefined)}>{t('editor.cancel')}</button>
+        <button type="button" class="primary" disabled={!dirty || errors.length > 0} onclick={save}>{t('editor.save')}</button>
       {/if}
     </div>
     {#if library.error || notice || messages.length > 0 || errors.length > 0}
@@ -323,8 +311,8 @@
         }}
       />
     {:else}
-      <h3>Thème de l'écran</h3>
-      <p class="hint">Cliquez un widget pour le régler. Glissez-le pour le déplacer, tirez son coin pour le redimensionner (flèches et Maj + flèches au clavier).</p>
+      <h3>{t('editor.theme')}</h3>
+      <p class="hint">{t('editor.theme.hint')}</p>
       <div class="colors">
         {#each Object.keys(THEME_VARIABLES) as ThemeColor[] as color (color)}
           <label>
@@ -334,15 +322,15 @@
               value={sixDigits(draft.theme?.[color] ?? DEFAULT_THEME[color])}
               oninput={(e) => setTheme(color, e.currentTarget.value)}
             />
-            <span>{COLOR_NAMES[color]}</span>
+            <span>{colorName(color)}</span>
             {#if draft.theme?.[color]}
-              <button type="button" class="reset" disabled={readOnly} title="Couleur par défaut" onclick={() => setTheme(color, undefined)}>×</button>
+              <button type="button" class="reset" disabled={readOnly} title={t('editor.theme.defaultColor')} onclick={() => setTheme(color, undefined)}>×</button>
             {/if}
           </label>
         {/each}
       </div>
       {#if draft.theme && !readOnly}
-        <button type="button" onclick={() => edit({ ...draft, theme: undefined })}>Thème par défaut</button>
+        <button type="button" onclick={() => edit({ ...draft, theme: undefined })}>{t('editor.theme.default')}</button>
       {/if}
     {/if}
   </aside>

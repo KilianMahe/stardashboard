@@ -24,6 +24,11 @@ sd-bridge --lan
 - Le contrôle de `Host` est levé ; le contrôle d'`Origin` du WebSocket reste actif.
 - `GET /api/status` renvoie `"lan": true`, et l'interface peut l'indiquer.
 - Le pare-feu Windows demandera l'autorisation au premier lancement avec `--lan`.
+- Les réglages (`PUT /api/settings`) et le redémarrage (`POST /api/restart`) ne sont acceptés que
+  d'une connexion venue du PC lui-même (127.0.0.1 ou ::1) : un appareil du réseau les voit
+  (`"canChange": false`) mais reçoit 403 s'il essaie de les changer.
+- Seule exception : la langue (`PUT /api/settings/language`), qu'une tablette peut changer. Elle ne
+  modifie que les textes affichés.
 
 Le pont n'envoie rien vers Internet, avec ou sans `--lan`.
 

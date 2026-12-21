@@ -11,6 +11,7 @@
 
 <script lang="ts">
   import { isOn, stateName, text } from '../catalog'
+  import { type Key, t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
   import { masterMode } from './mode'
@@ -23,19 +24,20 @@
   const maker = $derived(value('veh_manufacturer'))
   const kind = $derived([value('veh_class'), value('veh_type')].filter(Boolean).join(' · '))
 
-  const MOVING: Record<string, string> = { DEPLOYED: 'Sorti', RETRACTED: 'Rentré', DEPLOYING: 'Sortie…', RETRACTING: 'Rentrée…' }
+  const MOVING = new Set(['DEPLOYED', 'RETRACTED', 'DEPLOYING', 'RETRACTING'])
+  /** The state of a moving part (gear, VTOL…), lower case, in the current language. */
   const moving = (id: string) => {
     const state = stateName(fields[id]?.value)
-    return state ? (MOVING[state] ?? null) : null
+    return state && MOVING.has(state) ? t(`widgets.ship.moving.${state}` as Key) : null
   }
   const mode = $derived(masterMode(fields))
 
   const chips = $derived(
     [
-      fields.is_landed && { label: isOn(fields.is_landed.value) ? 'Posé' : 'En vol', on: !isOn(fields.is_landed.value) },
-      moving('gear') && { label: `Train ${moving('gear')!.toLowerCase()}`, on: stateName(fields.gear?.value) === 'DEPLOYED' },
-      moving('vtol') && { label: `VTOL ${moving('vtol')!.toLowerCase()}`, on: stateName(fields.vtol?.value) === 'DEPLOYED' },
-      moving('transformation') && { label: `Transformation ${moving('transformation')!.toLowerCase()}`, on: false },
+      fields.is_landed && { label: t(isOn(fields.is_landed.value) ? 'widgets.ship.landed' : 'widgets.ship.flying'), on: !isOn(fields.is_landed.value) },
+      moving('gear') && { label: t('widgets.ship.gear', { state: moving('gear')! }), on: stateName(fields.gear?.value) === 'DEPLOYED' },
+      moving('vtol') && { label: t('widgets.ship.vtol', { state: moving('vtol')! }), on: stateName(fields.vtol?.value) === 'DEPLOYED' },
+      moving('transformation') && { label: t('widgets.ship.transformation', { state: moving('transformation')! }), on: false },
     ].filter((chip): chip is { label: string; on: boolean } => Boolean(chip)),
   )
 </script>
@@ -45,7 +47,7 @@
     <span class="icon"><Icon name="rocket" size="100%" stroke={1.5} /></span>
     <div class="names">
       {#if maker}<span class="maker" title={maker}>{maker}</span>{/if}
-      <span class="name" title={name}>{name || 'Aucun vaisseau'}</span>
+      <span class="name" title={name}>{name || t('widgets.ship.none')}</span>
       {#if kind || chips.length}
         <div class="line">
           {#if kind}<span class="kind" title={kind}>{kind}</span>{/if}
@@ -60,7 +62,7 @@
       {/if}
     </div>
     {#if mode}
-      <div class="mode" data-kind={mode.kind} data-ready={mode.ready} role="status" aria-label="Mode maître">
+      <div class="mode" data-kind={mode.kind} data-ready={mode.ready} role="status" aria-label={t('widgets.ship.masterMode')}>
         <span class="mode-name">{mode.name}</span>
         <span class="mode-detail">{mode.detail}</span>
       </div>

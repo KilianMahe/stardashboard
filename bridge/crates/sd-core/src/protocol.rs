@@ -69,7 +69,17 @@ pub enum ClientMessage {
         /// Short browser and system name, such as "Chrome · Android".
         agent: String,
     },
+    /// How the dashboard keeps the screen on in full screen, for the logs: a tablet that still
+    /// sleeps. `mode`: off, wake-lock, video or failed.
+    KeepAwake {
+        mode: String,
+        detail: String,
+        agent: String,
+    },
 }
+
+/// Longest text kept from the `detail` of a `keep_awake` message.
+pub const MAX_DETAIL_LEN: usize = 120;
 
 /// Longest browser name kept from a `viewport` message.
 pub const MAX_AGENT_LEN: usize = 48;
@@ -280,6 +290,19 @@ mod tests {
                 width: 1280,
                 height: 736,
                 scale: 150,
+                agent: "Chrome · Android".to_owned()
+            }
+        );
+    }
+
+    #[test]
+    fn reads_the_keep_awake_report() {
+        let text = r#"{"type":"keep_awake","mode":"failed","detail":"video refused: NotAllowedError","agent":"Chrome · Android"}"#;
+        assert_eq!(
+            serde_json::from_str::<ClientMessage>(text).unwrap(),
+            ClientMessage::KeepAwake {
+                mode: "failed".to_owned(),
+                detail: "video refused: NotAllowedError".to_owned(),
                 agent: "Chrome · Android".to_owned()
             }
         );

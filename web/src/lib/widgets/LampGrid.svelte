@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { type Key, t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { ANNUNCIATORS, lamp } from './lamps'
 
@@ -18,7 +19,7 @@
 
 <ul class="grid" style:--columns={columns}>
   {#each lamps as l (l.id)}
-    <li class="lamp" data-state={l.state} data-flashing={l.flashing} title="{l.longLabel} : {l.state}">
+    <li class="lamp" data-state={l.state} data-flashing={l.flashing} title={t('widgets.colon', { label: l.longLabel, value: t(`widgets.lamp.state.${l.state}` as Key) })}>
       {l.label}
     </li>
   {/each}

@@ -1,5 +1,7 @@
 // Ticks of moving scales (tapes, compass).
 
+import { type Key, t } from '../i18n/index.svelte'
+
 export interface Tick {
   value: number
   /** Offset from the center of the scale, in pixels (positive: up for a tape, right for a compass). */
@@ -31,8 +33,18 @@ export function wrapHeading(degrees: number): number {
 /** Compass label of a heading tick: N, NE, E… on cardinals and inter-cardinals, else degrees. */
 export function headingLabel(degrees: number): string {
   const h = wrapHeading(Math.round(degrees))
-  const names: Record<number, string> = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' }
-  return names[h] ?? String(h).padStart(3, '0')
+  const names: Record<number, Key> = {
+    0: 'widgets.compass.n',
+    45: 'widgets.compass.ne',
+    90: 'widgets.compass.e',
+    135: 'widgets.compass.se',
+    180: 'widgets.compass.s',
+    225: 'widgets.compass.sw',
+    270: 'widgets.compass.w',
+    315: 'widgets.compass.nw',
+  }
+  const name = names[h]
+  return name ? t(name) : String(h).padStart(3, '0')
 }
 
 /** Compass ticks centered on `heading`, wrapping around north. */

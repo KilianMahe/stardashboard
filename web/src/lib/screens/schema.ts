@@ -3,7 +3,9 @@
 // anything that is not a plain value are refused.
 
 import * as z from 'zod'
+import { de, en, es, fr, it, pt } from 'zod/locales'
 import { fieldDef, isFieldId } from '../catalog'
+import { locale, t, type Lang } from '../i18n/index.svelte'
 import { THEME_VARIABLES, isColor } from '../theme'
 import { ICON_NAMES } from '../ui/icons'
 import { VIEWS, type ViewId } from '../views.svelte'
@@ -18,16 +20,16 @@ const MAX_WIDGETS = 64
 const fieldId = z
   .string()
   .max(64)
-  .refine((id) => isFieldId(id) || /^sd\.[a-z_]+$/.test(id), { error: (iss) => `champ inconnu : ${String(iss.input)}` })
+  .refine((id) => isFieldId(id) || /^sd\.[a-z_]+$/.test(id), { error: (iss) => t('screens.unknownField', { id: String(iss.input) }) })
 
 /** A field the player can switch from the dashboard (toggle or cycle). */
 const switchId = z.string().refine((id) => ['toggle', 'cycle'].includes(fieldDef(id)?.access.kind ?? ''), {
-  error: (iss) => `champ non commutable : ${String(iss.input)}`,
+  error: (iss) => t('screens.notSwitchable', { id: String(iss.input) }),
 })
 
 const label = z.string().min(1).max(40)
 const icon = z.enum(ICON_NAMES)
-const color = z.string().refine(isColor, { error: 'couleur hexadécimale attendue (#rrggbb)' })
+const color = z.string().refine(isColor, { error: () => t('screens.hexColor') })
 const limits = z.strictObject({ warning: z.number().optional(), danger: z.number().optional(), critical: z.number().optional() })
 const range = { min: z.number().optional(), max: z.number().optional() }
 const thresholds = { low: limits.optional(), high: limits.optional() }
@@ -115,7 +117,7 @@ export const screenSchema = z
   .superRefine((screen, ctx) => {
     screen.widgets.forEach((w, i) => {
       if (w.x + w.w > screen.grid.columns || w.y + w.h > screen.grid.rows) {
-        ctx.addIssue({ code: 'custom', message: 'le widget dépasse de la grille', path: ['widgets', i] })
+        ctx.addIssue({ code: 'custom', message: t('screens.outOfGrid'), path: ['widgets', i] })
       }
     })
   })
@@ -132,21 +134,35 @@ export function widgetKeys(type: WidgetType): string[] {
 
 export type ParseResult = { ok: true; screen: Screen } | { ok: false; errors: string[] }
 
-/** Every text of a value with markup or a control character, by path. */
-export function markup(value: unknown, path = '(écran)', depth = 0): string[] {
-  if (depth > 8) return [`${path} : imbrication trop profonde`]
+/** Every text of a value with markup or a control character, by path (`''`: the screen itself). */
+export function markup(value: unknown, path = '', depth = 0): string[] {
+  const shown = path || t('screens.root')
+  if (depth > 8) return [t('screens.tooDeep', { path: shown })]
   if (typeof value === 'string') {
     // eslint-disable-next-line no-control-regex
-    return /[<>\u0000-\u001f\u007f]/.test(value) ? [`${path} : texte refusé (balises ou caractères de contrôle)`] : []
+    return /[<>\u0000-\u001f\u007f]/.test(value) ? [t('screens.markup', { path: shown })] : []
   }
-  if (Array.isArray(value)) return value.flatMap((item, i) => markup(item, `${path}.${i}`, depth + 1))
+  if (Array.isArray(value)) return value.flatMap((item, i) => markup(item, `${shown}.${i}`, depth + 1))
   if (value !== null && typeof value === 'object') {
     return Object.entries(value).flatMap(([key, item]) => [
-      ...(/[<>]/.test(key) ? [`${path} : clé refusée`] : []),
-      ...markup(item, path === '(écran)' ? key : `${path}.${key}`, depth + 1),
+      ...(/[<>]/.test(key) ? [t('screens.badKey', { path: shown })] : []),
+      ...markup(item, path === '' ? key : `${path}.${key}`, depth + 1),
     ])
   }
   return []
+}
+
+/** Zod's own messages in each language (those of the schema above are in the texts). */
+const ZOD_LOCALES: Record<Lang, () => { localeError: z.core.$ZodErrorMap }> = { fr, en, es, pt, de, it }
+const zodErrors = new Map<Lang, z.core.$ZodErrorMap>()
+
+function zodErrorMap(lang: Lang): z.core.$ZodErrorMap {
+  let map = zodErrors.get(lang)
+  if (!map) {
+    map = ZOD_LOCALES[lang]().localeError
+    zodErrors.set(lang, map)
+  }
+  return map
 }
 
 /** Validates a screen (parsed JSON or text): no markup in any text, then the strict schema. */
@@ -156,16 +172,18 @@ export function parseScreen(input: unknown): ParseResult {
     try {
       data = JSON.parse(input)
     } catch {
-      return { ok: false, errors: ['JSON invalide'] }
+      return { ok: false, errors: [t('screens.invalidJson')] }
     }
   }
   const unsafe = markup(data)
   if (unsafe.length > 0) return { ok: false, errors: unsafe.slice(0, 20) }
-  const result = screenSchema.safeParse(data)
+  const result = screenSchema.safeParse(data, { error: zodErrorMap(locale.lang) })
   if (result.success) return { ok: true, screen: result.data }
   return {
     ok: false,
-    errors: result.error.issues.slice(0, 20).map((issue) => `${issue.path.join('.') || '(écran)'} : ${issue.message}`),
+    errors: result.error.issues
+      .slice(0, 20)
+      .map((issue) => t('screens.issue', { path: issue.path.join('.') || t('screens.root'), message: issue.message })),
   }
 }
 

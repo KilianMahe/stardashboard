@@ -680,7 +680,7 @@ mod tests {
             .find(|frame| frame.game.as_ref().is_some_and(|g| g.debug.is_some()))
             .expect("a frame with debug info");
         let fields = read_fields(&frame);
-        assert_eq!(fields["sd.shard"].text, "Démo EU 042");
+        assert_eq!(fields["sd.shard"].text, "pub_euw1b_13456789_100");
         assert!(fields["sd.universe_time"].text.contains(':'));
         assert!(fields.contains_key("sd.server_hitches"));
         assert!(fields["sd.net_in"].text.ends_with("kbit/s"));

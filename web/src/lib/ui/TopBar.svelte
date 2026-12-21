@@ -2,6 +2,10 @@
   import { onDestroy } from 'svelte'
   import type { Connection, Context } from '../banner'
   import type { SessionItem } from '../session'
+  import type { Page } from '../route.svelte'
+  import { intlTag, t } from '../i18n/index.svelte'
+  import NavMenu from './NavMenu.svelte'
+  import SettingsMenu from './SettingsMenu.svelte'
   import ServerStrip from './ServerStrip.svelte'
 
   /** The global banner: logo, player context, demo badge, connection badge and clock. */
@@ -12,11 +16,13 @@
     /** Server values of the strip; none on the pages without a game screen. */
     strip?: SessionItem[]
     onsession?: () => void
+    /** The page shown, marked in the menu. */
+    page?: Page
   }
 
-  let { connection, context, demo, strip = [], onsession = () => {} }: Props = $props()
+  let { connection, context, demo, strip = [], onsession = () => {}, page = 'home' }: Props = $props()
 
-  const clockFormat = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  const clockFormat = $derived(new Intl.DateTimeFormat(intlTag(), { hour: '2-digit', minute: '2-digit' }))
   let now = $state(new Date())
   const timer = setInterval(() => (now = new Date()), 1000)
   onDestroy(() => clearInterval(timer))
@@ -24,7 +30,7 @@
   const where = $derived([context.place, context.role].filter(Boolean).join(' · '))
 </script>
 
-<nav class="topbar" aria-label="État du tableau de bord">
+<nav class="topbar" aria-label={t('ui.topbar.label')}>
   <div class="logo">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
       <path d="M12 2l8 5v10l-8 5-8-5V7z" />
@@ -40,7 +46,7 @@
 
   {#if strip.length > 0}<ServerStrip items={strip} onopen={onsession} />{/if}
 
-  {#if demo}<span class="badge demo" title="Données simulées par le pont (--demo)">DÉMO</span>{/if}
+  {#if demo}<span class="badge demo" title={t('ui.topbar.demoTitle')}>{t('ui.topbar.demo')}</span>{/if}
 
   <div
     class="badge connection"
@@ -54,6 +60,9 @@
   </div>
 
   <time class="clock sd-num" datetime={now.toISOString()}>{clockFormat.format(now)}</time>
+
+  <SettingsMenu />
+  <NavMenu {page} />
 </nav>
 
 <style>

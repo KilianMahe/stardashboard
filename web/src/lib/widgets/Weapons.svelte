@@ -1,5 +1,6 @@
 <script lang="ts">
   import { text } from '../catalog'
+  import { t } from '../i18n/index.svelte'
   import type { Fields, WeaponEntry } from '../protocol'
   import { reading } from './reading'
 
@@ -14,17 +15,17 @@
   const preset = $derived(fields['wpn_preset_name'] ? text(fields['wpn_preset_name']) : '—')
   const list = $derived(Array.isArray(fields['sd.weapons']?.value) ? (fields['sd.weapons'].value as WeaponEntry[]) : [])
   const stateOf = (w: WeaponEntry) => (w.ready ? 'ready' : w.powered ? 'powered' : 'off')
-  const STATE_TEXT = { ready: 'Prête', powered: 'Alimentée', off: 'Coupée' }
+  const STATE_TEXT = { ready: 'widgets.weapons.state.ready', powered: 'widgets.weapons.state.powered', off: 'widgets.weapons.state.off' } as const
   const allReady = $derived(ready.value !== null && total.value !== null && total.value > 0 && ready.value >= total.value)
 </script>
 
 <div class="weapons">
   <div class="row">
-    <span class="label">ARMES PRÊTES</span>
+    <span class="label">{t('widgets.weapons.ready')}</span>
     <span class="count sd-num" data-ready={allReady}>{ready.display}<small>/{total.display}</small></span>
   </div>
   <div class="row">
-    <span class="label">PRÉRÉGLAGE</span>
+    <span class="label">{t('widgets.weapons.preset')}</span>
     <span class="preset">{preset}</span>
   </div>
   {#if list.length > 0}
@@ -33,18 +34,18 @@
         <li data-state={stateOf(weapon)} data-preset={weapon.preset}>
           <span class="led" aria-hidden="true"></span>
           <span class="name" title={weapon.name}>{weapon.name}</span>
-          <span class="state">{STATE_TEXT[stateOf(weapon)]}{weapon.preset ? '' : ' · hors groupe'}</span>
+          <span class="state">{t(STATE_TEXT[stateOf(weapon)])}{weapon.preset ? '' : ` · ${t('widgets.weapons.outOfGroup')}`}</span>
         </li>
       {/each}
     </ul>
   {/if}
   <div class="cm">
     <div class="charge" data-severity={decoys.severity}>
-      <span class="label">LEURRES</span>
+      <span class="label">{t('widgets.weapons.decoys')}</span>
       <span class="sd-num">{decoys.display}</span>
     </div>
     <div class="charge" data-severity={noise.severity}>
-      <span class="label">BROUILLAGE</span>
+      <span class="label">{t('widgets.weapons.noise')}</span>
       <span class="sd-num">{noise.display}</span>
     </div>
   </div>

@@ -2,6 +2,7 @@
 
 import type { LinkState } from './bridge.svelte'
 import { fieldDef, numeric, stateName } from './catalog'
+import { type Key, t } from './i18n/index.svelte'
 import type { BridgeStatus, Fields } from './protocol'
 
 export type Tone = 'ok' | 'info' | 'warn' | 'danger'
@@ -52,15 +53,15 @@ interface Input {
 export function connection({ link, status }: Input): Connection {
   switch (link) {
     case 'offline':
-      return { state: 'bridge_offline', label: 'PONT HORS LIGNE', tone: 'danger', detail: 'Lancez sd-bridge.' }
+      return { state: 'bridge_offline', label: t('banner.bridgeOffline'), tone: 'danger', detail: t('banner.bridgeOffline.detail') }
     case 'connecting':
-      return { state: 'bridge_connecting', label: 'CONNEXION AU PONT', tone: 'warn' }
+      return { state: 'bridge_connecting', label: t('banner.bridgeConnecting'), tone: 'warn' }
     case 'incompatible':
       return {
         state: 'bridge_incompatible',
-        label: 'PONT INCOMPATIBLE',
+        label: t('banner.bridgeIncompatible'),
         tone: 'danger',
-        detail: 'Le pont et l’interface ne sont pas de la même version : rechargez la page.',
+        detail: t('banner.bridgeIncompatible.detail'),
       }
     case 'online':
       break
@@ -68,32 +69,32 @@ export function connection({ link, status }: Input): Connection {
   switch (status?.game) {
     case undefined:
     case 'connecting':
-      return { state: 'game_connecting', label: 'CONNEXION AU JEU', tone: 'warn' }
+      return { state: 'game_connecting', label: t('banner.gameConnecting'), tone: 'warn' }
     case 'no_passphrase':
       return {
         state: 'no_passphrase',
-        label: 'PASSPHRASE MANQUANTE',
+        label: t('banner.noPassphrase'),
         tone: 'danger',
-        detail: 'Activez la télémétrie dans les options du jeu, puis saisissez sa passphrase dans le tableau de bord.',
+        detail: t('banner.noPassphrase.detail'),
       }
     case 'disconnected':
       return {
         state: 'game_offline',
-        label: 'JEU HORS LIGNE',
+        label: t('banner.gameOffline'),
         tone: 'warn',
-        detail: status.last_error ?? 'Le jeu n’est pas lancé ou la télémétrie est désactivée.',
+        detail: status.last_error ?? t('banner.gameOffline.detail'),
       }
     case 'unauthenticated':
       return {
         state: 'unauthenticated',
-        label: 'PASSPHRASE REFUSÉE',
+        label: t('banner.unauthenticated'),
         tone: 'danger',
-        detail: 'Le jeu a refusé la passphrase : saisissez la bonne dans le tableau de bord.',
+        detail: t('banner.unauthenticated.detail'),
       }
     case 'connected':
       return status.stale === true
-        ? { state: 'stale', label: 'DONNÉES FIGÉES', tone: 'warn', detail: 'Le jeu n’envoie plus de données.' }
-        : { state: 'live', label: 'JEU CONNECTÉ', tone: 'ok' }
+        ? { state: 'stale', label: t('banner.stale'), tone: 'warn', detail: t('banner.stale.detail') }
+        : { state: 'live', label: t('banner.live'), tone: 'ok' }
   }
 }
 
@@ -103,43 +104,45 @@ export function overlay(input: Input): Overlay | null {
   if (state === 'stale') {
     return {
       state: 'stale',
-      label: 'DONNÉES FIGÉES',
-      detail: 'Dernières valeurs reçues du jeu, plus mises à jour.',
+      label: t('banner.stale'),
+      detail: t('banner.overlay.stale.detail'),
       tone: 'warn',
     }
   }
   if (state !== 'live') {
     return {
       state: 'offline',
-      label: 'HORS LIGNE',
-      detail: 'Pas de données du jeu.',
+      label: t('banner.overlay.offline'),
+      detail: t('banner.overlay.offline.detail'),
       tone: 'warn',
     }
   }
   const fields = input.fields
   switch (stateName(fields['sd.game_state']?.value)) {
     case 'LOADING':
-      return { state: 'loading', label: 'CHARGEMENT', detail: 'Le jeu charge.', tone: 'info' }
+      return { state: 'loading', label: t('banner.overlay.loading'), detail: t('banner.overlay.loading.detail'), tone: 'info' }
     case 'FRONT_END':
-      return { state: 'front_end', label: 'MENU PRINCIPAL', detail: 'Pas encore dans l’univers.', tone: 'info' }
+      return { state: 'front_end', label: t('banner.overlay.frontEnd'), detail: t('banner.overlay.frontEnd.detail'), tone: 'info' }
   }
   const health = numeric(fieldDef('health'), fields['health']?.value)
   if (health !== null && health <= 0) {
-    return { state: 'dead', label: 'MORT', detail: 'En attente de réapparition.', tone: 'danger' }
+    return { state: 'dead', label: t('banner.overlay.dead'), detail: t('banner.overlay.dead.detail'), tone: 'danger' }
   }
   if (fields['sd.menu_open']?.value === true) {
-    return { state: 'paused', label: 'PAUSE', detail: 'Menu du jeu ouvert.', tone: 'info' }
+    return { state: 'paused', label: t('banner.overlay.paused'), detail: t('banner.overlay.paused.detail'), tone: 'info' }
   }
   return null
 }
 
-const PLACES: Record<string, string> = { ON_FOOT: 'À PIED', EVA: 'EVA', SEATED: 'À BORD' }
-const ROLES: Record<string, string> = { PILOT: 'PILOTE', GUNNER: 'ARTILLEUR', CREW: 'ÉQUIPAGE' }
+const PLACES = new Set(['ON_FOOT', 'EVA', 'SEATED'])
+const ROLES = new Set(['PILOT', 'GUNNER', 'CREW'])
 
 /** The player's context, for the banner. */
 export function context({ fields }: Input): Context {
-  const place = PLACES[stateName(fields['locomotion']?.value) ?? ''] ?? null
-  const role = place === 'À BORD' ? (ROLES[stateName(fields['crew_role']?.value) ?? ''] ?? null) : null
+  const placeName = stateName(fields['locomotion']?.value) ?? ''
+  const roleName = stateName(fields['crew_role']?.value) ?? ''
+  const place = PLACES.has(placeName) ? t(`banner.place.${placeName}` as Key) : null
+  const role = placeName === 'SEATED' && ROLES.has(roleName) ? t(`banner.role.${roleName}` as Key) : null
   const location = fields['location']?.text || null
   return { place, role, location }
 }

@@ -1,9 +1,10 @@
 <script lang="ts">
   import type { FieldDef } from '../catalog'
   import { widgetKeys, type Widget } from '../screens/schema'
+  import { t, type Key } from '../i18n/index.svelte'
   import { ICON_NAMES } from '../ui/icons'
   import FieldSelect from './FieldSelect.svelte'
-  import { presetOf } from './model'
+  import { presetLabel } from './model'
 
   /** The settings of the selected widget, by what its type accepts. */
   interface Props {
@@ -21,39 +22,64 @@
   // Settings read through a loose view: the inspector only shows what the type accepts.
   const w = $derived(widget as unknown as Record<string, unknown>)
 
-  const TONES = [
-    ['', 'Par défaut'],
-    ['accent', 'Accent'],
-    ['ok', 'Normal (vert)'],
-    ['warn', 'Alerte (orange)'],
-    ['danger', 'Danger (rouge)'],
+  // Labels are text keys, shown with `t()` so they follow the language.
+  const TONES: [string, Key][] = [
+    ['', 'editor.inspector.tone.default'],
+    ['accent', 'editor.inspector.tone.accent'],
+    ['ok', 'editor.inspector.tone.ok'],
+    ['warn', 'editor.inspector.tone.warn'],
+    ['danger', 'editor.inspector.tone.danger'],
   ]
-  const CHOICES: Record<string, [string, string][]> = {
-    orientation: [
-      ['', 'Horizontale'],
-      ['vertical', 'Verticale'],
-    ],
-    side: [
-      ['', 'Gauche'],
-      ['right', 'Droite'],
-    ],
-    preset: [
-      ['', 'Alarmes'],
-      ['power', 'Alimentation'],
-    ],
-    color: TONES as [string, string][],
+  const CHOICES: Record<string, { label: Key; options: [string, Key][] }> = {
+    orientation: {
+      label: 'editor.inspector.choice.orientation',
+      options: [
+        ['', 'editor.inspector.horizontal'],
+        ['vertical', 'editor.inspector.vertical'],
+      ],
+    },
+    side: {
+      label: 'editor.inspector.choice.side',
+      options: [
+        ['', 'editor.inspector.left'],
+        ['right', 'editor.inspector.right'],
+      ],
+    },
+    preset: {
+      label: 'editor.inspector.choice.preset',
+      options: [
+        ['', 'editor.inspector.alarms'],
+        ['power', 'editor.inspector.powerLamps'],
+      ],
+    },
+    color: { label: 'editor.inspector.choice.color', options: TONES },
   }
-  const NUMBERS: Record<string, { label: string; int?: boolean; min?: number; max?: number }> = {
-    min: { label: 'Minimum' },
-    max: { label: 'Maximum' },
-    precision: { label: 'Décimales', int: true, min: 0, max: 4 },
-    window: { label: 'Durée affichée (s)', int: true, min: 5, max: 600 },
-    columns: { label: 'Colonnes', int: true, min: 1, max: 10 },
-    majorEvery: { label: 'Graduation principale toutes les', int: true, min: 1, max: 20 },
-    step: { label: 'Pas de graduation' },
-    span: { label: 'Étendue visible' },
-    range: { label: 'Échelle (±)' },
+  const NUMBERS: Record<string, { label: Key; int?: boolean; min?: number; max?: number }> = {
+    min: { label: 'editor.inspector.number.min' },
+    max: { label: 'editor.inspector.number.max' },
+    precision: { label: 'editor.inspector.number.precision', int: true, min: 0, max: 4 },
+    window: { label: 'editor.inspector.number.window', int: true, min: 5, max: 600 },
+    columns: { label: 'editor.inspector.number.columns', int: true, min: 1, max: 10 },
+    majorEvery: { label: 'editor.inspector.number.majorEvery', int: true, min: 1, max: 20 },
+    step: { label: 'editor.inspector.number.step' },
+    span: { label: 'editor.inspector.number.span' },
+    range: { label: 'editor.inspector.number.range' },
   }
+  const PLACE: [string, Key][] = [
+    ['x', 'editor.inspector.column'],
+    ['y', 'editor.inspector.row'],
+    ['w', 'editor.inspector.width'],
+    ['h', 'editor.inspector.height'],
+  ]
+  const LEVELS: ['warning' | 'danger' | 'critical', Key][] = [
+    ['warning', 'editor.inspector.level.warning'],
+    ['danger', 'editor.inspector.level.danger'],
+    ['critical', 'editor.inspector.level.critical'],
+  ]
+  const SIDES: ['low' | 'high', Key][] = [
+    ['low', 'editor.inspector.low'],
+    ['high', 'editor.inspector.high'],
+  ]
   const numeric = (def: FieldDef) => def.shape === 'number' || def.shape === 'gauge' || def.kind === 'count'
   const switchable = (def: FieldDef) => def.access.kind === 'toggle' || def.access.kind === 'cycle'
 
@@ -102,17 +128,17 @@
   const switches = $derived((w.fields as string[] | undefined) ?? [])
 </script>
 
-<section class="inspector" aria-label="Réglages du widget">
+<section class="inspector" aria-label={t('editor.inspector')}>
   <header>
-    <h3>{presetOf(widget.type)?.label ?? widget.type}</h3>
-    <button type="button" class="danger" onclick={onremove} title="Supprimer le widget (touche Suppr)">Supprimer</button>
+    <h3>{presetLabel(widget.type)}</h3>
+    <button type="button" class="danger" onclick={onremove} title={t('editor.inspector.delete.title')}>{t('editor.delete')}</button>
   </header>
 
   <fieldset class="place">
-    <legend>Position</legend>
-    {#each [['x', 'Colonne'], ['y', 'Ligne'], ['w', 'Largeur'], ['h', 'Hauteur']] as [key, label] (key)}
+    <legend>{t('editor.inspector.position')}</legend>
+    {#each PLACE as [key, label] (key)}
       <label>
-        <span>{label}</span>
+        <span>{t(label)}</span>
         <input
           type="number"
           min={key === 'w' || key === 'h' ? 1 : 0}
@@ -128,20 +154,20 @@
   </fieldset>
 
   <fieldset>
-    <legend>Panneau</legend>
+    <legend>{t('editor.inspector.panel')}</legend>
     <label class="row">
-      <span>Titre</span>
-      <input type="text" maxlength="40" value={widget.title ?? ''} placeholder="Sans panneau" oninput={(e) => onchange({ title: e.currentTarget.value })} />
+      <span>{t('editor.inspector.title')}</span>
+      <input type="text" maxlength="40" value={widget.title ?? ''} placeholder={t('editor.inspector.noPanel')} oninput={(e) => onchange({ title: e.currentTarget.value })} />
     </label>
     {#if widget.title}
       <label class="row">
-        <span>Couleur</span>
+        <span>{t('editor.inspector.color')}</span>
         <select value={widget.tone ?? ''} onchange={(e) => onchange({ tone: e.currentTarget.value })}>
-          {#each TONES as [value, label] (value)}<option {value}>{label}</option>{/each}
+          {#each TONES as [value, label] (value)}<option {value}>{t(label)}</option>{/each}
         </select>
       </label>
       <label class="row">
-        <span>Icône</span>
+        <span>{t('editor.inspector.icon')}</span>
         <select value={widget.icon ?? ''} onchange={(e) => onchange({ icon: e.currentTarget.value })}>
           <option value="">—</option>
           {#each ICON_NAMES as name (name)}<option value={name}>{name}</option>{/each}
@@ -152,7 +178,7 @@
 
   {#if keys.has('field') || keys.has('label') || keys.has('symbol') || keys.has('size') || Object.keys(NUMBERS).some((k) => keys.has(k)) || Object.keys(CHOICES).some((k) => keys.has(k))}
     <fieldset>
-      <legend>Donnée</legend>
+      <legend>{t('editor.inspector.data')}</legend>
       {#if keys.has('field')}
         <FieldSelect
           value={w.field as string | undefined}
@@ -163,13 +189,13 @@
       {/if}
       {#if keys.has('label')}
         <label class="row">
-          <span>Libellé</span>
-          <input type="text" maxlength="40" value={(w.label as string | undefined) ?? ''} placeholder="Libellé du champ" oninput={(e) => onchange({ label: e.currentTarget.value })} />
+          <span>{t('editor.inspector.label')}</span>
+          <input type="text" maxlength="40" value={(w.label as string | undefined) ?? ''} placeholder={t('editor.inspector.label.placeholder')} oninput={(e) => onchange({ label: e.currentTarget.value })} />
         </label>
       {/if}
       {#if keys.has('symbol')}
         <label class="row">
-          <span>Symbole</span>
+          <span>{t('editor.inspector.symbol')}</span>
           <select value={(w.symbol as string | undefined) ?? ''} onchange={(e) => onchange({ symbol: e.currentTarget.value })}>
             <option value="">—</option>
             {#each ICON_NAMES as name (name)}<option value={name}>{name}</option>{/each}
@@ -178,25 +204,25 @@
       {/if}
       {#if keys.has('size') && widget.type === 'readout'}
         <label class="row">
-          <span>Taille</span>
+          <span>{t('editor.inspector.size')}</span>
           <select value={(w.size as string | undefined) ?? ''} onchange={(e) => onchange({ size: e.currentTarget.value })}>
-            <option value="">Moyenne</option>
-            <option value="sm">Petite</option>
-            <option value="lg">Grande</option>
+            <option value="">{t('editor.inspector.size.md')}</option>
+            <option value="sm">{t('editor.inspector.size.sm')}</option>
+            <option value="lg">{t('editor.inspector.size.lg')}</option>
           </select>
         </label>
       {:else if keys.has('size')}
         <label class="row">
-          <span>Diamètre (px)</span>
+          <span>{t('editor.inspector.diameter')}</span>
           <input type="number" min="48" max="320" value={(w.size as number | undefined) ?? ''} onchange={(e) => onchange({ size: num(e.currentTarget.value, true) })} />
         </label>
       {/if}
-      {#each Object.entries(CHOICES) as [key, options] (key)}
+      {#each Object.entries(CHOICES) as [key, choice] (key)}
         {#if keys.has(key)}
           <label class="row">
-            <span>{{ orientation: 'Orientation', side: 'Graduations', preset: 'Voyants', color: 'Couleur' }[key]}</span>
+            <span>{t(choice.label)}</span>
             <select value={(w[key] as string | undefined) ?? ''} onchange={(e) => onchange({ [key]: e.currentTarget.value })}>
-              {#each options as [value, label] (value)}<option {value}>{label}</option>{/each}
+              {#each choice.options as [value, label] (value)}<option {value}>{t(label)}</option>{/each}
             </select>
           </label>
         {/if}
@@ -204,14 +230,14 @@
       {#each Object.entries(NUMBERS) as [key, spec] (key)}
         {#if keys.has(key)}
           <label class="row">
-            <span>{spec.label}</span>
+            <span>{t(spec.label)}</span>
             <input
               type="number"
               min={spec.min}
               max={spec.max}
               step={spec.int ? 1 : 'any'}
               value={(w[key] as number | undefined) ?? ''}
-              placeholder="auto"
+              placeholder={t('editor.inspector.auto')}
               onchange={(e) => onchange({ [key]: num(e.currentTarget.value, spec.int) })}
             />
           </label>
@@ -222,88 +248,88 @@
 
   {#if keys.has('low') || keys.has('high')}
     <fieldset class="limits">
-      <legend>Seuils</legend>
+      <legend>{t('editor.inspector.limits')}</legend>
       <div class="grid">
-        <span></span><span>Alerte</span><span>Danger</span><span>Critique</span>
-        {#each [['low', 'Bas ≤'], ['high', 'Haut ≥']] as [side, label] (side)}
-          <span>{label}</span>
-          {#each ['warning', 'danger', 'critical'] as level (level)}
+        <span></span>{#each LEVELS as [level, name] (level)}<span>{t(name)}</span>{/each}
+        {#each SIDES as [side, label] (side)}
+          <span>{t(label)}</span>
+          {#each LEVELS as [level, name] (level)}
             <input
               type="number"
               step="any"
-              aria-label="{label} {level}"
-              value={((w[side] as Limits | undefined)?.[level as keyof Limits]) ?? ''}
+              aria-label="{t(label)} {t(name)}"
+              value={(w[side] as Limits | undefined)?.[level] ?? ''}
               placeholder="—"
-              onchange={(e) => setLimit(side as 'low' | 'high', level as keyof Limits, e.currentTarget.value)}
+              onchange={(e) => setLimit(side, level, e.currentTarget.value)}
             />
           {/each}
         {/each}
       </div>
-      <p class="hint">Vides : seuils du catalogue.</p>
+      <p class="hint">{t('editor.inspector.limits.hint')}</p>
     </fieldset>
   {/if}
 
   {#if keys.has('items')}
     <fieldset>
-      <legend>Tuiles</legend>
+      <legend>{t('editor.inspector.tiles')}</legend>
       {#each items as item, i (i)}
         <div class="item">
-          <FieldSelect label="Champ {i + 1}" value={item.field} filter={numeric} onchange={(field) => field && setItem(i, { field })} />
+          <FieldSelect label={t('editor.inspector.fieldN', { n: i + 1 })} value={item.field} filter={numeric} onchange={(field) => field && setItem(i, { field })} />
           <label class="row">
-            <span>Libellé</span>
+            <span>{t('editor.inspector.label')}</span>
             <input type="text" maxlength="40" value={item.label ?? ''} oninput={(e) => setItem(i, { label: e.currentTarget.value })} />
           </label>
-          {#if items.length > 1}<button type="button" class="small" onclick={() => onchange({ items: items.filter((_, j) => j !== i) })}>Retirer</button>{/if}
+          {#if items.length > 1}<button type="button" class="small" onclick={() => onchange({ items: items.filter((_, j) => j !== i) })}>{t('editor.inspector.remove')}</button>{/if}
         </div>
       {/each}
-      {#if items.length < 6}<button type="button" class="small" onclick={() => onchange({ items: [...items, { field: 'health' }] })}>Ajouter une tuile</button>{/if}
+      {#if items.length < 6}<button type="button" class="small" onclick={() => onchange({ items: [...items, { field: 'health' }] })}>{t('editor.inspector.addTile')}</button>{/if}
     </fieldset>
   {/if}
 
   {#if keys.has('buttons')}
     <fieldset>
-      <legend>Boutons (un clic = une action)</legend>
+      <legend>{t('editor.inspector.buttons')}</legend>
       <datalist id="sd-actions">
         {#each actions as action (action)}<option value={action}></option>{/each}
       </datalist>
       {#each buttons as button, i (i)}
         <div class="item">
           <label class="row">
-            <span>Action</span>
+            <span>{t('editor.inspector.action')}</span>
             <input type="text" list="sd-actions" value={button.action} spellcheck="false" onchange={(e) => setButton(i, { action: e.currentTarget.value.trim() })} />
           </label>
           <label class="row">
-            <span>Libellé</span>
+            <span>{t('editor.inspector.label')}</span>
             <input type="text" maxlength="40" value={button.label} oninput={(e) => setButton(i, { label: e.currentTarget.value })} />
           </label>
           <label class="row">
-            <span>Couleur</span>
+            <span>{t('editor.inspector.color')}</span>
             <select value={button.tone ?? ''} onchange={(e) => setButton(i, { tone: e.currentTarget.value })}>
-              <option value="">Normale</option>
-              <option value="accent">Accent</option>
-              <option value="warn">Alerte</option>
-              <option value="danger">Danger</option>
+              <option value="">{t('editor.inspector.tone.normal')}</option>
+              <option value="accent">{t('editor.inspector.tone.accent')}</option>
+              <option value="warn">{t('editor.inspector.tone.alert')}</option>
+              <option value="danger">{t('editor.inspector.tone.dangerShort')}</option>
             </select>
           </label>
-          {#if buttons.length > 1}<button type="button" class="small" onclick={() => onchange({ buttons: buttons.filter((_, j) => j !== i) })}>Retirer</button>{/if}
+          {#if buttons.length > 1}<button type="button" class="small" onclick={() => onchange({ buttons: buttons.filter((_, j) => j !== i) })}>{t('editor.inspector.remove')}</button>{/if}
         </div>
       {/each}
       {#if buttons.length < 16}
-        <button type="button" class="small" onclick={() => onchange({ buttons: [...buttons, { action: actions[0] ?? 'v_atc_request', label: 'Action' }] })}>Ajouter un bouton</button>
+        <button type="button" class="small" onclick={() => onchange({ buttons: [...buttons, { action: actions[0] ?? 'v_atc_request', label: t('editor.inspector.action') }] })}>{t('editor.inspector.addButton')}</button>
       {/if}
     </fieldset>
   {/if}
 
   {#if widget.type === 'switches'}
     <fieldset>
-      <legend>Interrupteurs</legend>
+      <legend>{t('editor.inspector.switches')}</legend>
       {#each switches as field, i (i)}
         <div class="line">
-          <FieldSelect label="N° {i + 1}" value={field} filter={switchable} onchange={(next) => next && onchange({ fields: switches.map((f, j) => (j === i ? next : f)) })} />
+          <FieldSelect label={t('editor.inspector.switchN', { n: i + 1 })} value={field} filter={switchable} onchange={(next) => next && onchange({ fields: switches.map((f, j) => (j === i ? next : f)) })} />
           {#if switches.length > 1}<button type="button" class="small" onclick={() => onchange({ fields: switches.filter((_, j) => j !== i) })}>×</button>{/if}
         </div>
       {/each}
-      {#if switches.length < 16}<button type="button" class="small" onclick={() => onchange({ fields: [...switches, 'lights'] })}>Ajouter un interrupteur</button>{/if}
+      {#if switches.length < 16}<button type="button" class="small" onclick={() => onchange({ fields: [...switches, 'lights'] })}>{t('editor.inspector.addSwitch')}</button>{/if}
     </fieldset>
   {/if}
 </section>

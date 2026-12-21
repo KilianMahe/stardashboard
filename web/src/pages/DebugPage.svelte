@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { BridgeClient } from '../lib/bridge.svelte'
   import { debugRows } from '../lib/debug'
+  import { t } from '../lib/i18n/index.svelte'
   import { currentViewport } from '../lib/viewport'
 
   /** Every field of the catalog with its raw value and its text, live: for development. */
@@ -19,30 +20,30 @@
 
 <section class="debug">
   <header>
-    <h1>Champs de télémétrie</h1>
-    <span class="count"><span class="sd-num">{received}</span> reçus · seq <span class="sd-num">{bridge.seq}</span></span>
-    <input type="search" placeholder="Filtrer (id, libellé, chemin)" bind:value={query} aria-label="Filtrer les champs" />
-    <label><input type="checkbox" bind:checked={missingOnly} /> Non reçus seulement</label>
+    <h1>{t('debug.title')}</h1>
+    <span class="count"><span class="sd-num">{received}</span> {t('debug.received')} · seq <span class="sd-num">{bridge.seq}</span></span>
+    <input type="search" placeholder={t('debug.filter')} bind:value={query} aria-label={t('debug.filterLabel')} />
+    <label><input type="checkbox" bind:checked={missingOnly} /> {t('debug.missingOnly')}</label>
   </header>
   <p class="window" data-testid="viewport">
-    Fenêtre : <span class="sd-num">{viewport.width} × {viewport.height}</span> px CSS · échelle
+    {t('debug.window')} <span class="sd-num">{viewport.width} × {viewport.height}</span> {t('debug.cssPx')} · {t('debug.scale')}
     <span class="sd-num">{viewport.scale / 100}</span> · {viewport.agent}
   </p>
   <details class="actions">
-    <summary><span class="sd-num">{actions.length}</span> actions proposées par le jeu</summary>
-    <p>{actions.join(' · ') || 'Aucune : jeu non connecté ou liste vide.'}</p>
+    <summary><span class="sd-num">{actions.length}</span> {t('debug.actions')}</summary>
+    <p>{actions.join(' · ') || t('debug.noActions')}</p>
   </details>
   <div class="scroll">
     <table>
       <thead>
         <tr>
-          <th>Id</th>
-          <th>Libellé</th>
-          <th>Valeur brute</th>
-          <th>Texte</th>
-          <th>Unité</th>
-          <th>Action</th>
-          <th>Source</th>
+          <th>{t('debug.col.id')}</th>
+          <th>{t('debug.col.label')}</th>
+          <th>{t('debug.col.raw')}</th>
+          <th>{t('debug.col.text')}</th>
+          <th>{t('debug.col.unit')}</th>
+          <th>{t('debug.col.action')}</th>
+          <th>{t('debug.col.source')}</th>
         </tr>
       </thead>
       <tbody>

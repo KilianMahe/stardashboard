@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
   import type { ActionPort } from './action'
@@ -17,9 +18,9 @@
 <div class="helmet">
   <div class="lamp" data-state={breathable === null ? 'unknown' : breathable ? 'ok' : 'warn'} role="status">
     <Icon name="wind" size={16} />
-    <span>{breathable === null ? 'Air : pas de donnée' : breathable ? 'Air respirable' : 'Casque requis'}</span>
+    <span>{t(breathable === null ? 'widgets.helmet.noData' : breathable ? 'widgets.helmet.breathable' : 'widgets.helmet.required')}</span>
   </div>
-  <ActionButton {port} action="toggleEquipHelmet" label="Casque" />
+  <ActionButton {port} action="toggleEquipHelmet" label={t('widgets.helmet.button')} />
 </div>
 
 <style>

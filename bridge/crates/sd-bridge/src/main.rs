@@ -14,8 +14,10 @@ mod cli;
 mod demo;
 mod desktop;
 mod hub;
+mod i18n;
 #[cfg(test)]
 mod integration_tests;
+mod lan;
 mod logging;
 mod passphrase;
 mod recorder;

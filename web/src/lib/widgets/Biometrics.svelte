@@ -1,5 +1,6 @@
 <script lang="ts">
   import { stateName } from '../catalog'
+  import { type Key, t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { reading } from './reading'
   import { toneColor } from './tone'
@@ -16,16 +17,17 @@
   const tint = $derived(health.present ? toneColor(health.severity, 'var(--sd-ok)') : 'var(--sd-muted)')
   const beat = $derived(pulse.value && pulse.value > 20 ? 60 / pulse.value : 0)
 
-  const POSTURES: Record<string, string> = { ON_FOOT: 'À pied', EVA: 'EVA', SEATED: 'Assis' }
-  const posture = $derived(POSTURES[stateName(fields.locomotion?.value) ?? ''] ?? '—')
+  const POSTURES = new Set(['ON_FOOT', 'EVA', 'SEATED'])
+  const postureName = $derived(stateName(fields.locomotion?.value) ?? '')
+  const posture = $derived(POSTURES.has(postureName) ? t(`widgets.bio.posture.${postureName}` as Key) : '—')
 
   const intox = $derived(reading(fields, 'intoxication', { high: { warning: 1, danger: 3 } }))
-  const air = $derived(fields.breathable === undefined ? '—' : fields.breathable.value === true ? 'Respirable' : 'Non respirable')
-  const rows = $derived([{ label: 'Intox.', r: intox }])
+  const air = $derived(fields.breathable === undefined ? '—' : fields.breathable.value === true ? t('widgets.bio.breathable') : t('widgets.bio.unbreathable'))
+  const rows = $derived([{ label: t('widgets.bio.intox'), r: intox }])
 </script>
 
 <div class="bio" style:--tint={tint}>
-  <svg class="body" viewBox="0 0 100 200" role="img" aria-label="Silhouette, santé {health.display}">
+  <svg class="body" viewBox="0 0 100 200" role="img" aria-label={t('widgets.bio.aria', { health: health.display })}>
     <defs>
       <pattern id="bio-scan" width="4" height="4" patternUnits="userSpaceOnUse">
         <path d="M0 0.5h4" class="scan" />
@@ -51,11 +53,11 @@
       </div>
     {/each}
     <div>
-      <dt>Posture</dt>
+      <dt>{t('widgets.bio.posture')}</dt>
       <dd>{posture}</dd>
     </div>
     <div data-severity={fields.breathable?.value === false ? 'warning' : 'normal'}>
-      <dt>Air</dt>
+      <dt>{t('widgets.bio.air')}</dt>
       <dd>{air}</dd>
     </div>
   </dl>

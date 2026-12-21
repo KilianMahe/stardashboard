@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { type Key, t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
   import type { IconName } from '../ui/icons'
@@ -23,19 +24,19 @@
   const whole = (r: typeof speed) => (r.value === null ? r.display : formatNumber(r.value, 0))
   const climb = $derived(vsi.value === null ? 0 : Math.max(-1, Math.min(1, vsi.value / 50)))
 
-  type Cell = { id: string; label: string; icon: IconName; value: string; unit: string; main: boolean }
+  type Cell = { id: string; label: Key; icon: IconName; value: string; unit: string; main: boolean }
   const cells = $derived<Cell[]>([
-    { id: 'speed', label: 'Vitesse', icon: 'gauge', value: whole(speed), unit: speed.unit, main: true },
-    { id: 'alt', label: 'Altitude', icon: 'mountain', value: whole(alt), unit: alt.unit, main: true },
-    { id: 'radar_alt', label: 'Alt. radar', icon: 'radar', value: radar.display, unit: radar.unit, main: false },
-    { id: 'vsi', label: 'Vit. verticale', icon: 'move-vertical', value: vsi.display, unit: vsi.unit, main: false },
+    { id: 'speed', label: 'widgets.air.speed', icon: 'gauge', value: whole(speed), unit: speed.unit, main: true },
+    { id: 'alt', label: 'widgets.air.alt', icon: 'mountain', value: whole(alt), unit: alt.unit, main: true },
+    { id: 'radar_alt', label: 'widgets.air.radarAlt', icon: 'radar', value: radar.display, unit: radar.unit, main: false },
+    { id: 'vsi', label: 'widgets.air.vsi', icon: 'move-vertical', value: vsi.display, unit: vsi.unit, main: false },
   ])
 </script>
 
 <div class="air">
   {#each cells as cell (cell.id)}
     <div class="cell" data-main={cell.main} data-field={cell.id}>
-      <span class="label"><Icon name={cell.icon} size={14} /> {cell.label}</span>
+      <span class="label"><Icon name={cell.icon} size={14} /> {t(cell.label)}</span>
       <span class="value sd-num">
         {#if cell.id === 'vsi' && vsi.value !== null}<span class="arrow" aria-hidden="true">{vsi.value > 0.5 ? '▲' : vsi.value < -0.5 ? '▼' : '■'}</span>{/if}
         {cell.value}<small>{cell.value === '—' ? '' : ` ${cell.unit}`}</small>

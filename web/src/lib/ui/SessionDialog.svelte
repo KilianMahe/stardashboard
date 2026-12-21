@@ -2,6 +2,7 @@
   import type { Fields } from '../protocol'
   import type { SessionGroup } from '../session'
   import SessionPanel from '../widgets/SessionPanel.svelte'
+  import { t } from '../i18n/index.svelte'
   import Panel from './Panel.svelte'
 
   /** The Session panel over any screen: opened from the top bar strip or the S key. */
@@ -11,11 +12,11 @@
 <svelte:window onkeydown={(event) => event.key === 'Escape' && onclose()} />
 
 <div class="veil" role="presentation" onclick={(event) => event.target === event.currentTarget && onclose()}>
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Session">
-    <Panel title="Session" icon="globe">
+  <div class="dialog" role="dialog" aria-modal="true" aria-label={t('ui.session')}>
+    <Panel title={t('ui.session')} icon="globe">
       <SessionPanel {groups} {fields} />
     </Panel>
-    <button type="button" class="close" onclick={onclose} aria-label="Fermer">×</button>
+    <button type="button" class="close" onclick={onclose} aria-label={t('ui.close')}>×</button>
   </div>
 </div>
 

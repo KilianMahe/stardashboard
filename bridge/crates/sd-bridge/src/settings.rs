@@ -25,6 +25,70 @@ pub struct Settings {
     pub passphrase: Option<String>,
     /// The screen shown for each view, by screen id; a view not listed takes its default.
     pub screens: BTreeMap<String, String>,
+    /// Links to web sites, opened in a new tab by the dashboard; `None`: the default list.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub links: Option<Vec<Link>>,
+    /// The language of the dashboard and of the icon (`fr`, `en`…); `None`: that of the browser
+    /// (dashboard) or of Windows (icon).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+}
+
+/// A link to a web site, in the dashboard's settings menu. The bridge never opens it: only the
+/// browser does, when the player clicks it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Link {
+    pub name: String,
+    pub url: String,
+}
+
+/// At most this many links, names of at most `MAX_LINK_NAME` characters and addresses of at most
+/// `MAX_LINK_URL`.
+pub const MAX_LINKS: usize = 20;
+pub const MAX_LINK_NAME: usize = 40;
+pub const MAX_LINK_URL: usize = 300;
+
+/// The links the dashboard offers until the player changes them.
+#[must_use]
+pub fn default_links() -> Vec<Link> {
+    [
+        (
+            "Roberts Space Industries",
+            "https://robertsspaceindustries.com/",
+        ),
+        (
+            "Spectrum",
+            "https://robertsspaceindustries.com/spectrum/community/SC",
+        ),
+        ("Erkul", "https://www.erkul.games/"),
+        ("UEX", "https://uexcorp.space/"),
+        ("SC Trade Tools", "https://sc-trade.tools/"),
+    ]
+    .into_iter()
+    .map(|(name, url)| Link {
+        name: name.to_owned(),
+        url: url.to_owned(),
+    })
+    .collect()
+}
+
+/// Why a link is refused, if it is.
+fn link_error(link: &Link) -> Option<String> {
+    let name = link.name.trim();
+    if name.is_empty() || name.chars().count() > MAX_LINK_NAME {
+        return Some(format!("lien : un nom de 1 à {MAX_LINK_NAME} caractères"));
+    }
+    let url = link.url.trim();
+    let host = url
+        .strip_prefix("https://")
+        .map(|rest| rest.split('/').next().unwrap_or_default());
+    let valid = url.len() <= MAX_LINK_URL
+        && !url
+            .chars()
+            .any(|c| c.is_whitespace() || c.is_control() || c == '"' || c == '<' || c == '>')
+        && host.is_some_and(|host| !host.is_empty() && !host.contains('@'));
+    (!valid).then(|| format!("lien {name} : une adresse https:// valide"))
 }
 
 /// What the dashboard sees and changes: the settings without the passphrase.
@@ -37,6 +101,12 @@ pub struct Public {
     /// A passphrase typed by hand is saved (read only).
     #[serde(default)]
     pub passphrase_saved: bool,
+    /// The links; left out by the dashboard when it does not change them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub links: Option<Vec<Link>>,
+    /// The language; `None`: automatic.
+    #[serde(default)]
+    pub language: Option<String>,
 }
 
 /// The default port of the dashboard.
@@ -50,6 +120,8 @@ impl Settings {
             lan: self.lan,
             screens: self.screens.clone(),
             passphrase_saved: self.passphrase.is_some(),
+            links: Some(self.links.clone().unwrap_or_else(default_links)),
+            language: self.language.clone(),
         }
     }
 
@@ -70,14 +142,58 @@ impl Settings {
                 errors.push(format!("écran de la vue {view} : identifiant invalide"));
             }
         }
+        if let Some(links) = &public.links {
+            if links.len() > MAX_LINKS {
+                errors.push(format!("liens : {MAX_LINKS} au plus"));
+            }
+            errors.extend(links.iter().filter_map(link_error));
+        }
+        if let Some(error) = language_error(public.language.as_deref()) {
+            errors.push(error);
+        }
         if !errors.is_empty() {
             return Err(errors);
+        }
+        if let Some(links) = &public.links {
+            let links: Vec<Link> = links
+                .iter()
+                .map(|link| Link {
+                    name: link.name.trim().to_owned(),
+                    url: link.url.trim().to_owned(),
+                })
+                .collect();
+            self.links = (links != default_links()).then_some(links);
         }
         self.port = (public.port != DEFAULT_PORT).then_some(public.port);
         self.lan = public.lan;
         self.screens = public.screens.clone();
+        self.language.clone_from(&public.language);
         Ok(())
     }
+
+    /// Changes only the language (`None`: automatic).
+    ///
+    /// # Errors
+    /// An unknown language.
+    pub fn set_language(&mut self, language: Option<&str>) -> Result<(), Vec<String>> {
+        if let Some(error) = language_error(language) {
+            return Err(vec![error]);
+        }
+        self.language = language.map(str::to_owned);
+        Ok(())
+    }
+}
+
+/// Why a language is refused, if it is: only the six of the dashboard, by their code.
+fn language_error(language: Option<&str>) -> Option<String> {
+    language
+        .filter(|code| !crate::i18n::CODES.contains(code))
+        .map(|code| {
+            format!(
+                "langue inconnue : {}",
+                code.chars().take(8).collect::<String>()
+            )
+        })
 }
 
 /// The settings file.
@@ -331,6 +447,8 @@ mod tests {
                 lan: true,
                 screens: [("pilot".to_owned(), "pilote-perso".to_owned())].into(),
                 passphrase_saved: true,
+                links: None,
+                language: None,
             })
             .unwrap();
         assert_eq!(
@@ -350,6 +468,8 @@ mod tests {
             lan: false,
             screens: [("cockpit".to_owned(), "../x".to_owned())].into(),
             passphrase_saved: false,
+            links: None,
+            language: None,
         };
         assert_eq!(settings.update(&bad).unwrap_err().len(), 3);
         let dir = tempfile::tempdir().unwrap();
@@ -369,12 +489,82 @@ mod tests {
                 lan: false,
                 screens: BTreeMap::new(),
                 passphrase_saved: false,
+                links: None,
+                language: None,
             })
             .unwrap();
         assert_eq!(
             serde_json::to_string(&settings).unwrap(),
             r#"{"lan":false,"screens":{}}"#
         );
+    }
+
+    #[test]
+    fn keeps_the_links_checked_and_the_default_list_unwritten() {
+        let mut settings = Settings::default();
+        assert_eq!(settings.public().links, Some(default_links()));
+        let with = |links: Vec<Link>| Public {
+            port: DEFAULT_PORT,
+            lan: false,
+            screens: BTreeMap::new(),
+            passphrase_saved: false,
+            links: Some(links),
+            language: None,
+        };
+        let link = |name: &str, url: &str| Link {
+            name: name.to_owned(),
+            url: url.to_owned(),
+        };
+        settings
+            .update(&with(vec![link(" Wiki ", "https://starcitizen.tools/ ")]))
+            .unwrap();
+        assert_eq!(
+            settings.public().links,
+            Some(vec![link("Wiki", "https://starcitizen.tools/")])
+        );
+        // Left out: kept.
+        let mut kept = with(vec![]);
+        kept.links = None;
+        settings.update(&kept).unwrap();
+        assert_eq!(settings.links.as_ref().map(Vec::len), Some(1));
+        // Back to the defaults: not written.
+        settings.update(&with(default_links())).unwrap();
+        assert_eq!(settings.links, None);
+        for bad in [
+            link("", "https://a.example/"),
+            link("Site", "http://a.example/"),
+            link("Site", "javascript:alert(1)"),
+            link("Site", "https://"),
+            link("Site", "https://user@a.example/"),
+            link("Site", "https://a.example/\" onclick=\"x"),
+            link(&"x".repeat(41), "https://a.example/"),
+        ] {
+            assert!(
+                settings.update(&with(vec![bad.clone()])).is_err(),
+                "{bad:?}"
+            );
+        }
+        let many = vec![link("Site", "https://a.example/"); MAX_LINKS + 1];
+        assert!(settings.update(&with(many)).is_err());
+    }
+
+    #[test]
+    fn keeps_one_of_the_six_languages_or_none() {
+        let mut settings = Settings::default();
+        assert_eq!(settings.public().language, None);
+        settings.set_language(Some("de")).unwrap();
+        assert_eq!(settings.public().language.as_deref(), Some("de"));
+        assert!(settings.set_language(Some("nl")).is_err());
+        assert!(settings.set_language(Some("de-DE")).is_err());
+        assert_eq!(settings.language.as_deref(), Some("de"));
+        let mut public = settings.public();
+        public.language = Some("xx".into());
+        assert!(settings.update(&public).is_err());
+        public.language = None;
+        settings.update(&public).unwrap();
+        assert_eq!(settings.language, None);
+        let text = serde_json::to_string(&settings).unwrap();
+        assert!(!text.contains("language"), "{text}");
     }
 
     #[cfg(windows)]

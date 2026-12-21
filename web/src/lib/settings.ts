@@ -1,6 +1,25 @@
 // The player's settings, kept by the local bridge (`/api/settings`).
 
+import { t, type Lang } from './i18n/index.svelte'
 import type { ViewId } from './views.svelte'
+
+/** A link to a web site, opened in a new tab. */
+export interface Link {
+  name: string
+  url: string
+}
+
+export const MAX_LINKS = 20
+
+/** Whether `link` is one the bridge accepts: a name of 1 to 40 characters and an https:// address. */
+export function validLink(link: Link): boolean {
+  const name = link.name.trim()
+  const url = link.url.trim()
+  if (name.length === 0 || [...name].length > 40 || url.length > 300) return false
+  if (/[\s"<>]/.test(url)) return false
+  const host = /^https:\/\/([^/]+)/.exec(url)?.[1]
+  return host !== undefined && !host.includes('@')
+}
 
 export interface Settings {
   port: number
@@ -11,6 +30,14 @@ export interface Settings {
   passphraseSaved: boolean
   /** The port or the local network option changed: the bridge must restart to apply them. */
   restartNeeded: boolean
+  /** This browser runs on the PC of the bridge: only it may change the settings. */
+  canChange: boolean
+  /** With the local network open: the addresses a tablet can open, such as `http://192.168.1.20:2943/`. */
+  addresses: string[]
+  /** Links to web sites, in the settings menu. */
+  links: Link[]
+  /** The language of the dashboard; `null`: that of the browser. */
+  language: Lang | null
 }
 
 export type Answer<T> = { ok: true; value: T } | { ok: false; error: string }
@@ -25,7 +52,7 @@ async function reason(response: Response): Promise<string> {
   } catch {
     // Not JSON: the status says enough.
   }
-  return `le pont a répondu ${response.status}`
+  return t('settings.error.status', { status: response.status })
 }
 
 async function call<T>(url: string, init: RequestInit | undefined, fetcher: Fetch): Promise<Answer<T>> {
@@ -34,7 +61,7 @@ async function call<T>(url: string, init: RequestInit | undefined, fetcher: Fetc
     if (!response.ok) return { ok: false, error: await reason(response) }
     return { ok: true, value: (await response.json()) as T }
   } catch {
-    return { ok: false, error: 'Le pont local ne répond pas.' }
+    return { ok: false, error: t('settings.error.down') }
   }
 }
 
@@ -42,9 +69,22 @@ export function loadSettings(fetcher: Fetch = browserFetch): Promise<Answer<Sett
   return call<Settings>('/api/settings', { cache: 'no-store' }, fetcher)
 }
 
-export function saveSettings(settings: Pick<Settings, 'port' | 'lan' | 'screens'>, fetcher: Fetch = browserFetch): Promise<Answer<Settings>> {
-  const body = { port: settings.port, lan: settings.lan, screens: settings.screens }
+export function saveSettings(
+  settings: Pick<Settings, 'port' | 'lan' | 'screens' | 'language'> & { links?: Link[] },
+  fetcher: Fetch = browserFetch,
+): Promise<Answer<Settings>> {
+  // The language goes along every time: the bridge would set it back to automatic otherwise.
+  const body = { port: settings.port, lan: settings.lan, screens: settings.screens, links: settings.links, language: settings.language }
   return call<Settings>('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, fetcher)
+}
+
+/** Changes only the language (`null`: that of the browser); allowed from a tablet too. */
+export function saveLanguage(language: Lang | null, fetcher: Fetch = browserFetch): Promise<Answer<Settings>> {
+  return call<Settings>(
+    '/api/settings/language',
+    { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language }) },
+    fetcher,
+  )
 }
 
 /** Restarts the bridge; answers the port it comes back on. */

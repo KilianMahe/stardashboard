@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { BridgeClient } from '../lib/bridge.svelte'
+  import { t } from '../lib/i18n/index.svelte'
   import Panel from '../lib/ui/Panel.svelte'
   import BarGauge from '../lib/widgets/BarGauge.svelte'
   import Conditions from '../lib/widgets/Conditions.svelte'
@@ -33,94 +34,94 @@
 </script>
 
 <div class="gallery">
-  <Panel title="Vitaux" icon="heart-pulse">
+  <Panel title={t('pages.widgets.vitals')} icon="heart-pulse">
     <div class="tiles">
-      <VitalGroup fields={f} items={[{ field: 'health', label: 'Santé' }, { field: 'oxygen', label: 'Oxygène' }, { field: 'body_temp', label: 'Température', min: 30, max: 42 }]} />
+      <VitalGroup fields={f} items={[{ field: 'health', label: t('pages.widgets.health') }, { field: 'oxygen', label: t('pages.widgets.oxygen') }, { field: 'body_temp', label: t('pages.widgets.temperature'), min: 30, max: 42 }]} />
     </div>
   </Panel>
-  <Panel title="Biométrie" icon="user">
+  <Panel title={t('pages.widgets.biometrics')} icon="user">
     <div class="tiles"><Biometrics fields={f} /></div>
   </Panel>
-  <Panel title="Vaisseau" icon="rocket">
+  <Panel title={t('pages.widgets.ship')} icon="rocket">
     <div class="tiles"><ShipHeader fields={f} /></div>
   </Panel>
-  <Panel title="Puissance" icon="zap">
+  <Panel title={t('pages.widgets.power')} icon="zap">
     <div class="tiles"><PowerColumns fields={f} /></div>
   </Panel>
-  <Panel title="Carburant" icon="fuel">
+  <Panel title={t('pages.widgets.fuel')} icon="fuel">
     <div class="tiles"><FuelGauges fields={f} /></div>
   </Panel>
-  <Panel title="Conditions et effets" icon="sparkles">
+  <Panel title={t('pages.widgets.conditions')} icon="sparkles">
     <Conditions fields={f} />
   </Panel>
-  <Panel title="Journal" icon="list">
+  <Panel title={t('pages.widgets.journal')} icon="list">
     <div class="tiles"><JournalList entries={journal.entries} /></div>
   </Panel>
-  <Panel title="Valeurs" icon="gauge">
+  <Panel title={t('pages.widgets.values')} icon="gauge">
     <div class="row">
       <Readout fields={f} field="uec" label="" icon="wallet" />
-      <Readout fields={f} field="speed" label="Vitesse" />
-      <Readout fields={f} field="alt" label="Altitude" size="lg" />
-      <Readout fields={f} field="heart_rate" label="Pouls" size="sm" />
-      <Readout fields={f} field="uec" label="Solde" />
+      <Readout fields={f} field="speed" label={t('pages.widgets.speed')} />
+      <Readout fields={f} field="alt" label={t('pages.widgets.altitude')} size="lg" />
+      <Readout fields={f} field="heart_rate" label={t('pages.widgets.pulse')} size="sm" />
+      <Readout fields={f} field="uec" label={t('pages.widgets.balance')} />
     </div>
   </Panel>
-  <Panel title="Jauges">
+  <Panel title={t('pages.widgets.gauges')}>
     <div class="row">
-      <RingGauge fields={f} field="health" label="Santé" />
+      <RingGauge fields={f} field="health" label={t('pages.widgets.health')} />
       <RingGauge fields={f} field="oxygen" label="O₂" />
-      <RingGauge fields={f} field="body_temp" label="Temp" min={30} max={42} />
+      <RingGauge fields={f} field="body_temp" label={t('pages.widgets.temp')} min={30} max={42} />
     </div>
     <div class="stack">
-      <BarGauge fields={f} field="h2_fuel" label="Hydrogène" />
-      <BarGauge fields={f} field="qt_fuel" label="Quantique" />
-      <BarGauge fields={f} field="hull" label="Coque" />
+      <BarGauge fields={f} field="h2_fuel" label={t('pages.widgets.hydrogen')} />
+      <BarGauge fields={f} field="qt_fuel" label={t('pages.widgets.quantum')} />
+      <BarGauge fields={f} field="hull" label={t('pages.widgets.hull')} />
     </div>
   </Panel>
-  <Panel title="Vol">
+  <Panel title={t('pages.widgets.flight')}>
     <div class="row">
-      <Tape fields={f} field="speed" label="VIT" step={10} majorEvery={5} span={120} />
+      <Tape fields={f} field="speed" label={t('pages.widgets.spd')} step={10} majorEvery={5} span={120} />
       <div class="stack center">
         <Compass fields={f} width={260} />
         <Vario fields={f} />
         <GMeter fields={f} />
       </div>
-      <Tape fields={f} field="alt" label="ALT" step={50} majorEvery={4} span={600} side="right" />
+      <Tape fields={f} field="alt" label={t('pages.widgets.alt')} step={50} majorEvery={4} span={600} side="right" />
     </div>
   </Panel>
-  <Panel title="Alarmes">
+  <Panel title={t('pages.widgets.alarms')}>
     <LampGrid fields={f} />
   </Panel>
-  <Panel title="Alimentation">
+  <Panel title={t('pages.widgets.supply')}>
     <LampGrid fields={f} ids={POWER_SYSTEMS} columns={3} />
   </Panel>
-  <Panel title="Boucliers">
+  <Panel title={t('pages.widgets.shields')}>
     <ShieldFaces fields={f} />
   </Panel>
-  <Panel title="Armes">
+  <Panel title={t('pages.widgets.weapons')}>
     <Weapons fields={f} />
   </Panel>
-  <Panel title="Localisation">
+  <Panel title={t('pages.widgets.location')}>
     <LocationCard fields={f} />
   </Panel>
-  <Panel title="Contrat suivi">
+  <Panel title={t('pages.widgets.contract')}>
     <ContractCard fields={f} />
   </Panel>
-  <Panel title="Quantique">
+  <Panel title={t('pages.widgets.quantum')}>
     <QuantumCard fields={f} />
   </Panel>
-  <Panel title="Courbes">
-    <Curve fields={f} field="heart_rate" label="Pouls" window={60} />
-    <Curve fields={f} field="speed" label="Vitesse" window={30} color="--sd-ok" />
+  <Panel title={t('pages.widgets.curves')}>
+    <Curve fields={f} field="heart_rate" label={t('pages.widgets.pulse')} window={60} />
+    <Curve fields={f} field="speed" label={t('pages.widgets.speed')} window={30} color="--sd-ok" />
   </Panel>
-  <Panel title="Commandes (un clic = une action)">
+  <Panel title={t('pages.widgets.controls')}>
     <div class="buttons">
-      <FieldSwitch fields={f} port={bridge} field="gear" label="Train" />
-      <FieldSwitch fields={f} port={bridge} field="lights" label="Feux" />
-      <FieldSwitch fields={f} port={bridge} field="ifcs_coupled" label="Découplé" />
+      <FieldSwitch fields={f} port={bridge} field="gear" label={t('pages.widgets.gear')} />
+      <FieldSwitch fields={f} port={bridge} field="lights" label={t('pages.widgets.lights')} />
+      <FieldSwitch fields={f} port={bridge} field="ifcs_coupled" label={t('pages.widgets.decoupled')} />
       <FieldSwitch fields={f} port={bridge} field="vtol" label="VTOL" />
-      <FieldSwitch fields={f} port={bridge} field="pwr_all" label="Énergie" />
-      <FieldSwitch fields={f} port={bridge} field="doors_lock" label="Verrous" />
+      <FieldSwitch fields={f} port={bridge} field="pwr_all" label={t('pages.widgets.energy')} />
+      <FieldSwitch fields={f} port={bridge} field="doors_lock" label={t('pages.widgets.locks')} />
     </div>
   </Panel>
 </div>

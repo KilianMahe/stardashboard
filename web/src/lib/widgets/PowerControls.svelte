@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
   import type { ActionPort } from './action'
@@ -12,22 +13,25 @@
    */
   let { fields, port }: { fields: Fields; port: ActionPort } = $props()
 
-  const groups = $derived(POWER_GROUPS.map((g) => ({ ...g, on: powerState(fields, g) })))
+  const groups = $derived(POWER_GROUPS.map((g) => ({ ...g, label: t(g.label), on: powerState(fields, g) })))
   const reported = $derived(groups.filter((g) => g.field !== null && g.on !== null))
   const powered = $derived(reported.filter((g) => g.on).length)
 </script>
 
 <div class="power">
-  <div class="count"><span class="sd-num">{reported.length ? `${powered}/${reported.length}` : '—'}</span> groupes alimentés</div>
+  <div class="count"><span class="sd-num">{reported.length ? `${powered}/${reported.length}` : '—'}</span> {t('widgets.power.poweredCount')}</div>
   <div class="grid">
     {#each groups as g (g.label)}
       {#if g.toggle}
         <ActionButton {port} action={g.toggle} label={g.label} active={g.on} />
       {:else}
-        <div class="tile" data-on={g.on} title="{g.label} : {g.on === null ? 'pas de donnée' : g.on ? 'alimenté' : 'coupé'} · pas de commande exposée par le jeu">
+        <div class="tile" data-on={g.on} title={t('widgets.colon', {
+            label: g.label,
+            value: `${t(g.on === null ? 'widgets.power.state.noData' : g.on ? 'widgets.power.state.on' : 'widgets.power.state.off')} · ${t('widgets.power.noCommand')}`,
+          })}>
           <span class="led" aria-hidden="true"></span>
           <span class="label"><Icon name={g.icon} size={12} /> {g.label}</span>
-          <span class="state">{g.on === null ? '—' : g.on ? 'On' : 'Off'}</span>
+          <span class="state">{g.on === null ? '—' : g.on ? t('widgets.power.on') : t('widgets.power.off')}</span>
         </div>
       {/if}
     {/each}

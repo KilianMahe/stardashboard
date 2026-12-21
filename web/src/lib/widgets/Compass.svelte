@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { reading } from './reading'
   import { compassTicks, headingLabel, wrapHeading } from './scale'
@@ -26,7 +27,7 @@
 </script>
 
 <figure class="compass" title={r.def?.longLabel} bind:clientWidth={width}>
-  <svg viewBox="0 0 {width} {HEIGHT}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cap : {heading === null ? '—' : Math.round(heading)}°">
+  <svg viewBox="0 0 {width} {HEIGHT}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('widgets.compass.aria', { heading: heading === null ? '—' : Math.round(heading) })}>
     <rect class="bg" x="0" y="0" {width} height={HEIGHT} rx="4" />
     {#each ticks as tick (tick.offset)}
       <line x1={mid + tick.offset} x2={mid + tick.offset} y1={HEIGHT} y2={HEIGHT - (tick.major ? 14 : 7)} class={{ major: tick.major }} />

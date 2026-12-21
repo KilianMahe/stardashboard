@@ -1,14 +1,15 @@
 <script lang="ts">
   import type { SessionItem } from '../session'
+  import { t } from '../i18n/index.svelte'
   import Icon from './Icon.svelte'
 
   /** Shard, universe time, ping and frame rates in the top bar; a click opens the Session panel. */
   let { items, onopen }: { items: SessionItem[]; onopen: () => void } = $props()
 </script>
 
-<button type="button" class="strip" onclick={onopen} title="Informations de session (S)" aria-haspopup="dialog">
+<button type="button" class="strip" onclick={onopen} title={t('ui.strip.title')} aria-haspopup="dialog">
   {#each items as item (item.id)}
-    <span class="item" data-severity={item.severity} title={item.label}>
+    <span class="item" data-item={item.id} data-severity={item.severity} title={item.label}>
       <Icon name={item.icon} size={14} />
       <span class="sd-num">{item.value}</span>
     </span>
@@ -20,7 +21,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-width: 0;
+    /* The shard name always whole: the strip never shrinks, the player context gives way. */
+    flex-shrink: 0;
     height: 34px;
     margin-left: auto;
     padding: 0 12px;
@@ -43,12 +45,6 @@
     gap: 5px;
     font-size: 13px;
     white-space: nowrap;
-  }
-
-  .item:first-child .sd-num {
-    max-width: 14ch;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   [data-severity='warning'] {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { type Key, t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
   import type { IconName } from '../ui/icons'
@@ -11,14 +12,14 @@
    */
   let { fields }: { fields: Fields } = $props()
 
-  const VITALS: { field: string; label: string; icon: IconName; options?: ReadingOptions }[] = [
-    { field: 'health', label: 'Santé', icon: 'heart-pulse' },
-    { field: 'heart_rate', label: 'Pouls', icon: 'activity', options: { high: { warning: 140, danger: 170 } } },
-    { field: 'hunger', label: 'Faim', icon: 'utensils' },
-    { field: 'thirst', label: 'Soif', icon: 'droplet' },
+  const VITALS: { field: string; label: Key; icon: IconName; options?: ReadingOptions }[] = [
+    { field: 'health', label: 'widgets.pilot.health', icon: 'heart-pulse' },
+    { field: 'heart_rate', label: 'widgets.pilot.pulse', icon: 'activity', options: { high: { warning: 140, danger: 170 } } },
+    { field: 'hunger', label: 'widgets.pilot.hunger', icon: 'utensils' },
+    { field: 'thirst', label: 'widgets.pilot.thirst', icon: 'droplet' },
   ]
 
-  const vitals = $derived(VITALS.map((v) => ({ ...v, r: reading(fields, v.field, v.options) })))
+  const vitals = $derived(VITALS.map((v) => ({ ...v, label: t(v.label), r: reading(fields, v.field, v.options) })))
   const title = $derived(fields['sd.contract_title']?.text)
   const objective = $derived(fields['sd.contract_objective']?.text)
   const progress = $derived(reading(fields, 'sd.contract_progress'))
@@ -40,7 +41,7 @@
       <div class="title"><Icon name="scroll-text" size={14} /> <span>{title}</span></div>
       {#if objective}<div class="objective" title={objective}>› {objective}</div>{/if}
     {:else}
-      <div class="none"><Icon name="scroll-text" size={14} /> Aucun contrat suivi</div>
+      <div class="none"><Icon name="scroll-text" size={14} /> {t('widgets.noContract')}</div>
     {/if}
     <div class="foot">
       {#if title}
@@ -49,7 +50,7 @@
           <div class="track"><div class="fill" style:width="{(progress.ratio ?? 0) * 100}%"></div></div>
         </div>
       {/if}
-      <div class="balance" title="Solde">
+      <div class="balance" title={t('widgets.pilot.balance')}>
       <Icon name="wallet" size={14} />
       <span class="sd-num" data-field="uec">{balance.display}</span>{#if balance.present}<small>{balance.unit || 'aUEC'}</small>{/if}
       </div>

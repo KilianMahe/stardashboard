@@ -1,6 +1,7 @@
 import { render } from 'svelte/server'
 import { describe, expect, it, vi } from 'vitest'
 import { fieldDef } from '../catalog'
+import { t } from '../i18n/index.svelte'
 import { DEFAULT_SCREENS } from '../screens/defaults'
 import { screenFor } from '../screens/activation'
 import { actionHint, actionMessage, type ActionPort, litState, switchState } from './action'
@@ -89,7 +90,7 @@ describe('door buttons', () => {
 })
 
 describe('power controls', () => {
-  const groups = Object.fromEntries(POWER_GROUPS.map((g) => [g.label, g]))
+  const groups = Object.fromEntries(POWER_GROUPS.map((g) => [t(g.label), g]))
 
   it('reads the real state of each of the nine groups', () => {
     // As a Galaxy reports it: powered, with life support, gravity and shields off.

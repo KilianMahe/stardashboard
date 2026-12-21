@@ -1,6 +1,6 @@
 // WebSocket client of the local bridge, with a Svelte 5 store fed by its messages.
 
-import type { Viewport } from './viewport'
+import { shortAgent, type Viewport } from './viewport'
 import {
   PROTOCOL_VERSION,
   parseMessage,
@@ -119,6 +119,17 @@ export class BridgeClient {
       this.socket.send(JSON.stringify(message))
     } catch {
       // The next connection reports it again.
+    }
+  }
+
+  /** How the screen is kept on in full screen, for the logs of the bridge (a tablet that sleeps). */
+  reportAwake(mode: string, detail: string): void {
+    if (this.socket === null || this.link !== 'online') return
+    const message: ClientMessage = { type: 'keep_awake', mode, detail, agent: shortAgent(navigator.userAgent) }
+    try {
+      this.socket.send(JSON.stringify(message))
+    } catch {
+      // Only for the logs.
     }
   }
 
