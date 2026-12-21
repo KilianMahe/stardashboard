@@ -1,0 +1,198 @@
+# StarDashboard
+
+[English](README.md) · **Français**
+
+Tableau de bord MFD (écrans multifonctions) pour **Star Citizen**, à afficher dans un navigateur sur
+un écran secondaire, une tablette ou un second PC. Il lit la télémétrie officielle du jeu, sur votre
+machine, et adapte son affichage à ce que vous faites.
+
+![Vue Pilote](docs/captures/pilote-1920x1080.png)
+
+## Ce que fait StarDashboard
+
+- **Quatre vues qui basculent seules** selon la situation du joueur, avec un anti-rebond pour éviter
+  le clignotement :
+  - **À pied** : santé, pouls, faim, soif, silhouette biométrique, environnement (oxygène,
+    température, gravité), casque, effets et conditions, lieu, contrat suivi, solde.
+  - **Pilote** : vaisseau et mode maître (NAV, SCM, quantique), vitesse, altitudes, vitesse
+    verticale, cap et facteur G, armement et contre-mesures, boucliers et coque, saut quantique,
+    carburant hydrogène et quantique, alarmes, état de vos vitaux et de votre contrat.
+  - **Équipage / tourelle** et **Opérateur / minage** : les données utiles au poste occupé.
+- **Boutons d'action, un clic = une action** : puissance (vaisseau, moteurs, boucliers, armes), mode
+  de vol et réglages IFCS, train, VTOL, feux, portes, demandes ATC (hangar et zone cargo), casque.
+  Rien n'est jamais déclenché tout seul : pas de macro, pas d'automatisme.
+- **Barre d'état** : shard (toujours en entier), heure de l'univers, ping, images par seconde du client
+  et du serveur.
+- **Six langues** : français, anglais, espagnol, portugais, allemand et italien. Celle du navigateur par
+  défaut, ou celle choisie dans les réglages ; le menu de l'icône et les notifications Windows la suivent.
+- **Sur une tablette** : le tableau de bord tient dans la fenêtre sans défilement, l'adresse du PC
+  s'affiche avec un QR code, et en plein écran la tablette ne se met pas en veille.
+- **Raccourcis** : `1` à `4` choisissent la vue, `A` ou `0` revient au mode automatique, `F` passe en
+  plein écran, `S` ouvre le panneau Session. Le menu ☰ (en haut à droite) ouvre les autres pages ; le
+  menu ⚙ regroupe les réglages rapides (réseau local, langue, liens vers des sites ouverts dans un
+  nouvel onglet).
+- **Éditeur d'écrans** (menu ☰ en haut à droite, « Éditeur ») : ajoutez, déplacez et réglez les widgets,
+  personnalisez une copie des écrans par défaut. Vos écrans sont enregistrés dans
+  `%APPDATA%\StarDashboard\screens` et ne sont jamais écrasés par une mise à jour.
+- **Vos données restent chez vous** : le pont n'écoute que sur `127.0.0.1` et n'envoie rien vers
+  aucun serveur ([confidentialité](docs/confidentialite.md)).
+
+## Aperçus
+
+Captures prises en mode démo (données simulées).
+
+| À pied                                         | Équipage / tourelle                               |
+| ---------------------------------------------- | ------------------------------------------------- |
+| ![Vue À pied](docs/captures/a-pied-1920x1080.png) | ![Vue Équipage](docs/captures/equipage-1920x1080.png) |
+| **Opérateur / minage**                         | **Pilote**                                        |
+| ![Vue Opérateur](docs/captures/operateur-1920x1080.png) | ![Vue Pilote](docs/captures/pilote-1920x1080.png) |
+
+Éditeur d'écrans : palette de widgets à gauche, grille au centre, réglages du widget choisi à droite.
+
+![Éditeur d'écrans](docs/captures/editeur-widget-1920x1080.png)
+
+## Installation
+
+Le [guide utilisateur](docs/guide-utilisateur.md) détaille l'installation, l'icône près de l'heure,
+les réglages et les problèmes courants. Le format des écrans est décrit dans
+[docs/format-ecran.md](docs/format-ecran.md).
+
+
+1. Téléchargez `stardashboard-<version>-windows-x64.zip` depuis la page
+   [Releases](../../releases) et, si vous le souhaitez, vérifiez-le avec `SHA256SUMS`.
+2. Décompressez l'archive où vous voulez : `sd-bridge.exe` n'a besoin d'aucune installation.
+3. Activez la télémétrie dans Star Citizen (voir ci-dessous).
+4. Lancez `sd-bridge.exe`, puis ouvrez <http://127.0.0.1:2943> dans un navigateur.
+
+Le pont lit lui-même la passphrase de la télémétrie dans votre profil de jeu ; vous n'avez rien à
+copier. Il se reconnecte seul quand le jeu redémarre. S'il ne la trouve pas, ou si le jeu la refuse,
+le tableau de bord vous la demande (et une notification Windows vous prévient d'un refus) : elle
+n'est envoyée qu'au pont local, jamais écrite dans les journaux.
+
+### Activer la télémétrie dans le jeu
+
+Le service de télémétrie est désactivé par défaut. Dans le jeu, ouvrez **Options > Comms, FOIP, VR &
+Head Tracking**, tout en bas de la liste :
+
+- **Game Telemetry** : **Yes** ;
+- **Game Telemetry Actions** : **Yes**, pour que les boutons d'action fonctionnent (facultatif) ;
+- **Game Telemetry Debug Info** : **Yes**, pour afficher ping et images par seconde (facultatif).
+
+Ou ajoutez ces lignes au fichier `user.cfg` du dossier du jeu (par exemple `LIVE\user.cfg`) :
+
+```
+server.game.telemetry.enabled = 1
+server.game.telemetry.trigger.actions.enabled = 1
+server.game.telemetry.debug.displayinfo = 1
+```
+
+Laissez **Local Services Access** sur **Local Only** : le pont tourne sur le même PC que le jeu.
+
+## Options du pont
+
+```
+sd-bridge.exe [options]
+```
+
+La page **Réglages** du tableau de bord (menu ☰ en haut à droite, ou `#/settings`) change le port, l'ouverture
+au réseau local et l'écran de chaque vue, et peut garder une passphrase saisie à la main (chiffrée pour
+votre compte Windows). Le port et le réseau local s'appliquent en redémarrant le pont depuis cette page.
+Au démarrage, `--port` et `--lan` passent avant les réglages.
+
+
+| Option              | Effet                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `--demo`            | Joue une session simulée (à pied, vol, saut quantique, minage, tourelle) sans le jeu.     |
+| `--port <port>`     | Port du tableau de bord (2943 par défaut).                                                |
+| `--lan`             | Ouvre le tableau de bord au réseau local (tablette, autre PC). Désactivé par défaut.       |
+| `--record <fichier>` | Enregistre les trames du jeu dans un fichier, pour les rejouer plus tard.                |
+| `--replay <fichier>` | Rejoue en boucle un fichier enregistré avec `--record`, à la place du jeu.               |
+| `--game-addr <adresse>` | Adresse du service de télémétrie du jeu (`127.0.0.1:2942` par défaut).                    |
+| `--screens-dir <dossier>` | Dossier de vos écrans personnels (`%APPDATA%\StarDashboard\screens` par défaut). |
+| `--settings <fichier>` | Fichier des réglages (`%APPDATA%\StarDashboard\settings.json` par défaut). |
+| `--console` | Affiche les journaux dans une console. Sans cette option, l'application ne montre pas de console ; ses journaux sont toujours écrits dans `%LOCALAPPDATA%\StarDashboard\logs` (un fichier par jour, 14 jours gardés). |
+| `--game-dir <dossier>` | Dossier d'installation de Star Citizen, s'il n'est pas à l'emplacement par défaut.  |
+
+`--lan` rend vos données lisibles par tout appareil du réseau : ne l'utilisez que chez vous, sur un
+réseau de confiance (voir [docs/securite-reseau.md](docs/securite-reseau.md)). Un fichier
+`--record` contient ce que le jeu envoie (nom du joueur, lieu, contrat) : ne le partagez pas sans
+l'avoir relu.
+
+## Compiler depuis les sources
+
+Prérequis : Rust 1.93 (`rust-toolchain.toml`), Node.js 26 et pnpm, `protoc`.
+
+```
+cd web && pnpm install && pnpm build          # interface, embarquée ensuite dans le pont
+cd ../bridge && cargo build --release -p sd-bridge
+cargo run -p sd-bridge -- --demo              # http://127.0.0.1:2943 avec des données simulées
+```
+
+Tests : `cargo test` dans `bridge/`, `pnpm check && pnpm test` dans `web/`, `pnpm e2e` pour les tests
+Playwright sur le pont en mode démo.
+
+## Architecture
+
+```
+Star Citizen ── gRPC 127.0.0.1:2942 ──▶ pont Rust (sd-bridge) ── WebSocket 127.0.0.1:2943 ──▶ navigateur
+```
+
+- **Pont local en Rust** (tokio + axum) : se connecte au service de télémétrie du jeu, sert
+  l'interface web embarquée et pousse l'état au navigateur en WebSocket (`snapshot`, puis `delta`
+  à 20 Hz au plus). Il réutilise les crates `sc-telemetry-*` du SDK Star Citizen.
+- **Interface Svelte 5 + TypeScript + Vite** : widgets SVG style MFD, courbes uPlot, thèmes en
+  variables CSS, polices sous licence OFL et icônes Lucide.
+- **Écrans en JSON versionné** (`schemaVersion`, schéma dans `schemas/`), validés strictement.
+
+| Dossier    | Contenu                                           |
+| ---------- | ------------------------------------------------- |
+| `bridge/`  | Pont local en Rust (workspace cargo)              |
+| `web/`     | Interface Svelte 5 + TypeScript + Vite            |
+| `schemas/` | Schémas JSON des écrans et des messages WebSocket |
+| `screens/` | Écrans par défaut                                 |
+| `tools/`   | Scripts de génération et d'empaquetage            |
+| `docs/`    | Documentation et captures                         |
+
+## Règles respectées
+
+StarDashboard suit les conditions des développeurs tiers de Star Citizen :
+
+- **Aucun contenu de CIG** dans le dépôt ni dans les builds : ni icône, ni artwork, ni police.
+- **Un clic = une action** : une action du jeu n'est déclenchée que par un clic du joueur, jamais
+  par une macro ni par une mise à jour de données.
+- **Les données restent sur la machine du joueur** : aucun envoi vers un serveur, aucune
+  télémétrie externe.
+- **Gratuit et non officiel.**
+
+> **Projet indépendant et non officiel.** Star Citizen®, Roberts Space Industries® et Cloud
+> Imperium® sont des marques de Cloud Imperium Rights LLC et Cloud Imperium Rights Ltd.
+> StarDashboard est gratuit et n'est ni approuvé ni soutenu par Roberts Space Industries ou Cloud
+> Imperium Games.
+>
+> This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space
+> Industries or Cloud Imperium Games.
+
+## Développement
+
+Le développement se fait sur un dépôt git privé. Ce dépôt GitHub reçoit le code publié et les
+[releases](../../releases).
+
+## Licence
+
+Au choix, sous l'une des deux licences suivantes :
+
+- Licence Apache, version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- Licence MIT ([LICENSE-MIT](LICENSE-MIT))
+
+Sauf mention contraire, toute contribution soumise à ce projet est distribuée sous ces deux
+licences, sans condition supplémentaire.
+
+Les crates du SDK Star Citizen reprises dans `bridge/vendor/starcitizen-sdk` ne sont pas sous ces
+licences : elles restent sous la Star Citizen Developer Terms and Licence de RSI, avec leur `NOTICE`
+et la liste des modifications. Voir [docs/licence-cig.md](docs/licence-cig.md).
+
+## Support et sécurité
+
+- Question, bug, idée : les *Issues* de ce dépôt.
+- Faille de sécurité ou question de confidentialité : le signalement privé de GitHub, voir
+  [SECURITY.fr.md](SECURITY.fr.md).

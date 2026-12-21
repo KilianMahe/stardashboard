@@ -29,7 +29,7 @@ licence, leur `NOTICE` et la liste des modifications (`MODIFICATIONS.md`).
   données (page de téléchargement et guide utilisateur).
 - **Contact** : donner un contact de support et un contact pour la confidentialité. Fait : support par
   les Issues GitHub (modèles bug et idée), sécurité et confidentialité par le signalement privé de
-  GitHub (`SECURITY.md`), sans adresse e-mail. Information : `docs/guide-utilisateur.md` et
+  GitHub (`SECURITY.md`, en français dans `SECURITY.fr.md`), sans adresse e-mail. Information : `docs/guide-utilisateur.md` et
   `docs/confidentialite.md`, joints au zip Windows.
 
 ## En cas d'incident de sécurité

@@ -168,7 +168,7 @@ StarDashboard ne collecte, n'envoie ni ne stocke aucune donnée hors de votre PC
 
 - Question, bug, idée : les *Issues* du dépôt GitHub du projet.
 - Faille de sécurité ou question de confidentialité : le signalement privé de GitHub, décrit dans
-  `SECURITY.md`.
+  `SECURITY.fr.md`.
 
 ## En cas de problème
 

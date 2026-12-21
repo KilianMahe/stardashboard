@@ -1,28 +1,30 @@
-# Sécurité et confidentialité
+# Security and privacy
 
-## Signaler une faille ou une question de confidentialité
+**English** · [Français](SECURITY.fr.md)
 
-N'ouvrez **pas** d'issue publique. Utilisez le signalement privé de GitHub :
+## Reporting a flaw or a privacy question
 
-1. sur la page du dépôt GitHub de StarDashboard, onglet **Security** ;
+Do **not** open a public issue. Use GitHub's private reporting:
+
+1. on the StarDashboard GitHub repository page, **Security** tab;
 2. **Report a vulnerability**.
 
-Le rapport n'est visible que de vous et du mainteneur. Il n'y a pas d'adresse e-mail de contact.
+The report is only visible to you and the maintainer. There is no contact e-mail address.
 
-Décrivez ce que vous avez observé, la version de StarDashboard (`sd-bridge.exe --version`) et, si
-possible, comment le reproduire. N'y joignez ni passphrase ni journal non relu.
+Describe what you saw, the StarDashboard version (`sd-bridge.exe --version`) and, if you can, how to
+reproduce it. Do not attach a passphrase or a log you have not read.
 
-## Ce qui est suivi
+## What is covered
 
-- Une faille du pont local (`sd-bridge.exe`) ou de l'interface web.
-- Une donnée qui sortirait du PC du joueur, ou une passphrase écrite en clair.
-- Une action du jeu déclenchée sans clic du joueur.
+- A flaw in the local bridge (`sd-bridge.exe`) or in the web interface.
+- Data that would leave the player's computer, or a passphrase written in clear text.
+- A game action triggered without a click of the player.
 
-Un incident qui met en danger les joueurs ou le jeu est aussi signalé à Roberts Space Industries
-sous 24 heures, comme le demande la licence développeur Star Citizen.
+An incident that endangers players or the game is also reported to Roberts Space Industries within
+24 hours, as the Star Citizen developer licence requires.
 
-## Versions corrigées
+## Supported versions
 
-Seule la dernière version publiée reçoit les correctifs.
+Only the latest published version receives fixes.
 
-Voir aussi [la page Confidentialité](docs/confidentialite.md).
+See also [the privacy page](docs/privacy.md).

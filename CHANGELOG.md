@@ -5,6 +5,16 @@ Toutes les évolutions notables de StarDashboard. Format inspiré de
 
 Projet indépendant et non officiel, ni approuvé ni soutenu par Roberts Space Industries ou Cloud Imperium Games.
 
+## [1.1.1] - 2026-12-21
+
+### Documentation en anglais
+
+- README en anglais (page d'accueil GitHub), version française dans README.fr.md, avec un lien de
+  bascule de langue en haut de chacun ; captures de l'interface en anglais.
+- Page Confidentialité en anglais (docs/privacy.md) et SECURITY.md en anglais, avec leur version
+  française à côté (docs/confidentialite.md, SECURITY.fr.md).
+- Le zip Windows contient les deux langues (README, SECURITY, PRIVACY / CONFIDENTIALITE).
+
 ## [1.1.0] - 2026-12-21
 
 Un tableau de bord plus pratique sur tablette et en six langues : menus dans le bandeau, adresse et QR

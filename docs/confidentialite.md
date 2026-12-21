@@ -1,5 +1,7 @@
 # Confidentialité
 
+[English](privacy.md) · **Français**
+
 **StarDashboard ne collecte, n'envoie ni ne stocke aucune donnée hors de votre PC.** Il n'y a ni
 compte, ni statistiques d'usage, ni rapport d'erreur automatique, ni publicité, ni service en ligne
 de l'auteur.
@@ -26,7 +28,7 @@ L'application ne se connecte à aucun serveur sur Internet : pas même pour cher
 | Quoi | Où | Contenu |
 | --- | --- | --- |
 | Vos écrans | `%APPDATA%\StarDashboard\screens` | La disposition de vos écrans (JSON), aucune donnée de jeu. |
-| Vos réglages | `%APPDATA%\StarDashboard\settings.json` | Port, réseau local, écran de chaque vue ; la passphrase, si vous avez demandé à la garder, **chiffrée** avec la protection de données de Windows (DPAPI) pour votre seul compte. |
+| Vos réglages | `%APPDATA%\StarDashboard\settings.json` | Port, réseau local, écran de chaque vue, langue, liens ; la passphrase, si vous avez demandé à la garder, **chiffrée** avec la protection de données de Windows (DPAPI) pour votre seul compte. |
 | Les journaux | `%LOCALAPPDATA%\StarDashboard\logs` | Ce que fait le pont (connexion, erreurs). Jamais la passphrase. 14 jours gardés, puis effacés. |
 | Démarrer avec Windows | Clé Run de votre compte | Le chemin de `sd-bridge.exe`, seulement si vous cochez l'option. |
 | Navigateur | Stockage local du site `127.0.0.1` | Vue choisie (AUTO ou manuelle). |
@@ -41,7 +43,7 @@ Pour tout effacer : quittez l'application, puis supprimez `%APPDATA%\StarDashboa
 
 - **Question, bug, idée** : les *Issues* du dépôt GitHub du projet.
 - **Question de confidentialité ou faille de sécurité** : le signalement privé de GitHub (voir
-  [SECURITY.md](../SECURITY.md)). Il n'est visible que de vous et du mainteneur.
+  [SECURITY.fr.md](../SECURITY.fr.md)). Il n'est visible que de vous et du mainteneur.
 
 > Projet indépendant et non officiel. Il n'est ni approuvé ni soutenu par Roberts Space Industries
 > ou Cloud Imperium Games.
