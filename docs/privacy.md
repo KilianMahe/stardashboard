@@ -26,7 +26,9 @@ The application connects to no server on the Internet: not even to look for an u
 | What | Where | Contents |
 | --- | --- | --- |
 | Your screens | `%APPDATA%\StarDashboard\screens` | The layout of your screens (JSON), no game data. |
-| Your settings | `%APPDATA%\StarDashboard\settings.json` | Port, local network, screen of each view, language, links; the passphrase, if you asked to keep it, **encrypted** with Windows data protection (DPAPI) for your account only. |
+| Your overlay | `%APPDATA%\StarDashboard\overlay.json` | The layout of the in-game overlay (JSON), no game data. |
+| Overlay window | `%LOCALAPPDATA%\StarDashboard\WebView2` | The data of the overlay's window (Microsoft WebView2), which only shows the local page `127.0.0.1`. |
+| Your settings | `%APPDATA%\StarDashboard\settings.json` | Port, local network, screen of each view, language, links, overlay shown and its shortcuts; the passphrase, if you asked to keep it, **encrypted** with Windows data protection (DPAPI) for your account only. |
 | The logs | `%LOCALAPPDATA%\StarDashboard\logs` | What the bridge does (connection, errors). Never the passphrase. Kept 14 days, then deleted. |
 | Start with Windows | Run key of your account | The path of `sd-bridge.exe`, only if you tick the option. |
 | Browser | Local storage of the `127.0.0.1` site | The chosen view (AUTO or manual). |

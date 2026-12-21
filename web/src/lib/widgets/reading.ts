@@ -3,6 +3,7 @@
 import { type FieldDef, fieldDef, gaugeMax, numeric, type Severity, severity } from '../catalog'
 import type { Limits } from '../catalog.gen'
 import { formatNumber as formatLocal } from '../i18n/index.svelte'
+import { AUEC, AUEC_UNIT, formatAuecNumber } from '../money'
 import type { FieldValue, Fields } from '../protocol'
 
 export interface Reading {
@@ -53,6 +54,7 @@ export function reading(fields: Fields, id: string, options: ReadingOptions = {}
   if (field !== undefined) {
     const numericShape = def?.shape === 'number' || def?.shape === 'gauge'
     display = numericShape && value !== null ? formatNumber(value, options.precision ?? def?.precision ?? 0) : field.text
+    if (def?.unit === AUEC && value !== null) display = formatAuecNumber(value)
   }
   return {
     def,
@@ -62,7 +64,8 @@ export function reading(fields: Fields, id: string, options: ReadingOptions = {}
     max,
     ratio,
     display,
-    unit: def?.unit ?? '',
+    // The money's unit carries its own non-breaking space: « 1 234 aUEC ».
+    unit: def?.unit === AUEC ? AUEC_UNIT : (def?.unit ?? ''),
     severity: severity(value, limits),
   }
 }

@@ -1,0 +1,5190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "hideWhenDisconnected": {
+      "type": "boolean"
+    },
+    "background": {
+      "type": "boolean"
+    },
+    "items": {
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "widget": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "vitals"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "activity",
+                            "arrow-down-to-line",
+                            "arrow-up-down",
+                            "armchair",
+                            "battery",
+                            "bell",
+                            "bomb",
+                            "clock",
+                            "coins",
+                            "compass",
+                            "cpu",
+                            "crosshair",
+                            "door-open",
+                            "droplet",
+                            "droplets",
+                            "fan",
+                            "flame",
+                            "fuel",
+                            "gauge",
+                            "globe",
+                            "glass-water",
+                            "heart-pulse",
+                            "hourglass",
+                            "landmark",
+                            "layers",
+                            "lightbulb",
+                            "list",
+                            "lock",
+                            "map-pin",
+                            "monitor",
+                            "mountain",
+                            "move-vertical",
+                            "navigation",
+                            "orbit",
+                            "pickaxe",
+                            "pill",
+                            "plane-landing",
+                            "plane",
+                            "power",
+                            "radar",
+                            "radiation",
+                            "rocket",
+                            "satellite",
+                            "scroll-text",
+                            "server",
+                            "shield",
+                            "shield-half",
+                            "shrink",
+                            "signal",
+                            "siren",
+                            "snowflake",
+                            "sparkles",
+                            "swords",
+                            "target",
+                            "thermometer",
+                            "timer",
+                            "user",
+                            "users",
+                            "utensils",
+                            "wallet",
+                            "weight",
+                            "wifi",
+                            "wind",
+                            "wrench",
+                            "zap"
+                          ]
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number"
+                        },
+                        "low": {
+                          "type": "object",
+                          "properties": {
+                            "warning": {
+                              "type": "number"
+                            },
+                            "danger": {
+                              "type": "number"
+                            },
+                            "critical": {
+                              "type": "number"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "high": {
+                          "type": "object",
+                          "properties": {
+                            "warning": {
+                              "type": "number"
+                            },
+                            "danger": {
+                              "type": "number"
+                            },
+                            "critical": {
+                              "type": "number"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "field"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "horizontal",
+                      "vertical"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h",
+                  "items"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "biometrics"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "ship"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "power"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "journal"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "fuel"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "airdata"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "attitude"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "pilot"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "powercontrols"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "flight"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "helmet"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "defense"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "conditions"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "readout"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "field": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "symbol": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "size": {
+                    "type": "string",
+                    "enum": [
+                      "sm",
+                      "md",
+                      "lg"
+                    ]
+                  },
+                  "precision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "low": {
+                    "type": "object",
+                    "properties": {
+                      "warning": {
+                        "type": "number"
+                      },
+                      "danger": {
+                        "type": "number"
+                      },
+                      "critical": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "high": {
+                    "type": "object",
+                    "properties": {
+                      "warning": {
+                        "type": "number"
+                      },
+                      "danger": {
+                        "type": "number"
+                      },
+                      "critical": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "more": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number"
+                        },
+                        "low": {
+                          "type": "object",
+                          "properties": {
+                            "warning": {
+                              "type": "number"
+                            },
+                            "danger": {
+                              "type": "number"
+                            },
+                            "critical": {
+                              "type": "number"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "high": {
+                          "type": "object",
+                          "properties": {
+                            "warning": {
+                              "type": "number"
+                            },
+                            "danger": {
+                              "type": "number"
+                            },
+                            "critical": {
+                              "type": "number"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "field"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "horizontal",
+                      "vertical"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h",
+                  "field"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "bar"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "field": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "orientation": {
+                    "type": "string",
+                    "enum": [
+                      "horizontal",
+                      "vertical"
+                    ]
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "low": {
+                    "type": "object",
+                    "properties": {
+                      "warning": {
+                        "type": "number"
+                      },
+                      "danger": {
+                        "type": "number"
+                      },
+                      "critical": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "high": {
+                    "type": "object",
+                    "properties": {
+                      "warning": {
+                        "type": "number"
+                      },
+                      "danger": {
+                        "type": "number"
+                      },
+                      "critical": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "more": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number"
+                        },
+                        "low": {
+                          "type": "object",
+                          "properties": {
+                            "warning": {
+                              "type": "number"
+                            },
+                            "danger": {
+                              "type": "number"
+                            },
+                            "critical": {
+                              "type": "number"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "high": {
+                          "type": "object",
+                          "properties": {
+                            "warning": {
+                              "type": "number"
+                            },
+                            "danger": {
+                              "type": "number"
+                            },
+                            "critical": {
+                              "type": "number"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "field"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "horizontal",
+                      "vertical"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h",
+                  "field"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "ring"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "field": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 48,
+                    "maximum": 320
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "low": {
+                    "type": "object",
+                    "properties": {
+                      "warning": {
+                        "type": "number"
+                      },
+                      "danger": {
+                        "type": "number"
+                      },
+                      "critical": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "high": {
+                    "type": "object",
+                    "properties": {
+                      "warning": {
+                        "type": "number"
+                      },
+                      "danger": {
+                        "type": "number"
+                      },
+                      "critical": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "more": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number"
+                        },
+                        "low": {
+                          "type": "object",
+                          "properties": {
+                            "warning": {
+                              "type": "number"
+                            },
+                            "danger": {
+                              "type": "number"
+                            },
+                            "critical": {
+                              "type": "number"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "high": {
+                          "type": "object",
+                          "properties": {
+                            "warning": {
+                              "type": "number"
+                            },
+                            "danger": {
+                              "type": "number"
+                            },
+                            "critical": {
+                              "type": "number"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "field"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "horizontal",
+                      "vertical"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h",
+                  "field"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "tape"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "field": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "step": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "majorEvery": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "span": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "side": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "right"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h",
+                  "field"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "compass"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "field": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "vario"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "field": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "range": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "gmeter"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "range": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "lamps"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "preset": {
+                    "type": "string",
+                    "enum": [
+                      "annunciators",
+                      "power"
+                    ]
+                  },
+                  "fields": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "columns": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "shields"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "weapons"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "location"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "contract"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "quantum"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "curve"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "field": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "window": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 600
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "color": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "more": {
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "color": {
+                          "type": "string",
+                          "enum": [
+                            "accent",
+                            "ok",
+                            "warn",
+                            "danger"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "field"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h",
+                  "field"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "session"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "entries": {
+                    "minItems": 1,
+                    "maxItems": 7,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "shard",
+                        "localTime",
+                        "universeTime",
+                        "ping",
+                        "fps",
+                        "serverFps",
+                        "vram"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "switches"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "fields": {
+                    "minItems": 1,
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "labels": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "columns": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h",
+                  "fields"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "actions"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "w": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "h": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "accent",
+                      "ok",
+                      "warn",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "arrow-down-to-line",
+                      "arrow-up-down",
+                      "armchair",
+                      "battery",
+                      "bell",
+                      "bomb",
+                      "clock",
+                      "coins",
+                      "compass",
+                      "cpu",
+                      "crosshair",
+                      "door-open",
+                      "droplet",
+                      "droplets",
+                      "fan",
+                      "flame",
+                      "fuel",
+                      "gauge",
+                      "globe",
+                      "glass-water",
+                      "heart-pulse",
+                      "hourglass",
+                      "landmark",
+                      "layers",
+                      "lightbulb",
+                      "list",
+                      "lock",
+                      "map-pin",
+                      "monitor",
+                      "mountain",
+                      "move-vertical",
+                      "navigation",
+                      "orbit",
+                      "pickaxe",
+                      "pill",
+                      "plane-landing",
+                      "plane",
+                      "power",
+                      "radar",
+                      "radiation",
+                      "rocket",
+                      "satellite",
+                      "scroll-text",
+                      "server",
+                      "shield",
+                      "shield-half",
+                      "shrink",
+                      "signal",
+                      "siren",
+                      "snowflake",
+                      "sparkles",
+                      "swords",
+                      "target",
+                      "thermometer",
+                      "timer",
+                      "user",
+                      "users",
+                      "utensils",
+                      "wallet",
+                      "weight",
+                      "wifi",
+                      "wind",
+                      "wrench",
+                      "zap"
+                    ]
+                  },
+                  "hideHeader": {
+                    "type": "boolean"
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    }
+                  },
+                  "buttons": {
+                    "minItems": 1,
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "action": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "tone": {
+                          "type": "string",
+                          "enum": [
+                            "accent",
+                            "warn",
+                            "danger"
+                          ]
+                        },
+                        "lit": {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            "state": {
+                              "type": "string",
+                              "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "state"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "action",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "columns": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8
+                  }
+                },
+                "required": [
+                  "type",
+                  "x",
+                  "y",
+                  "w",
+                  "h",
+                  "buttons"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "w": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 100
+          },
+          "h": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 100
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 1
+          },
+          "scale": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2
+          },
+          "background": {
+            "type": "boolean"
+          },
+          "show": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "on_foot",
+                "pilot",
+                "crew",
+                "mining"
+              ]
+            }
+          }
+        },
+        "required": [
+          "widget",
+          "x",
+          "y",
+          "w",
+          "h",
+          "opacity",
+          "show"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "name",
+    "hideWhenDisconnected",
+    "items"
+  ],
+  "additionalProperties": false
+}

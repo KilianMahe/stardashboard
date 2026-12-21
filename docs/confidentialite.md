@@ -28,7 +28,9 @@ L'application ne se connecte à aucun serveur sur Internet : pas même pour cher
 | Quoi | Où | Contenu |
 | --- | --- | --- |
 | Vos écrans | `%APPDATA%\StarDashboard\screens` | La disposition de vos écrans (JSON), aucune donnée de jeu. |
-| Vos réglages | `%APPDATA%\StarDashboard\settings.json` | Port, réseau local, écran de chaque vue, langue, liens ; la passphrase, si vous avez demandé à la garder, **chiffrée** avec la protection de données de Windows (DPAPI) pour votre seul compte. |
+| Votre overlay | `%APPDATA%\StarDashboard\overlay.json` | La disposition de l'overlay en jeu (JSON), aucune donnée de jeu. |
+| Fenêtre de l'overlay | `%LOCALAPPDATA%\StarDashboard\WebView2` | Les données de la fenêtre de l'overlay (Microsoft WebView2), qui n'affiche que la page locale `127.0.0.1`. |
+| Vos réglages | `%APPDATA%\StarDashboard\settings.json` | Port, réseau local, écran de chaque vue, langue, liens, overlay affiché et ses raccourcis ; la passphrase, si vous avez demandé à la garder, **chiffrée** avec la protection de données de Windows (DPAPI) pour votre seul compte. |
 | Les journaux | `%LOCALAPPDATA%\StarDashboard\logs` | Ce que fait le pont (connexion, erreurs). Jamais la passphrase. 14 jours gardés, puis effacés. |
 | Démarrer avec Windows | Clé Run de votre compte | Le chemin de `sd-bridge.exe`, seulement si vous cochez l'option. |
 | Navigateur | Stockage local du site `127.0.0.1` | Vue choisie (AUTO ou manuelle). |

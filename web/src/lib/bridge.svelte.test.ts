@@ -184,3 +184,16 @@ describe('helpers', () => {
     expect(defaultUrl({ protocol: 'https:', host: 'pc:2943' })).toBe('wss://pc:2943/ws')
   })
 })
+
+describe('fields made in the browser', () => {
+  it('keeps them across snapshots', () => {
+    const { client, last } = setup()
+    last().push(hello)
+    client.setLocal('sd.local_time', { value: 60, text: '01:00' })
+    expect(client.field('sd.local_time')?.text).toBe('01:00')
+    last().push({ type: 'snapshot', seq: 1, fields: { speed: field('1 m/s') } })
+    expect(client.field('sd.local_time')?.text).toBe('01:00')
+    expect(client.field('speed')?.text).toBe('1 m/s')
+    client.stop()
+  })
+})

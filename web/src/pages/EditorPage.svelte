@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { leaveGuard } from '../lib/leave.svelte'
   import type { BridgeClient } from '../lib/bridge.svelte'
   import Canvas from '../lib/editor/Canvas.svelte'
   import Inspector from '../lib/editor/Inspector.svelte'
@@ -38,6 +39,11 @@
 
   const readOnly = $derived(library.isDefault(draft.id))
   const dirty = $derived(JSON.stringify(draft) !== saved)
+  // A link out of the editor (the logo) asks before these changes are lost.
+  $effect(() => {
+    leaveGuard.dirty = dirty
+    return () => (leaveGuard.dirty = false)
+  })
   const check = $derived(parseScreen($state.snapshot(draft)))
   const errors = $derived(check.ok ? [] : check.errors)
   const actions = $derived(bridge.status?.actions ?? [])
@@ -193,6 +199,11 @@
 
 <div class="editor">
   <aside class="left">
+    <nav class="tabs" aria-label={t('overlayEditor.tabs')}>
+      <a href="#/editor" aria-current="page">{t('overlayEditor.tab.screens')}</a>
+      <a href="#/editor/overlay">{t('overlayEditor.tab.overlay')}</a>
+    </nav>
+
     <h3>{t('editor.screens')}</h3>
     <ul class="screens" data-testid="screen-list">
       {#each library.screens as screen (screen.id)}
@@ -363,6 +374,28 @@
 
   .right {
     border-left-width: 1px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .tabs a {
+    flex: 1;
+    padding: 6px 8px;
+    border: 1px solid var(--sd-line);
+    border-radius: 4px;
+    color: var(--sd-label);
+    font-size: 0.8rem;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .tabs a[aria-current='page'] {
+    border-color: var(--sd-accent);
+    color: var(--sd-fg);
+    background: color-mix(in srgb, var(--sd-accent) 18%, transparent);
   }
 
   h3 {

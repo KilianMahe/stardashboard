@@ -53,6 +53,14 @@ pub fn router(state: AppState) -> Router {
             put(put_language).layer(DefaultBodyLimit::max(256)),
         )
         .route("/api/restart", axum::routing::post(restart))
+        .route(
+            "/api/overlay",
+            get(get_overlay)
+                .put(put_overlay)
+                .delete(reset_overlay)
+                .layer(DefaultBodyLimit::max(crate::overlay_store::MAX_BYTES)),
+        )
+        .route("/api/overlay/bench", get(get_bench).post(start_bench))
         .route("/api/screens", get(list_screens))
         .route(
             "/api/screens/{id}",
@@ -217,8 +225,25 @@ async fn set_passphrase(
 }
 
 /// The settings, whether a restart is needed to apply them, and whether this browser may change them.
-fn settings_answer(store: &crate::settings::SettingsStore, can_change: bool) -> Response {
+fn settings_answer(
+    store: &crate::settings::SettingsStore,
+    hub: &Hub,
+    can_change: bool,
+) -> Response {
     let mut body = serde_json::to_value(store.public()).unwrap_or_default();
+    // Why the overlay could not open, if it could not (no WebView2 Runtime…).
+    body["overlayError"] = hub
+        .overlay
+        .as_deref()
+        .and_then(crate::overlay::Host::error)
+        .into();
+    // Whether Windows took each shortcut (`null`: no shortcuts here).
+    body["overlayKeysStatus"] = hub
+        .hotkeys
+        .as_deref()
+        .map(crate::hotkeys::Hotkeys::status)
+        .and_then(|status| serde_json::to_value(status).ok())
+        .unwrap_or_default();
     body["restartNeeded"] = store.restart_needed().into();
     body["canChange"] = can_change.into();
     // With the local network open, where a tablet reaches the dashboard.
@@ -234,7 +259,7 @@ fn settings_answer(store: &crate::settings::SettingsStore, can_change: bool) -> 
 
 async fn get_settings(State(hub): State<AppState>, FromThisPc(local): FromThisPc) -> Response {
     match &hub.settings {
-        Some(store) => settings_answer(store, local),
+        Some(store) => settings_answer(store, &hub, local),
         None => errors(StatusCode::SERVICE_UNAVAILABLE, "réglages indisponibles"),
     }
 }
@@ -259,7 +284,19 @@ async fn put_settings(
         return errors(StatusCode::BAD_REQUEST, "réglages invalides");
     };
     match store.change(|settings| settings.update(&public)) {
-        Ok(()) => settings_answer(&store, true),
+        Ok(()) => {
+            if let (Some(overlay), Some(shown)) = (hub.overlay.clone(), public.overlay)
+                && overlay.shown() != shown
+            {
+                // Opening the overlay waits for WebView2.
+                let _ = tokio::task::spawn_blocking(move || overlay.set_shown(shown)).await;
+            }
+            if let (Some(hotkeys), Some(_)) = (hub.hotkeys.clone(), &public.overlay_keys) {
+                let keys = store.keys();
+                let _ = tokio::task::spawn_blocking(move || hotkeys.apply(&keys)).await;
+            }
+            settings_answer(&store, &hub, true)
+        }
         Err(list) => (
             StatusCode::BAD_REQUEST,
             Json(serde_json::json!({ "errors": list })),
@@ -291,7 +328,7 @@ async fn put_language(
         return errors(StatusCode::BAD_REQUEST, "langue invalide");
     };
     match store.change(|settings| settings.set_language(language.as_deref())) {
-        Ok(()) => settings_answer(&store, local),
+        Ok(()) => settings_answer(&store, &hub, local),
         Err(list) => (
             StatusCode::BAD_REQUEST,
             Json(serde_json::json!({ "errors": list })),
@@ -339,6 +376,120 @@ async fn list_screens(State(hub): State<AppState>) -> Response {
             )
         }
     }
+}
+
+/// The overlay's saved layout, `{"layout": null}` when the player has none (the default one
+/// then), and its revision.
+async fn get_overlay(State(hub): State<AppState>) -> Response {
+    let Some(store) = hub.overlay_store.clone() else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "overlay indisponible");
+    };
+    Json(serde_json::json!({ "layout": store.get(), "revision": store.revision() })).into_response()
+}
+
+/// Saves the overlay's layout. From the dashboard on this PC only.
+async fn put_overlay(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    if !local {
+        return errors(StatusCode::FORBIDDEN, ONLY_FROM_THIS_PC);
+    }
+    let Some(store) = hub.overlay_store.clone() else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "overlay indisponible");
+    };
+    let Ok(layout) = serde_json::from_slice::<serde_json::Value>(&body) else {
+        return errors(StatusCode::BAD_REQUEST, "JSON invalide");
+    };
+    match store.put(&layout) {
+        Ok(()) => get_overlay(State(hub)).await,
+        Err(crate::overlay_store::StoreError::Invalid(list)) => (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "errors": list })),
+        )
+            .into_response(),
+        Err(crate::overlay_store::StoreError::Io(err)) => {
+            tracing::error!(file = %store.path().display(), "cannot save the overlay: {err}");
+            errors(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "enregistrement impossible",
+            )
+        }
+    }
+}
+
+/// Back to the default overlay layout. From the dashboard on this PC only.
+async fn reset_overlay(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+) -> Response {
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    if !local {
+        return errors(StatusCode::FORBIDDEN, ONLY_FROM_THIS_PC);
+    }
+    let Some(store) = hub.overlay_store.clone() else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "overlay indisponible");
+    };
+    match store.reset() {
+        Ok(()) => get_overlay(State(hub)).await,
+        Err(err) => {
+            tracing::error!(file = %store.path().display(), "cannot reset the overlay: {err}");
+            errors(StatusCode::INTERNAL_SERVER_ERROR, "suppression impossible")
+        }
+    }
+}
+
+/// Where the overlay's frame rate measure is.
+async fn get_bench(State(hub): State<AppState>) -> Response {
+    Json(hub.bench.state()).into_response()
+}
+
+/// Starts the overlay's frame rate measure: `{"phaseSeconds": 30}` (20 to 120). From the dashboard
+/// on this PC only; one at a time.
+async fn start_bench(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields, rename_all = "camelCase")]
+    struct Body {
+        phase_seconds: u64,
+    }
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    if !local {
+        return errors(StatusCode::FORBIDDEN, ONLY_FROM_THIS_PC);
+    }
+    let Some(host) = hub.overlay.clone() else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "overlay indisponible");
+    };
+    let Ok(Body { phase_seconds }) = serde_json::from_slice::<Body>(&body) else {
+        return errors(StatusCode::BAD_REQUEST, "durée invalide");
+    };
+    if !(20..=120).contains(&phase_seconds) {
+        return errors(StatusCode::BAD_REQUEST, "durée de phase entre 20 et 120 s");
+    }
+    if !hub.bench.begin(phase_seconds) {
+        return errors(StatusCode::CONFLICT, "une mesure est déjà en cours");
+    }
+    tokio::spawn(crate::overlay::measure(
+        host,
+        hub.bench.clone(),
+        hub.snapshot.clone(),
+        Duration::from_secs(phase_seconds),
+    ));
+    get_bench(State(hub)).await
 }
 
 /// Saves a screen. Only from the dashboard itself: another web site cannot write here.

@@ -51,12 +51,19 @@ communes, toutes facultatives :
 
 - `title` : titre du panneau autour du widget (sans titre, pas de panneau) ;
 - `icon` : icône avant le titre, prise dans la liste fixe des icônes de l'application ;
-- `tone` : couleur du panneau, `accent`, `ok`, `warn` ou `danger`.
+- `tone` : couleur du panneau, `accent`, `ok`, `warn` ou `danger` ;
+- `hideHeader` : `true` pour garder le cadre du panneau sans sa ligne de titre (le contenu prend sa
+  place) ;
+- `when` : conditions d'affichage, parmi `quantum` (saut quantique : alignement et voyage),
+  `on_foot`, `pilot`, `crew`, `mining` (contexte détecté). Le widget s'affiche quand l'une est
+  remplie ; sans `when`, toujours. Masqué, il laisse sa place vide.
 
 ### Données
 
 Ces widgets affichent un champ de la télémétrie, nommé par son identifiant (`field`). La page
-« champs » du tableau de bord liste tous les champs et leur valeur en direct.
+« champs » du tableau de bord liste tous les champs et leur valeur en direct. En plus des champs
+du jeu : `sd.shard` (shard), `sd.universe_time` (heure de l'univers) et `sd.local_time` (heure du
+PC).
 
 | `type` | Widget | Options |
 | --- | --- | --- |
@@ -66,6 +73,15 @@ Ces widgets affichent un champ de la télémétrie, nommé par son identifiant (
 | `curve` | Courbe | `field`, `label`, `window` (5 à 600 s), `min`, `max`, `color` |
 | `tape` | Ruban | `field`, `label`, `step`, `majorEvery`, `span`, `side` (`left`, `right`) |
 | `lamps` | Voyants | `preset` (`annunciators`, `power`) ou `fields` (32 au plus), `columns` |
+**Plusieurs données** : `readout`, `bar` et `ring` acceptent `more`, jusqu'à 5 données de plus
+(`field`, `label`, `min`, `max`, seuils), et `direction` (`horizontal` par défaut, ou `vertical`).
+`curve` accepte `more`, jusqu'à 3 courbes de plus (`field`, `label`, `color`), superposées sur le
+même graphique. `vitals` accepte aussi `direction`. Les écrans faits avant restent valides tels
+quels : sans `more`, le widget montre son seul `field`.
+
+| `type` | Widget | Options |
+| --- | --- | --- |
+| `session` | Session | `entries` : ce qui s'affiche et dans quel ordre, parmi `shard`, `localTime` (heure du PC), `universeTime` (heure de l'univers), `ping`, `fps` (FPS du PC), `serverFps` ; sans `entries` : `shard`, `localTime`, `ping`, `fps`, `serverFps` |
 
 **Seuils** : `low` et `high`, chacun avec `warning`, `danger` et `critical` (nombres). Sous un seuil
 `low` ou au-dessus d'un seuil `high`, la valeur prend la couleur du niveau atteint.

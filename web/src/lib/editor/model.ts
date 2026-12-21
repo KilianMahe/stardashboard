@@ -30,6 +30,7 @@ export const PRESETS: readonly WidgetPreset[] = [
   { type: 'ring', label: 'editor.widget.ring', icon: 'target', group: 'editor.group.data', w: 2, h: 2, settings: { field: 'health' }, title: 'editor.title.gauge' },
   { type: 'curve', label: 'editor.widget.curve', icon: 'activity', group: 'editor.group.data', w: 4, h: 2, settings: { field: 'speed' }, title: 'editor.title.curve' },
   { type: 'tape', label: 'editor.widget.tape', icon: 'arrow-up-down', group: 'editor.group.data', w: 2, h: 3, settings: { field: 'alt' }, title: 'editor.title.tape' },
+  { type: 'session', label: 'editor.widget.session', icon: 'server', group: 'editor.group.data', w: 4, h: 1, settings: {} },
   { type: 'lamps', label: 'editor.widget.lamps', icon: 'lightbulb', group: 'editor.group.data', w: 3, h: 2, settings: { preset: 'annunciators' }, title: 'editor.title.alarms' },
   { type: 'vitals', label: 'editor.widget.vitals', icon: 'heart-pulse', group: 'editor.group.player', w: 4, h: 1, settings: { items: [{ field: 'health' }, { field: 'oxygen' }] } },
   { type: 'biometrics', label: 'editor.widget.biometrics', icon: 'user', group: 'editor.group.player', w: 3, h: 3, settings: {}, title: 'editor.title.biometrics' },

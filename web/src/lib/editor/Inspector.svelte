@@ -1,10 +1,14 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte'
   import type { FieldDef } from '../catalog'
   import { widgetKeys, type Widget } from '../screens/schema'
   import { t, type Key } from '../i18n/index.svelte'
   import { ICON_NAMES } from '../ui/icons'
   import FieldSelect from './FieldSelect.svelte'
   import { presetLabel } from './model'
+  import { DEFAULT_SESSION_ENTRIES, SESSION_ENTRIES, type SessionEntry } from '../session'
+  import { CONDITIONS, type Condition } from '../screens/when'
+  import { VIEWS } from '../views.svelte'
 
   /** The settings of the selected widget, by what its type accepts. */
   interface Props {
@@ -14,9 +18,13 @@
     onchange: (changes: Record<string, unknown>) => void
     onplace: (box: { x: number; y: number; w: number; h: number }) => void
     onremove: () => void
+    /** Shown in place of the grid position (the overlay places its widgets in % of the screen). */
+    placement?: Snippet
+    /** Offer the contexts as conditions (the overlay has its own context choice). */
+    viewConditions?: boolean
   }
 
-  let { widget, actions, onchange, onplace, onremove }: Props = $props()
+  let { widget, actions, onchange, onplace, onremove, placement, viewConditions = true }: Props = $props()
 
   const keys = $derived(new Set(widgetKeys(widget.type)))
   // Settings read through a loose view: the inspector only shows what the type accepts.
@@ -53,6 +61,13 @@
       ],
     },
     color: { label: 'editor.inspector.choice.color', options: TONES },
+    direction: {
+      label: 'editor.inspector.choice.direction',
+      options: [
+        ['', 'editor.inspector.horizontal'],
+        ['vertical', 'editor.inspector.vertical'],
+      ],
+    },
   }
   const NUMBERS: Record<string, { label: Key; int?: boolean; min?: number; max?: number }> = {
     min: { label: 'editor.inspector.number.min' },
@@ -126,6 +141,67 @@
   }
 
   const switches = $derived((w.fields as string[] | undefined) ?? [])
+
+  // Several data in one widget: its own field first (top-level keys), then `more`.
+  type Row = Record<string, unknown> & { field: string }
+  const rowKeys = $derived(widget.type === 'curve' ? ['field', 'label', 'color'] : ['field', 'label', 'min', 'max', 'low', 'high'])
+  const maxRows = $derived(widget.type === 'curve' ? 4 : 6)
+  const rows = $derived<Row[]>([
+    Object.fromEntries(rowKeys.filter((k) => w[k] !== undefined).map((k) => [k, w[k]])) as Row,
+    ...((w.more as Row[] | undefined) ?? []),
+  ])
+  function setRows(next: Row[]) {
+    const [first, ...rest] = next
+    const changes: Record<string, unknown> = {}
+    for (const key of rowKeys) changes[key] = first?.[key]
+    changes.more = rest.length > 0 ? rest.map((row) => Object.fromEntries(Object.entries(row).filter(([, v]) => v !== undefined && v !== ''))) : undefined
+    onchange(changes)
+  }
+  function setRow(index: number, changes: Record<string, unknown>) {
+    setRows(rows.map((row, i) => (i === index ? ({ ...row, ...changes } as Row) : row)))
+  }
+  function moveRow(index: number, by: -1 | 1) {
+    const j = index + by
+    if (j < 0 || j >= rows.length) return
+    const next = [...rows]
+    ;[next[index], next[j]] = [next[j]!, next[index]!]
+    setRows(next)
+  }
+  const dataFilter = $derived(widget.type === 'readout' ? () => true : numeric)
+
+  // When the widget shows: none ticked = always.
+  const when = $derived((widget.when ?? []) as Condition[])
+  const conditionRows = $derived(viewConditions ? CONDITIONS : (['quantum'] as const))
+  const conditionName = (c: Condition) => (c === 'quantum' ? t('when.quantum') : (VIEWS.find((v) => v.id === c)?.label ?? c))
+  function setCondition(condition: Condition, on: boolean) {
+    const next = on ? [...when, condition] : when.filter((c) => c !== condition)
+    onchange({ when: next.length > 0 ? CONDITIONS.filter((c) => next.includes(c)) : undefined })
+  }
+
+  // The Session widget: what it shows, in its order, then what it could show.
+  const ENTRY_LABELS: Record<SessionEntry, Key> = {
+    shard: 'fields.shard',
+    localTime: 'fields.localTime',
+    universeTime: 'fields.universeTime',
+    ping: 'editor.inspector.session.ping',
+    fps: 'editor.inspector.session.fps',
+    serverFps: 'session.serverFps',
+    vram: 'session.vram',
+  }
+  const entries = $derived((w.entries as SessionEntry[] | undefined) ?? [...DEFAULT_SESSION_ENTRIES])
+  const entryRows = $derived([...entries, ...SESSION_ENTRIES.filter((e) => !entries.includes(e))])
+  function setEntries(next: SessionEntry[]) {
+    const same = next.length === DEFAULT_SESSION_ENTRIES.length && next.every((e, i) => e === DEFAULT_SESSION_ENTRIES[i])
+    onchange({ entries: same ? undefined : next })
+  }
+  function moveEntry(entry: SessionEntry, by: -1 | 1) {
+    const i = entries.indexOf(entry)
+    const j = i + by
+    if (i < 0 || j < 0 || j >= entries.length) return
+    const next = [...entries]
+    ;[next[i], next[j]] = [next[j]!, next[i]!]
+    setEntries(next)
+  }
 </script>
 
 <section class="inspector" aria-label={t('editor.inspector')}>
@@ -134,24 +210,28 @@
     <button type="button" class="danger" onclick={onremove} title={t('editor.inspector.delete.title')}>{t('editor.delete')}</button>
   </header>
 
-  <fieldset class="place">
-    <legend>{t('editor.inspector.position')}</legend>
-    {#each PLACE as [key, label] (key)}
-      <label>
-        <span>{t(label)}</span>
-        <input
-          type="number"
-          min={key === 'w' || key === 'h' ? 1 : 0}
-          value={(key === 'x' || key === 'y' ? 1 : 0) + Number(w[key])}
-          onchange={(e) => {
-            const n = num(e.currentTarget.value, true)
-            if (n === undefined) return
-            onplace({ x: widget.x, y: widget.y, w: widget.w, h: widget.h, [key]: key === 'x' || key === 'y' ? n - 1 : n })
-          }}
-        />
-      </label>
-    {/each}
-  </fieldset>
+  {#if placement}
+    {@render placement()}
+  {:else}
+    <fieldset class="place">
+      <legend>{t('editor.inspector.position')}</legend>
+      {#each PLACE as [key, label] (key)}
+        <label>
+          <span>{t(label)}</span>
+          <input
+            type="number"
+            min={key === 'w' || key === 'h' ? 1 : 0}
+            value={(key === 'x' || key === 'y' ? 1 : 0) + Number(w[key])}
+            onchange={(e) => {
+              const n = num(e.currentTarget.value, true)
+              if (n === undefined) return
+              onplace({ x: widget.x, y: widget.y, w: widget.w, h: widget.h, [key]: key === 'x' || key === 'y' ? n - 1 : n })
+            }}
+          />
+        </label>
+      {/each}
+    </fieldset>
+  {/if}
 
   <fieldset>
     <legend>{t('editor.inspector.panel')}</legend>
@@ -160,6 +240,10 @@
       <input type="text" maxlength="40" value={widget.title ?? ''} placeholder={t('editor.inspector.noPanel')} oninput={(e) => onchange({ title: e.currentTarget.value })} />
     </label>
     {#if widget.title}
+      <label class="check">
+        <input type="checkbox" data-testid="hide-header" checked={widget.hideHeader ?? false} onchange={(e) => onchange({ hideHeader: e.currentTarget.checked || undefined })} />
+        {t('editor.inspector.hideHeader')}
+      </label>
       <label class="row">
         <span>{t('editor.inspector.color')}</span>
         <select value={widget.tone ?? ''} onchange={(e) => onchange({ tone: e.currentTarget.value })}>
@@ -179,7 +263,7 @@
   {#if keys.has('field') || keys.has('label') || keys.has('symbol') || keys.has('size') || Object.keys(NUMBERS).some((k) => keys.has(k)) || Object.keys(CHOICES).some((k) => keys.has(k))}
     <fieldset>
       <legend>{t('editor.inspector.data')}</legend>
-      {#if keys.has('field')}
+      {#if keys.has('field') && !keys.has('more')}
         <FieldSelect
           value={w.field as string | undefined}
           optional={widget.type === 'compass' || widget.type === 'vario'}
@@ -269,6 +353,34 @@
     </fieldset>
   {/if}
 
+  {#if keys.has('more')}
+    <fieldset data-testid="more-data">
+      <legend>{t('editor.inspector.more')}</legend>
+      <p class="hint">{t(widget.type === 'curve' ? 'editor.inspector.more.hintCurve' : 'editor.inspector.more.hint')}</p>
+      {#each rows as row, i (i)}
+        <div class="item" data-testid="data-row">
+          <FieldSelect label={t('editor.inspector.fieldN', { n: i + 1 })} value={row.field} filter={dataFilter} onchange={(field) => field && setRow(i, { field })} />
+          {#if i > 0}
+            <label class="row">
+              <span>{t('editor.inspector.label')}</span>
+              <input type="text" maxlength="40" value={(row.label as string | undefined) ?? ''} placeholder={t('editor.inspector.label.placeholder')} oninput={(e) => setRow(i, { label: e.currentTarget.value || undefined })} />
+            </label>
+          {/if}
+          {#if rows.length > 1}
+            <div class="buttons">
+              <button type="button" class="small" disabled={i === 0} onclick={() => moveRow(i, -1)} aria-label={t('editor.inspector.more.up', { n: i + 1 })}>↑</button>
+              <button type="button" class="small" disabled={i === rows.length - 1} onclick={() => moveRow(i, 1)} aria-label={t('editor.inspector.more.down', { n: i + 1 })}>↓</button>
+              <button type="button" class="small" onclick={() => setRows(rows.filter((_, j) => j !== i))}>{t('editor.inspector.remove')}</button>
+            </div>
+          {/if}
+        </div>
+      {/each}
+      {#if rows.length < maxRows}
+        <button type="button" class="small" data-testid="add-data" onclick={() => setRows([...rows, { field: rows[0]!.field }])}>{t('editor.inspector.more.add')}</button>
+      {/if}
+    </fieldset>
+  {/if}
+
   {#if keys.has('items')}
     <fieldset>
       <legend>{t('editor.inspector.tiles')}</legend>
@@ -317,6 +429,42 @@
       {#if buttons.length < 16}
         <button type="button" class="small" onclick={() => onchange({ buttons: [...buttons, { action: actions[0] ?? 'v_atc_request', label: t('editor.inspector.action') }] })}>{t('editor.inspector.addButton')}</button>
       {/if}
+    </fieldset>
+  {/if}
+
+  <fieldset data-testid="widget-when">
+    <legend>{t('editor.inspector.when')}</legend>
+    <p class="hint">{t(viewConditions ? 'editor.inspector.when.hint' : 'editor.inspector.when.hintOverlay')}</p>
+    {#each conditionRows as condition (condition)}
+      <label class="check">
+        <input type="checkbox" checked={when.includes(condition)} onchange={(e) => setCondition(condition, e.currentTarget.checked)} />
+        {conditionName(condition)}
+      </label>
+    {/each}
+  </fieldset>
+
+  {#if widget.type === 'session'}
+    <fieldset data-testid="session-entries">
+      <legend>{t('editor.inspector.session')}</legend>
+      <p class="hint">{t('editor.inspector.session.hint')}</p>
+      {#each entryRows as entry (entry)}
+        {const shown = $derived(entries.includes(entry))}
+        <div class="entry">
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={shown}
+              disabled={shown && entries.length === 1}
+              onchange={(e) => setEntries(e.currentTarget.checked ? [...entries, entry] : entries.filter((x) => x !== entry))}
+            />
+            {t(ENTRY_LABELS[entry])}
+          </label>
+          {#if shown}
+            <button type="button" class="small" disabled={entries.indexOf(entry) === 0} onclick={() => moveEntry(entry, -1)} aria-label={t('editor.inspector.session.up', { name: t(ENTRY_LABELS[entry]) })}>↑</button>
+            <button type="button" class="small" disabled={entries.indexOf(entry) === entries.length - 1} onclick={() => moveEntry(entry, 1)} aria-label={t('editor.inspector.session.down', { name: t(ENTRY_LABELS[entry]) })}>↓</button>
+          {/if}
+        </div>
+      {/each}
     </fieldset>
   {/if}
 
@@ -421,6 +569,29 @@
     gap: 4px;
     padding-bottom: 6px;
     border-bottom: 1px dashed var(--sd-line);
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 1fr 28px 28px;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+  }
+
+  :global(.inspector) .check input {
+    height: auto;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 4px;
   }
 
   .line {

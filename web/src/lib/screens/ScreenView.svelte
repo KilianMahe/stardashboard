@@ -5,9 +5,11 @@
   import type { ActionPort } from '../widgets/action'
   import type { Screen } from './schema'
   import WidgetHost from './WidgetHost.svelte'
+  import { conditionMet, situation } from './when'
 
   /** A screen: its widgets on its grid, in its theme. */
   let { screen, fields, port }: { screen: Screen; fields: Fields; port: ActionPort } = $props()
+  const now = $derived(situation(fields))
 </script>
 
 <div
@@ -16,9 +18,12 @@
   style="{themeStyle(screen.theme)}; --columns: {screen.grid.columns}; --rows: {screen.grid.rows}"
 >
   {#each screen.widgets as widget, i (i)}
-    <div class="cell" style:grid-area="{widget.y + 1} / {widget.x + 1} / span {widget.h} / span {widget.w}" data-widget={widget.type}>
-      {#if widget.title}
-        <Panel title={widget.title} tone={widget.tone} icon={widget.icon}>
+    {const shown = $derived(conditionMet(widget.when, now))}
+    <div class="cell" style:grid-area="{widget.y + 1} / {widget.x + 1} / span {widget.h} / span {widget.w}" data-widget={widget.type} data-hidden={!shown || undefined}>
+      {#if !shown}
+        <!-- Not now: the place stays empty, the other widgets do not move. -->
+      {:else if widget.title}
+        <Panel title={widget.title} tone={widget.tone} icon={widget.icon} header={!widget.hideHeader}>
           <WidgetHost {widget} {fields} {port} />
         </Panel>
       {:else}

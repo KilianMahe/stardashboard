@@ -2,7 +2,7 @@
 
 import { text } from './catalog'
 import type { Severity } from './catalog'
-import { type Key, t } from './i18n/index.svelte'
+import { formatNumber, type Key, t } from './i18n/index.svelte'
 import type { Fields } from './protocol'
 import type { IconName } from './ui/icons'
 import { reading } from './widgets/reading'
@@ -31,7 +31,7 @@ function plain(fields: Fields, id: string): string {
 
 function measure(fields: Fields, id: string, options: Parameters<typeof reading>[2] = {}): Pick<SessionItem, 'value' | 'severity'> {
   const r = reading(fields, id, options)
-  return { value: r.present ? `${r.display}${r.unit ? ` ${r.unit}` : ''}` : DASH, severity: r.severity }
+  return { value: r.present ? `${r.display}${r.unit ? (r.unit.startsWith('\u00A0') ? r.unit : ` ${r.unit}`) : ''}` : DASH, severity: r.severity }
 }
 
 const PING = { high: { warning: 120, danger: 250 } }
@@ -39,21 +39,54 @@ const LOSS = { high: { warning: 1, danger: 5 } }
 const FPS = { low: { warning: 30, danger: 15 } }
 const SERVER_FPS = { low: { warning: 15, danger: 6 } }
 
-/** The few values of the top bar strip: shard, ping, client and server frame rates. */
+/** The game's video memory, `8,2 / 12 Go`, colored as it nears the budget. */
+function vram(fields: Fields): Pick<SessionItem, 'value' | 'severity'> {
+  const used = reading(fields, 'sd.vram', { precision: 1 })
+  if (!used.present || used.value === null || used.max === null) return { value: DASH, severity: 'normal' }
+  const budget = formatNumber(used.max, { maximumFractionDigits: 1 })
+  return { value: `${used.display} / ${budget} ${used.unit}`, severity: reading(fields, 'sd.vram_percent').severity }
+}
+
 /** Universe clock as the top bar shows it, `HH:MM UTC`. */
 function universeTime(fields: Fields): string {
   const text = fields['sd.universe_time']?.text
   return text ? `${text} UTC` : '—'
 }
 
+/** What the Session widget can show, in the order the player picks. */
+export const SESSION_ENTRIES = ['shard', 'localTime', 'universeTime', 'ping', 'fps', 'serverFps', 'vram'] as const
+export type SessionEntry = (typeof SESSION_ENTRIES)[number]
+export const DEFAULT_SESSION_ENTRIES: readonly SessionEntry[] = ['shard', 'localTime', 'ping', 'fps', 'serverFps']
+
+/** The entries that come from the game's debug telemetry (the PC time does not). */
+export const DEBUG_ENTRIES: ReadonlySet<SessionEntry> = new Set(['shard', 'universeTime', 'ping', 'fps', 'serverFps', 'vram'])
+
+/** One session value, with the same colors as the top bar. */
+export function sessionEntry(fields: Fields, entry: SessionEntry): SessionItem {
+  switch (entry) {
+    case 'shard':
+      return { id: 'sd.shard', label: 'Shard', icon: 'server', value: plain(fields, 'sd.shard'), severity: 'normal' }
+    case 'localTime':
+      return { id: 'sd.local_time', label: t('fields.localTime'), icon: 'clock', value: plain(fields, 'sd.local_time'), severity: 'normal' }
+    case 'universeTime':
+      return { id: 'sd.universe_time', label: t('session.universeTime'), icon: 'orbit', value: universeTime(fields), severity: 'normal' }
+    case 'ping':
+      return { id: 'ping', label: 'Ping', icon: 'wifi', ...measure(fields, 'ping', { ...PING, precision: 0 }) }
+    case 'fps':
+      return { id: 'fps', label: 'FPS', icon: 'monitor', ...measure(fields, 'fps', { ...FPS, precision: 0 }) }
+    case 'serverFps':
+      return { id: 'server_fps', label: t('session.serverFps'), icon: 'cpu', ...measure(fields, 'server_fps', { ...SERVER_FPS, precision: 0 }) }
+    case 'vram':
+      return { id: 'sd.vram', label: `VRAM : ${t('session.vramHint')}`, icon: 'layers', ...vram(fields) }
+  }
+}
+
+/** The few values of the top bar strip: shard, universe time, ping, client and server frame rates. */
 export function sessionStrip(fields: Fields): SessionItem[] {
-  return [
-    { id: 'sd.shard', label: 'Shard', icon: 'server', value: plain(fields, 'sd.shard'), severity: 'normal' },
-    { id: 'sd.universe_time', label: t('session.universeTime'), icon: 'orbit', value: universeTime(fields), severity: 'normal' },
-    { id: 'ping', label: 'Ping', icon: 'wifi', ...measure(fields, 'ping', { ...PING, precision: 0 }) },
-    { id: 'fps', label: 'FPS', icon: 'monitor', ...measure(fields, 'fps', { ...FPS, precision: 0 }) },
-    { id: 'server_fps', label: t('session.server'), icon: 'cpu', ...measure(fields, 'server_fps', { ...SERVER_FPS, precision: 0 }) },
-  ]
+  return (['shard', 'universeTime', 'ping', 'fps', 'serverFps'] as const).map((entry) => {
+    const item = sessionEntry(fields, entry)
+    return entry === 'serverFps' ? { ...item, label: t('session.server') } : item
+  })
 }
 
 export interface SessionInput {

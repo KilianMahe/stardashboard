@@ -81,6 +81,15 @@ export class BridgeClient {
     this.maxDelayMs = options.maxDelayMs ?? 5000
   }
 
+  /** Fields made in the browser (the PC's clock), kept across snapshots. */
+  private readonly local: Fields = {}
+
+  /** Sets a field made in the browser; it stays until the page closes. */
+  setLocal(id: string, value: FieldValue): void {
+    this.local[id] = value
+    if (this.fields[id]?.text !== value.text) this.fields[id] = value
+  }
+
   /** Value of a field, or `undefined` when the game does not send it. */
   field(id: string): FieldValue | undefined {
     return this.fields[id]
@@ -223,7 +232,7 @@ export class BridgeClient {
         return
       }
       case 'snapshot':
-        this.fields = { ...message.fields }
+        this.fields = { ...message.fields, ...this.local }
         this.seq = message.seq
         return
       case 'delta':

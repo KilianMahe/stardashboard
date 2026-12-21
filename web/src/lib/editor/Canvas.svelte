@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WhenBadge from './WhenBadge.svelte'
   import type { Fields } from '../protocol'
   import type { Screen } from '../screens/schema'
   import { themeStyle } from '../theme'
@@ -171,9 +172,10 @@
       style:grid-area={area(boxOf(i))}
       data-widget={widget.type}
     >
+      <WhenBadge when={widget.when} />
       <div class="content" inert>
         {#if widget.title}
-          <Panel title={widget.title} tone={widget.tone} icon={widget.icon}>
+          <Panel title={widget.title} tone={widget.tone} icon={widget.icon} header={!widget.hideHeader}>
             <WidgetHost {widget} fields={shown} {port} />
           </Panel>
         {:else}

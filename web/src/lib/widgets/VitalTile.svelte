@@ -14,9 +14,11 @@
     field: string
     label?: string
     icon?: IconName | null
+    /** Dial on the left, name and value on the right: for tiles one above the other. */
+    row?: boolean
   }
 
-  let { fields, field, label, icon = null, ...options }: Props = $props()
+  let { fields, field, label, icon = null, row = false, ...options }: Props = $props()
 
   const r = $derived(reading(fields, field, options))
   const glyph = $derived(icon ?? fieldIcon(field) ?? 'gauge')
@@ -28,7 +30,7 @@
 </script>
 
 <figure
-  class="vital"
+  class={{ vital: true, row }}
   data-severity={r.severity}
   role="meter"
   aria-label={label ?? r.def?.longLabel ?? field}
@@ -37,7 +39,7 @@
   aria-valuenow={r.value ?? undefined}
   title={r.def?.longLabel}
 >
-  <figcaption>{label ?? r.def?.label ?? field}</figcaption>
+  {#if !row}<figcaption>{label ?? r.def?.label ?? field}</figcaption>{/if}
   <div class="dial" style:color>
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r={RADIUS} class="track" stroke-dasharray="{ARC} {CIRCUMFERENCE}" transform="rotate(135 50 50)" />
@@ -55,13 +57,52 @@
     </svg>
     <span class="glyph"><Icon name={glyph} size="100%" stroke={1.6} /></span>
   </div>
-  <div class="reading">
-    <span class="value sd-num">{r.display}</span>
-    {#if r.unit && r.value !== null}<span class="unit">{r.unit}</span>{/if}
+  <div class="text">
+    {#if row}<span class="caption">{label ?? r.def?.label ?? field}</span>{/if}
+    <div class="reading">
+      <span class="value sd-num">{r.display}</span>
+      {#if r.unit && r.value !== null}<span class="unit">{r.unit}</span>{/if}
+    </div>
   </div>
 </figure>
 
 <style>
+  .text {
+    display: contents;
+  }
+
+  /* One tile above the other: the size follows the tile's height. */
+  .vital.row {
+    container-type: size;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .row .dial {
+    width: auto;
+    height: clamp(20px, 82cqh, 90px);
+  }
+
+  .row .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .row .caption {
+    font-size: clamp(9px, 22cqh, 13px);
+  }
+
+  .row .value {
+    font-size: clamp(12px, 38cqh, 26px);
+  }
+
+  .row .unit {
+    font-size: clamp(9px, 20cqh, 14px);
+  }
+
   .vital {
     container-type: inline-size;
     display: flex;
@@ -74,7 +115,8 @@
     margin: 0;
   }
 
-  figcaption {
+  figcaption,
+  .caption {
     max-width: 100%;
     overflow: hidden;
     font-size: clamp(10px, 9cqi, 13px);

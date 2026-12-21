@@ -41,7 +41,7 @@ describe('cards render', () => {
     expect(render(ContractCard, { props: { fields: {} } }).body).toContain('Aucun contrat suivi.')
   })
 
-  it('QuantumCard shows state, destination, distance and arrival', () => {
+  it('QuantumCard shows state, distance and arrival, and no destination (the game does not send it)', () => {
     const fields = {
       qt_state: { value: { ordinal: 4, name: 'TRAVELING' }, text: 'TRAVELING' },
       qt_dest: t('ArcCorp'),
@@ -51,7 +51,8 @@ describe('cards render', () => {
     }
     const { body } = render(QuantumCard, { props: { fields } })
     expect(body).toContain('EN VOYAGE')
-    expect(body).toContain('ArcCorp')
+    expect(body).not.toContain('ArcCorp')
+    expect(body).not.toContain('Aucune destination')
     expect(body).toMatch(/18,25\sGm/)
     expect(body).toContain('1 min 35 s')
   })

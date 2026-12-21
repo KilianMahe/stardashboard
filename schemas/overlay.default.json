@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "name": "Overlay",
+  "hideWhenDisconnected": true,
+  "items": [
+    {
+      "widget": {
+        "type": "curve",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "field": "uec"
+      },
+      "x": 91.5,
+      "y": 95.5,
+      "w": 8,
+      "h": 4.5,
+      "opacity": 0.55,
+      "background": false,
+      "show": [
+        "on_foot",
+        "pilot",
+        "crew",
+        "mining"
+      ]
+    },
+    {
+      "widget": {
+        "type": "bar",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "field": "shields",
+        "more": [
+          {
+            "field": "hull"
+          }
+        ]
+      },
+      "x": 17.5,
+      "y": 0,
+      "w": 13.5,
+      "h": 4.5,
+      "opacity": 0.65,
+      "background": false,
+      "show": [
+        "pilot",
+        "mining"
+      ]
+    },
+    {
+      "widget": {
+        "type": "session",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "entries": [
+          "shard",
+          "ping",
+          "fps",
+          "serverFps",
+          "vram",
+          "localTime"
+        ]
+      },
+      "x": 60.5,
+      "y": 0,
+      "w": 22.5,
+      "h": 4,
+      "opacity": 0.55,
+      "background": false,
+      "show": []
+    },
+    {
+      "widget": {
+        "type": "quantum",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "title": "Saut quantique",
+        "hideHeader": true,
+        "when": [
+          "quantum"
+        ]
+      },
+      "x": 82,
+      "y": 36,
+      "w": 18,
+      "h": 13,
+      "opacity": 0.9,
+      "background": false,
+      "show": [
+        "pilot"
+      ]
+    },
+    {
+      "widget": {
+        "type": "bar",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "title": "Jauge",
+        "hideHeader": true,
+        "field": "h2_fuel",
+        "more": [
+          {
+            "field": "qt_fuel"
+          }
+        ]
+      },
+      "x": 17.5,
+      "y": 5,
+      "w": 13.5,
+      "h": 4.5,
+      "opacity": 0.65,
+      "background": false,
+      "show": [
+        "pilot",
+        "mining"
+      ]
+    }
+  ]
+}

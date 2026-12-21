@@ -13,12 +13,15 @@ mod app;
 mod cli;
 mod demo;
 mod desktop;
+mod hotkeys;
 mod hub;
 mod i18n;
 #[cfg(test)]
 mod integration_tests;
 mod lan;
 mod logging;
+mod overlay;
+mod overlay_store;
 mod passphrase;
 mod recorder;
 mod screens;
@@ -110,15 +113,26 @@ async fn main() -> ExitCode {
     } else {
         info!("dashboard on http://{addr}/ , status on http://{addr}/status");
     }
+    let saved_overlay = saved.overlay;
+    // The overlay's layout, next to the settings.
+    let overlay_file = cli
+        .settings_file()
+        .parent()
+        .map_or_else(|| "overlay.json".into(), |dir| dir.join("overlay.json"));
+    app.set_overlay_store(overlay_store::OverlayStore::new(overlay_file));
     let store = std::sync::Arc::new(settings::SettingsStore::new(
         settings_file,
         saved,
         (addr.port(), cli.lan),
     ));
+    // The in-game overlay: shown at start when the settings or --overlay ask for it.
+    let overlay_host = std::sync::Arc::new(overlay::Host::new(format!("{home}#/overlay")));
     let control = desktop::Control {
         settings: Some(store.clone()),
+        overlay: Some(overlay_host.clone()),
         ..desktop::Control::default()
     };
+    let store_for_keys = store.clone();
     {
         let control = control.clone();
         app.set_settings(store, move || control.restart());
@@ -133,6 +147,37 @@ async fn main() -> ExitCode {
         logs.dir.clone(),
         control.clone(),
     );
+    {
+        app.set_overlay(overlay_host.clone());
+        // The overlay's shortcuts: they only show, hide or edit the overlay.
+        let host = overlay_host.clone();
+        let settings = store_for_keys.clone();
+        match hotkeys::Hotkeys::start(move |action| match action {
+            hotkeys::Action::Toggle => {
+                let shown = !host.shown();
+                if host.set_shown(shown) {
+                    let _ = settings.change(|current| {
+                        current.overlay = shown;
+                        Ok(())
+                    });
+                }
+            }
+            hotkeys::Action::Edit => {
+                host.set_editing(!host.editing());
+            }
+        }) {
+            Ok(hotkeys) => {
+                let hotkeys = std::sync::Arc::new(hotkeys);
+                hotkeys.apply(&store_for_keys.keys());
+                app.set_hotkeys(hotkeys);
+            }
+            Err(err) => warn!("no overlay shortcuts: {err}"),
+        }
+        if cli.overlay || saved_overlay {
+            let host = overlay_host.clone();
+            tokio::task::spawn_blocking(move || host.set_shown(true));
+        }
+    }
     // Started by hand (double-click), the dashboard opens; started with Windows, it waits.
     if !logs.console && !cli.autostart {
         desktop::open(&home);

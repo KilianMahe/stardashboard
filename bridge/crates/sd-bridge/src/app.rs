@@ -171,6 +171,21 @@ impl App {
         Ok(())
     }
 
+    /// The in-game overlay, shown or hidden by the settings.
+    pub fn set_overlay(&mut self, overlay: Arc<crate::overlay::Host>) {
+        self.hub.overlay = Some(overlay);
+    }
+
+    /// The overlay's global shortcuts, registered again when the settings change them.
+    pub fn set_hotkeys(&mut self, hotkeys: Arc<crate::hotkeys::Hotkeys>) {
+        self.hub.hotkeys = Some(hotkeys);
+    }
+
+    /// The overlay's layout file (`/api/overlay`).
+    pub fn set_overlay_store(&mut self, store: crate::overlay_store::OverlayStore) {
+        self.hub.overlay_store = Some(Arc::new(store));
+    }
+
     /// The bridge's status, as it changes.
     #[must_use]
     pub fn status(&self) -> tokio::sync::watch::Receiver<sd_core::protocol::BridgeStatus> {

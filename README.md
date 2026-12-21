@@ -35,6 +35,21 @@ adapts what it shows to what you are doing.
 - **Screen editor** (☰ menu, "Editor"): add, move and set up widgets, customise a copy of the default
   screens. Your screens are saved in `%APPDATA%\StarDashboard\screens` and are never overwritten by
   an update.
+- **Widgets to your taste**, on the screens and in the overlay: a **Session** line (shard, ping,
+  client and server frame rates, the game's video memory, universe and PC time, each one optional
+  and in the order you like); several data in one widget (values, gauges, curves), side by side or
+  stacked; a header you can hide; and widgets shown only during a quantum jump or in some contexts.
+- **In-game overlay** (Windows, the game in **borderless windowed** mode): widgets of your choice
+  over the game, each shown on foot, while piloting, at a turret or mining, as you decide. Read only,
+  click-through: it is a separate transparent window, nothing is injected into the game. It hides
+  itself at the game's main menu (checked in game), and also during loading screens, going by the
+  telemetry's session state. Everything is set up in the dashboard (☰ menu,
+  "Editor", "In-game overlay" tab): widgets, places and sizes with the mouse, opacity, scale,
+  contexts, widgets with or without their background, shortcuts (`Ctrl+Shift+F10` shows or hides it,
+  `Ctrl+Shift+F11` moves the widgets over the game), import and export, and a tool to measure its
+  effect on the game's FPS on your PC (that effect has not been measured by the project yet). The
+  tray icon menu shows or hides it. It is off until you turn it on; a ready-made layout is provided
+  (balance, shields and hull, fuels, Session line, quantum jump card).
 - **Your data stays with you**: the bridge only listens on `127.0.0.1` and sends nothing to any
   server ([privacy](docs/privacy.md)).
 
@@ -118,6 +133,7 @@ bridge restarts from that page. At start, `--port` and `--lan` win over the sett
 | `--game-addr <address>`   | Address of the game's telemetry service (`127.0.0.1:2942` by default).                      |
 | `--screens-dir <folder>`  | Folder of your own screens (`%APPDATA%\StarDashboard\screens` by default).                 |
 | `--settings <file>`       | Settings file (`%APPDATA%\StarDashboard\settings.json` by default).                        |
+| `--overlay`               | Shows the in-game overlay at start (also a setting of the dashboard).                     |
 | `--console`               | Shows the logs in a console. Without it there is no console; the logs are always written to `%LOCALAPPDATA%\StarDashboard\logs` (one file a day, 14 days kept). |
 | `--game-dir <folder>`     | Star Citizen install folder, if it is not in the default place.                            |
 

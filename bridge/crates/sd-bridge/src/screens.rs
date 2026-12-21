@@ -24,7 +24,7 @@ const MAX_WIDGETS: usize = 64;
 const MAX_DEPTH: usize = 8;
 
 /// The widget types of the format (`schemas/screen.schema.json`).
-pub const WIDGET_TYPES: [&str; 30] = [
+pub const WIDGET_TYPES: [&str; 31] = [
     "vitals",
     "biometrics",
     "ship",
@@ -55,6 +55,7 @@ pub const WIDGET_TYPES: [&str; 30] = [
     "curve",
     "switches",
     "actions",
+    "session",
 ];
 
 const VIEWS: [&str; 4] = ["on_foot", "pilot", "crew", "mining"];
@@ -111,7 +112,7 @@ fn hex_color(value: &str) -> bool {
 }
 
 /// Text anywhere in the screen: no markup, no control character, not too deep.
-fn check_text(value: &Value, path: &str, depth: usize, errors: &mut Vec<String>) {
+pub(crate) fn check_text(value: &Value, path: &str, depth: usize, errors: &mut Vec<String>) {
     if depth > MAX_DEPTH {
         errors.push(format!("{path} : imbrication trop profonde"));
         return;

@@ -18,7 +18,7 @@ use sc_telemetry_proto::v1::{
     VehicleComponentDeploymentState, VehicleFlight, VehicleFlightInstruments,
     VehicleFlightSettings, VehicleFlightState, VehicleFrame, VehicleMasterMode,
     VehicleMasterModeState, VehiclePowerState, VehicleQuantumTravel, VehicleShields, VehicleState,
-    VehicleThrusterBoost, VehicleType, WeaponState, WeaponsFrame,
+    VehicleThrusterBoost, VehicleType, VideoMemory, WeaponState, WeaponsFrame,
     countermeasures::CountermeasureType, game_event::GameEventType,
     vehicle_annunciator::AnnunciatorState,
 };
@@ -246,7 +246,7 @@ fn frame(
             locomotion: locomotion.into(),
             crew_role: crew_role.into(),
             seat_name: seat.to_owned(),
-            uec_balance: 125_000 + if t > 270.0 { 18_400 } else { 0 },
+            uec_balance: 123_456_789 + if t > 270.0 { 18_400 } else { 0 },
             operator_mode: operator_mode.map(Into::into),
             location: Some(ActorLocation {
                 hierarchy,
@@ -325,7 +325,12 @@ fn frame(
                 main_thread_ms: 11.0 + wave(5.0),
                 render_thread_ms: 9.0,
                 gpu_ms: Some(12.5),
-                vram: None,
+                // A 12 GB card, the use rising and falling with the scenes.
+                vram: Some(VideoMemory {
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    used_mb: (8_400.0 + 1_600.0 * wave(47.0)) as u32,
+                    budget_mb: 12_288,
+                }),
                 network: Some(NetworkStats {
                     ping_ms: 38.0 + 6.0 * wave(13.0),
                     packet_loss_percent: 0.0,
@@ -519,10 +524,8 @@ fn vehicle(phase: Phase, local: f32, t: f32, wobble: f32) -> VehicleFrame {
                 } else {
                     0.0
                 },
-                destination: (phase == Phase::Quantum).then(|| LocationName {
-                    id: "demo-belt".to_owned(),
-                    display_name: "Ceinture Démo".to_owned(),
-                }),
+                // The game does not send the destination: neither does the demo.
+                destination: None,
                 eta_seconds: traveling.then_some(52.0 - local),
                 remaining_distance_m: traveling.then(|| f64::from(52.0 - local) * 2.0e8),
             }),

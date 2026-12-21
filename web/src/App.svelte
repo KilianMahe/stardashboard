@@ -20,9 +20,12 @@
   import ShipSamplesPage from './pages/ShipSamplesPage.svelte'
   import EditorPage from './pages/EditorPage.svelte'
   import SettingsPage from './pages/SettingsPage.svelte'
+  import OverlayPage from './pages/OverlayPage.svelte'
+  import OverlayEditorPage from './pages/OverlayEditorPage.svelte'
   import { loadSettings, type Settings } from './lib/settings'
   import { fitZoom } from './lib/zoom'
-  import { setLanguage, t } from './lib/i18n/index.svelte'
+  import { intlTag, locale, setLanguage, t } from './lib/i18n/index.svelte'
+  import { LOCAL_TIME, localTimeField } from './lib/catalog'
   import { currentViewport } from './lib/viewport'
 
   const bridge = new BridgeClient()
@@ -55,6 +58,15 @@
   $effect(() => {
     if (bridge.link !== 'online') return
     void untrack(() => loadSettings().then((answer) => answer.ok && takeSettings(answer.value)))
+  })
+
+  // The PC's clock, a field like the others (`sd.local_time`), checked every second.
+  $effect(() => {
+    const tag = intlTag(locale.lang)
+    const tick = () => bridge.setLocal(LOCAL_TIME, localTimeField(new Date(), tag))
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
   })
 
   const views = new ViewChoice()
@@ -109,6 +121,9 @@
 
 <svelte:window onkeydown={onkey} bind:innerWidth={viewportWidth} bind:innerHeight={viewportHeight} />
 
+{#if route.page === 'overlay'}
+  <OverlayPage fields={bridge.fields} online={bridge.link === 'online'} game={bridge.status?.game} />
+{:else}
 <div class="frame" style:zoom={zoom === 1 ? null : zoom} style:--zoom={zoom}>
   <TopBar
     connection={link}
@@ -127,6 +142,8 @@
     <main class="page">
       {#if library.loaded}<EditorPage {bridge} {library} />{:else}<p class="waiting">{t('app.waiting')}</p>{/if}
     </main>
+  {:else if route.page === 'overlayEditor'}
+    <main class="page"><OverlayEditorPage {bridge} /></main>
   {:else if route.page === 'settings'}
     <main class="page">
       {#if library.loaded}<SettingsPage {bridge} {library} onsaved={takeSettings} />{:else}<p class="waiting">{t('app.waiting')}</p>{/if}
@@ -147,6 +164,7 @@
   {/if}
   <footer class="disclaimer">{t('app.disclaimer')}</footer>
 </div>
+{/if}
 
 <style>
   .frame {

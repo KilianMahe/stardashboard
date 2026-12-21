@@ -72,6 +72,14 @@ pub struct Hub {
     pub settings: Option<Arc<crate::settings::SettingsStore>>,
     /// Restarts the bridge to apply the settings (`POST /api/restart`).
     pub on_restart: Option<Arc<dyn Fn() + Send + Sync>>,
+    /// The in-game overlay, shown or hidden by the settings. `None`: no overlay here.
+    pub overlay: Option<Arc<crate::overlay::Host>>,
+    /// The overlay's layout (`/api/overlay`). `None`: the API answers 503.
+    pub overlay_store: Option<Arc<crate::overlay_store::OverlayStore>>,
+    /// The overlay's global shortcuts. `None`: none here.
+    pub hotkeys: Option<Arc<crate::hotkeys::Hotkeys>>,
+    /// The overlay's frame rate measure (`/api/overlay/bench`).
+    pub bench: Arc<crate::overlay::Bench>,
 }
 
 /// What the web server needs to trigger a game action.
@@ -109,6 +117,10 @@ pub fn hub(status: BridgeStatus) -> (HubWriter, Hub) {
             on_passphrase: None,
             settings: None,
             on_restart: None,
+            overlay: None,
+            overlay_store: None,
+            hotkeys: None,
+            bench: Arc::default(),
         },
     )
 }
@@ -257,6 +269,20 @@ fn read_session(debug: &GameDebugInfo, fields: &mut Fields) {
             json!(ms),
             format!("{:02}:{:02}", day / 3600, day % 3600 / 60),
         );
+    }
+    if let Some(vram) = debug.vram.as_ref() {
+        // The game's own video memory, out of the budget the driver gives it, in GB (GiB).
+        let used = f64::from(vram.used_mb) / 1024.0;
+        let budget = f64::from(vram.budget_mb) / 1024.0;
+        put(
+            "sd.vram",
+            json!({ "current": used, "max": (vram.budget_mb > 0).then_some(budget) }),
+            format!("{used:.1} / {budget:.1} GB"),
+        );
+        if vram.budget_mb > 0 {
+            let percent = used / budget * 100.0;
+            put("sd.vram_percent", json!(percent), format!("{percent:.0} %"));
+        }
     }
     if let Some(server) = debug.server.as_ref() {
         put(
@@ -684,6 +710,11 @@ mod tests {
         assert!(fields["sd.universe_time"].text.contains(':'));
         assert!(fields.contains_key("sd.server_hitches"));
         assert!(fields["sd.net_in"].text.ends_with("kbit/s"));
+        let vram = &fields["sd.vram"];
+        assert!(vram.value["current"].as_f64().unwrap() > 0.0);
+        assert!((vram.value["max"].as_f64().unwrap() - 12.0).abs() < 1e-9);
+        assert!(vram.text.ends_with(" / 12.0 GB"));
+        assert!(fields["sd.vram_percent"].value.as_f64().unwrap() > 0.0);
     }
 
     #[test]

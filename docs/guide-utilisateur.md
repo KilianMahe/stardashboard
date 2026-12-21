@@ -82,6 +82,8 @@ Clic gauche : ouvre le tableau de bord. Clic droit :
 - **État** : ce que fait le pont ;
 - **Démarrer avec Windows** : le pont démarre avec votre session, sans ouvrir le navigateur ;
 - **Réseau local** : ouvre le tableau de bord aux autres appareils (voir plus bas) ;
+- **Overlay en jeu** : affiche ou masque l'overlay (voir plus bas) ;
+- **Modifier l'overlay…** : ouvre l'éditeur de l'overlay ;
 - **Ouvrir les journaux** ;
 - **Quitter**.
 
@@ -112,14 +114,80 @@ vaisseau).
 
 ## Personnaliser les écrans
 
+Depuis n'importe quelle page, le logo **StarDash** en haut à gauche ramène au tableau de bord, sur
+son dernier écran. S'il reste des modifications non enregistrées, il demande avant de les perdre.
+
 Menu du bandeau (icône ☰ en haut à droite), **Éditeur** :
 
 - choisissez un écran à gauche ; un écran par défaut est copié dans vos écrans dès le premier
   changement, l'original reste disponible ;
 - glissez un widget de la palette sur la grille, déplacez-le (lâché sur un autre, ils échangent leur
   place), réglez-le dans le panneau de droite ;
+- **Masquer l'en-tête** (panneau de droite, sous le titre) garde le cadre du widget sans sa ligne
+  de titre : le contenu prend toute la place ;
+- **Plusieurs données** : les widgets Valeur, Jauge barre, Jauge circulaire et Courbe montrent
+  jusqu'à 6 données (4 courbes). Dans le panneau de droite, section **Données** : **Ajouter une
+  donnée**, les flèches pour l'ordre, **Retirer**. **Disposition des données** : côte à côte
+  (horizontale) ou l'une sous l'autre (verticale), aussi pour les tuiles des vitaux. Les courbes
+  se superposent sur le même graphique, chacune de sa couleur ;
+- **Affichage** (panneau de droite) : rien de coché, le widget est toujours là ; cochez **En
+  quantum** pour ne le voir que pendant un saut quantique, ou des contextes (à pied, pilote…).
+  Masqué, il laisse sa place vide. Dans l'éditeur, il reste visible avec un badge qui rappelle sa
+  condition. Dans l'overlay, les contextes se choisissent pour chaque widget plus haut, et
+  **En quantum** s'y ajoute ;
+- le widget **Session** affiche sur une ligne la shard, l'heure du PC, l'heure de l'univers, le
+  ping, les FPS du PC et du serveur, et la VRAM (mémoire vidéo du jeu seul sur le budget que lui
+  donne le pilote graphique, orange à 85 %, rouge à 95 %) : cochez dans le panneau de droite ce qu'il montre, les flèches
+  changent l'ordre. Il existe aussi pour l'overlay. Le widget **Valeur** peut montrer la shard,
+  l'heure du PC ou l'heure de l'univers seule. Shard, ping et FPS demandent « Game Telemetry Debug
+  Info » dans le jeu ; sans elle, ils affichent « — » et l'info-bulle le rappelle ;
 - **Exporter** enregistre l'écran dans un fichier JSON à partager ; **Importer** en charge un, après
   vérification stricte. Le format est décrit dans [format-ecran.md](format-ecran.md).
+
+## Overlay en jeu
+
+L'overlay affiche des widgets du tableau de bord **par-dessus le jeu**, sur l'écran de Star Citizen.
+
+- **Mode fenêtré sans bordure obligatoire** : dans les options graphiques du jeu, choisissez
+  « Fenêtré sans bordure ». Aucune fenêtre ne peut s'afficher par-dessus un jeu en plein écran
+  exclusif.
+- **Lecture seule** : l'overlay n'a aucun bouton et ne déclenche aucune action du jeu. Les clics le
+  traversent et vont au jeu.
+- **Rien n'est injecté dans le jeu** : c'est une fenêtre séparée, transparente, toujours au premier
+  plan (Microsoft WebView2), compatible avec Easy Anti-Cheat.
+- Il n'apparaît que quand le jeu est ouvert et au premier plan, et disparaît pendant un Alt+Tab.
+- **Fond des widgets** (onglet Overlay en jeu) : décochez-le pour des widgets sans fond ni bordure,
+  posés directement sur le jeu. Chaque widget peut faire autrement, dans son panneau de propriétés
+  (« Comme le réglage général », « Affiché », « Sans fond »). Une ombre légère garde le texte lisible.
+- Il ne s'affiche pas au menu principal ni pendant les écrans de chargement : il revient seul une
+  fois en jeu. Le mode édition (`Ctrl+Shift+F11`) montre quand même les widgets, pour les placer.
+
+**Tout se règle dans le tableau de bord** : menu ☰, **Éditeur**, onglet **Overlay en jeu** (ou menu
+de l'icône, **Modifier l'overlay…**) :
+
+- **Afficher l'overlay sur le jeu** : l'active ou le désactive, et ce choix est gardé au prochain
+  démarrage ;
+- **Ajouter un widget** depuis la palette (les widgets à boutons n'y sont pas) ; le placer et le
+  redimensionner à la souris sur l'aperçu de l'écran du jeu ;
+- pour chaque widget : position et taille en %, **opacité**, **échelle du contenu**, **contextes**
+  (à pied, pilote, équipage, opérateur ; aucun coché : toujours affiché), titre, données ;
+- **Aperçu** : choisit le contexte montré ; les widgets des autres contextes sont estompés ;
+- **Enregistrer** : l'overlay du jeu se met à jour en quelques secondes ;
+- **Exporter** / **Importer** un overlay en JSON, **Revenir à l'overlay par défaut** : la courbe du
+  solde en bas à droite, boucliers, coque et carburants en haut (vol et minage), la ligne Session
+  en haut, la carte de saut quantique à droite pendant un saut, sans cadre ;
+- **Raccourcis** : cliquez sur un raccourci puis tapez la combinaison. Par défaut :
+
+  | Raccourci | Effet |
+  | --- | --- |
+  | `Ctrl+Shift+F10` | Afficher ou masquer l'overlay |
+  | `Ctrl+Shift+F11` | Mode édition : déplacez et redimensionnez les widgets directement sur le jeu, puis le même raccourci enregistre et rend la souris au jeu |
+
+  Les raccourcis ne font qu'afficher, masquer ou déplacer l'overlay : rien n'est envoyé au jeu.
+- **Impact sur les FPS** : **Mesurer** compare les FPS du jeu sans puis avec l'overlay, trois fois.
+  Restez immobile en jeu pendant la mesure, avec « Game Telemetry Debug Info » activé.
+
+L'overlay a besoin du runtime Microsoft WebView2, présent sur Windows 10 et 11 à jour.
 
 ## Réglages
 

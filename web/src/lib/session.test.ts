@@ -34,3 +34,57 @@ describe('session', () => {
     expect(debugMissing(fields)).toBe(false)
   })
 })
+
+describe('session widget', () => {
+  it('shows the chosen entries with the colors of the top bar', async () => {
+    const { DEFAULT_SESSION_ENTRIES, sessionEntry } = await import('./session')
+    expect(DEFAULT_SESSION_ENTRIES).toEqual(['shard', 'localTime', 'ping', 'fps', 'serverFps'])
+    expect(sessionEntry(fields, 'ping').severity).toBe('danger')
+    expect(sessionEntry({ fps: { value: 20, text: '20' } }, 'fps').severity).toBe('warning')
+    expect(sessionEntry({ 'sd.local_time': { value: 545, text: '09:05' } }, 'localTime').value).toBe('09:05')
+    expect(sessionEntry({}, 'serverFps').value).toBe('—')
+  })
+})
+
+describe('video memory', () => {
+  const vram = (current: number, max: number) => ({
+    'sd.vram': { value: { current, max }, text: '' },
+    'sd.vram_percent': { value: (current / max) * 100, text: '' },
+  })
+
+  it('shows the game memory out of its budget, in the format of the language', async () => {
+    const { locale } = await import('./i18n/index.svelte')
+    const { sessionEntry } = await import('./session')
+    const lang = locale.lang
+    try {
+      locale.lang = 'fr'
+      expect(sessionEntry(vram(8.2, 12), 'vram').value).toBe('8,2 / 12 Go')
+      locale.lang = 'en'
+      expect(sessionEntry(vram(8.2, 11.5), 'vram').value).toBe('8.2 / 11.5 GB')
+    } finally {
+      locale.lang = lang
+    }
+  })
+
+  it('turns orange then red near a full budget, and shows a dash without data', async () => {
+    const { sessionEntry } = await import('./session')
+    expect(sessionEntry(vram(8, 12), 'vram').severity).toBe('normal')
+    expect(sessionEntry(vram(10.5, 12), 'vram').severity).toBe('warning')
+    expect(sessionEntry(vram(11.6, 12), 'vram').severity).toBe('danger')
+    expect(sessionEntry({}, 'vram').value).toBe('—')
+  })
+
+  it('is offered, not ticked in the widgets made before, and says whose memory it is', async () => {
+    const { DEFAULT_SESSION_ENTRIES, SESSION_ENTRIES, sessionEntry } = await import('./session')
+    expect(SESSION_ENTRIES).toContain('vram')
+    expect(DEFAULT_SESSION_ENTRIES).not.toContain('vram')
+    expect(sessionEntry({}, 'vram').label).toMatch(/jeu seul|game alone/)
+  })
+
+  it('can be shown in a value or a gauge', async () => {
+    const { reading } = await import('./widgets/reading')
+    const r = reading(vram(6, 12), 'sd.vram')
+    expect(r.ratio).toBe(0.5)
+    expect(reading(vram(11.6, 12), 'sd.vram_percent').severity).toBe('danger')
+  })
+})

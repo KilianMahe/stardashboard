@@ -13,7 +13,7 @@ describe('journal', () => {
     const texts = journal.entries.map((e) => e.text)
     expect(texts).toContain('Assis')
     expect(texts).toContain('À bord : Cutter')
-    expect(texts).toContain('+500 aUEC')
+    expect(texts).toContain('+500\u00A0aUEC')
     journal.observe({ locomotion: state('SEATED'), uec: { value: 1500, text: '1500' }, veh_name: { value: 'Cutter', text: 'Cutter' }, crime_stat: { value: 0, text: '0' } })
     journal.observe({ locomotion: state('SEATED'), uec: { value: 1500, text: '1500' }, veh_name: { value: 'Cutter', text: 'Cutter' }, crime_stat: { value: 2, text: '2' } })
     expect(journal.entries[0]).toMatchObject({ text: 'CrimeStat 2', tone: 'danger' })

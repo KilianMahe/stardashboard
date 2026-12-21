@@ -30,6 +30,8 @@ pub struct Control {
     pub passphrase: Arc<Mutex<Option<String>>>,
     /// The settings, saved by the menu (local network).
     pub settings: Option<Arc<crate::settings::SettingsStore>>,
+    /// The in-game overlay, shown or hidden by the menu.
+    pub overlay: Option<Arc<crate::overlay::Host>>,
 }
 
 impl Control {
@@ -446,6 +448,14 @@ mod windows {
         let lan = status.borrow().lan;
         let lan_item = CheckMenuItem::new(t(lang, Text::LocalNetwork), true, lan, None);
         let logs_item = MenuItem::new(t(lang, Text::OpenLogs), logs.is_some(), None);
+        let overlay_shown = || control.overlay.as_ref().is_some_and(|o| o.shown());
+        let overlay_item = CheckMenuItem::new(
+            t(lang, Text::Overlay),
+            control.overlay.is_some(),
+            overlay_shown(),
+            None,
+        );
+        let overlay_edit_item = MenuItem::new(t(lang, Text::OverlayEditor), true, None);
         // With the local network open: where a tablet reaches the dashboard; a click copies it.
         let port = control.settings.as_ref().map_or(0, |store| store.running.0);
         let tablet_url = if lan {
@@ -472,6 +482,8 @@ mod windows {
             &separator,
             &autostart_item,
             &lan_item,
+            &overlay_item,
+            &overlay_edit_item,
             &logs_item,
         ])
         .map_err(|e| e.to_string())?;
@@ -524,6 +536,8 @@ mod windows {
                 autostart_item.set_text(t(lang, Text::StartWithWindows));
                 lan_item.set_text(t(lang, Text::LocalNetwork));
                 logs_item.set_text(t(lang, Text::OpenLogs));
+                overlay_item.set_text(t(lang, Text::Overlay));
+                overlay_edit_item.set_text(t(lang, Text::OverlayEditor));
                 address_item.set_text(address_text(lang));
                 quit_item.set_text(t(lang, Text::Quit));
             }
@@ -547,6 +561,11 @@ mod windows {
                 }
             }
 
+            // Shown or hidden from the dashboard's settings.
+            if overlay_item.is_checked() != overlay_shown() {
+                overlay_item.set_checked(overlay_shown());
+            }
+
             while let Ok(event) = TrayIconEvent::receiver().try_recv() {
                 if let TrayIconEvent::Click {
                     button: MouseButton::Left,
@@ -562,6 +581,8 @@ mod windows {
                 let id = event.id();
                 if id == open_item.id() || id == state_item.id() {
                     open(url);
+                } else if id == overlay_edit_item.id() {
+                    open(&format!("{url}#/editor/overlay"));
                 } else if id == autostart_item.id() {
                     let wanted = autostart_item.is_checked();
                     if !set_autostart(wanted) {
@@ -585,6 +606,21 @@ mod windows {
                     } else {
                         lan_item.set_checked(!wanted);
                     }
+                } else if id == overlay_item.id() {
+                    let wanted = overlay_item.is_checked();
+                    if let Some(overlay) = &control.overlay {
+                        if overlay.set_shown(wanted) {
+                            if let Some(store) = &control.settings {
+                                let _ = store.change(|current| {
+                                    current.overlay = wanted;
+                                    Ok(())
+                                });
+                            }
+                        } else if let Some(err) = overlay.error() {
+                            notify(t(lang, Text::OverlayUnavailable), &err);
+                        }
+                    }
+                    overlay_item.set_checked(overlay_shown());
                 } else if id == address_item.id() {
                     if let Some(url) = &tablet_url
                         && copy(url)

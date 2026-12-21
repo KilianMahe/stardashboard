@@ -5,6 +5,8 @@
 import * as z from 'zod'
 import { de, en, es, fr, it, pt } from 'zod/locales'
 import { fieldDef, isFieldId } from '../catalog'
+import { SESSION_ENTRIES } from '../session'
+import { CONDITIONS } from './when'
 import { locale, t, type Lang } from '../i18n/index.svelte'
 import { THEME_VARIABLES, isColor } from '../theme'
 import { ICON_NAMES } from '../ui/icons'
@@ -50,12 +52,27 @@ const place = {
   tone: z.enum(['accent', 'ok', 'warn', 'danger']).optional(),
   /** Icon before the panel title. */
   icon: icon.optional(),
+  /** The panel without its title line: the content takes its room. */
+  hideHeader: z.boolean().optional(),
+  /** Shows only when one of these is met (quantum jump, contexts); always without it. */
+  when: z
+    .array(z.enum(CONDITIONS))
+    .min(1)
+    .max(CONDITIONS.length)
+    .refine((list) => new Set(list).size === list.length, { error: () => t('screens.whenTwice') })
+    .optional(),
 }
 
 const vitalItem = z.strictObject({ field: fieldId, label: label.optional(), icon: icon.optional(), ...range, ...thresholds })
 
-const widget = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('vitals'), ...place, items: z.array(vitalItem).min(1).max(6) }),
+/** More data in one widget, after its own `field` (6 in all), side by side or one above the other. */
+const moreItem = z.strictObject({ field: fieldId, label: label.optional(), ...range, ...thresholds })
+const curveSeries = z.strictObject({ field: fieldId, label: label.optional(), color: z.enum(['accent', 'ok', 'warn', 'danger']).optional() })
+const direction = z.enum(['horizontal', 'vertical']).optional()
+const more = { more: z.array(moreItem).max(5).optional(), direction }
+
+export const widgetSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('vitals'), ...place, items: z.array(vitalItem).min(1).max(6), direction }),
   z.strictObject({ type: z.literal('biometrics'), ...place }),
   z.strictObject({ type: z.literal('ship'), ...place }),
   z.strictObject({ type: z.literal('power'), ...place }),
@@ -69,9 +86,9 @@ const widget = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('helmet'), ...place }),
   z.strictObject({ type: z.literal('defense'), ...place }),
   z.strictObject({ type: z.literal('conditions'), ...place }),
-  z.strictObject({ type: z.literal('readout'), ...place, field: fieldId, label: label.optional(), symbol: icon.optional(), size: z.enum(['sm', 'md', 'lg']).optional(), precision: z.int().min(0).max(4).optional(), ...thresholds }),
-  z.strictObject({ type: z.literal('bar'), ...place, field: fieldId, label: label.optional(), orientation: z.enum(['horizontal', 'vertical']).optional(), ...range, ...thresholds }),
-  z.strictObject({ type: z.literal('ring'), ...place, field: fieldId, label: label.optional(), size: z.int().min(48).max(320).optional(), ...range, ...thresholds }),
+  z.strictObject({ type: z.literal('readout'), ...place, field: fieldId, label: label.optional(), symbol: icon.optional(), size: z.enum(['sm', 'md', 'lg']).optional(), precision: z.int().min(0).max(4).optional(), ...thresholds, ...more }),
+  z.strictObject({ type: z.literal('bar'), ...place, field: fieldId, label: label.optional(), orientation: z.enum(['horizontal', 'vertical']).optional(), ...range, ...thresholds, ...more }),
+  z.strictObject({ type: z.literal('ring'), ...place, field: fieldId, label: label.optional(), size: z.int().min(48).max(320).optional(), ...range, ...thresholds, ...more }),
   z.strictObject({ type: z.literal('tape'), ...place, field: fieldId, label: label.optional(), step: z.number().positive().optional(), majorEvery: z.int().min(1).max(20).optional(), span: z.number().positive().optional(), side: z.enum(['left', 'right']).optional() }),
   z.strictObject({ type: z.literal('compass'), ...place, field: fieldId.optional() }),
   z.strictObject({ type: z.literal('vario'), ...place, field: fieldId.optional(), range: z.number().positive().optional() }),
@@ -82,7 +99,18 @@ const widget = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('location'), ...place }),
   z.strictObject({ type: z.literal('contract'), ...place }),
   z.strictObject({ type: z.literal('quantum'), ...place }),
-  z.strictObject({ type: z.literal('curve'), ...place, field: fieldId, label: label.optional(), window: z.int().min(5).max(600).optional(), ...range, color: z.enum(['accent', 'ok', 'warn', 'danger']).optional() }),
+  z.strictObject({ type: z.literal('curve'), ...place, field: fieldId, label: label.optional(), window: z.int().min(5).max(600).optional(), ...range, color: z.enum(['accent', 'ok', 'warn', 'danger']).optional(), more: z.array(curveSeries).max(3).optional() }),
+  z.strictObject({
+    type: z.literal('session'),
+    ...place,
+    /** What it shows, in this order; the default set without it. */
+    entries: z
+      .array(z.enum(SESSION_ENTRIES))
+      .min(1)
+      .max(SESSION_ENTRIES.length)
+      .refine((list) => new Set(list).size === list.length, { error: () => t('screens.sessionTwice') })
+      .optional(),
+  }),
   z.strictObject({ type: z.literal('switches'), ...place, fields: z.array(switchId).min(1).max(16), labels: z.record(z.string(), label).optional(), columns: z.int().min(1).max(8).optional() }),
   z.strictObject({
     type: z.literal('actions'),
@@ -112,7 +140,7 @@ export const screenSchema = z
     view: z.enum(VIEWS.map((v) => v.id) as [ViewId, ...ViewId[]]).optional(),
     theme: theme.optional(),
     grid: z.strictObject({ columns: z.int().min(1).max(MAX_GRID), rows: z.int().min(1).max(MAX_GRID) }),
-    widgets: z.array(widget).max(MAX_WIDGETS),
+    widgets: z.array(widgetSchema).max(MAX_WIDGETS),
   })
   .superRefine((screen, ctx) => {
     screen.widgets.forEach((w, i) => {
@@ -128,7 +156,7 @@ export type WidgetType = Widget['type']
 
 /** The settings a widget type accepts, besides its type (for the editor). */
 export function widgetKeys(type: WidgetType): string[] {
-  const option = widget.options.find((o) => o.shape.type.value === type)
+  const option = widgetSchema.options.find((o) => o.shape.type.value === type)
   return option ? Object.keys(option.shape).filter((key) => key !== 'type') : []
 }
 

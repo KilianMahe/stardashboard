@@ -15,12 +15,12 @@
     high?: Limits
   }
 
-  let { fields, items }: { fields: Fields; items: readonly VitalItem[] } = $props()
+  let { fields, items, direction = 'horizontal' }: { fields: Fields; items: readonly VitalItem[]; direction?: 'horizontal' | 'vertical' } = $props()
 </script>
 
-<div class="group" style:--count={items.length}>
+<div class="group" data-direction={direction} style:--count={items.length}>
   {#each items as item (item.field)}
-    <VitalTile {fields} {...item} />
+    <VitalTile {fields} {...item} row={direction === 'vertical'} />
   {/each}
 </div>
 
@@ -33,7 +33,16 @@
     min-height: 0;
   }
 
-  .group > :global(* + *) {
+  .group[data-direction='vertical'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(var(--count), minmax(0, 1fr));
+  }
+
+  .group[data-direction='horizontal'] > :global(* + *) {
     border-left: 1px solid var(--sd-line);
+  }
+
+  .group[data-direction='vertical'] > :global(* + *) {
+    border-top: 1px solid var(--sd-line);
   }
 </style>

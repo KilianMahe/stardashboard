@@ -61,6 +61,16 @@
     }
   }
 
+  /** Shows or hides the in-game overlay at once (also kept for the next start). */
+  async function setOverlay(shown: boolean) {
+    if (!settings) return
+    busy = true
+    const saved = await saveSettings({ ...settings, overlay: shown, overlayKeys: undefined })
+    busy = false
+    if (saved.ok) settings = saved.value
+    else message = { tone: 'error', text: t('pages.settings.refused', { error: saved.error }) }
+  }
+
   async function restart() {
     busy = true
     const answer = await restartBridge()
@@ -120,6 +130,17 @@
         </select>
       </label>
       <p class="hint">{t('settings.languageHint')}</p>
+    </fieldset>
+
+    <fieldset disabled={!settings.canChange} data-testid="settings-overlay">
+      <legend>{t('overlayEditor.tab.overlay')}</legend>
+      <label class="check">
+        <input type="checkbox" checked={settings.overlay ?? false} disabled={busy} onchange={(event) => setOverlay(event.currentTarget.checked)} />
+        {t('overlayEditor.shown')}
+      </label>
+      <p class="hint">{t('overlayEditor.shown.hint')}</p>
+      {#if settings.overlayError}<p class="hint error">{settings.overlayError}</p>{/if}
+      <a class="link" href="#/editor/overlay">{t('settings.overlay.edit')}</a>
     </fieldset>
 
     <form onsubmit={save}>
@@ -198,6 +219,11 @@
 </section>
 
 <style>
+  .link {
+    color: var(--sd-accent);
+    font-size: 0.9rem;
+  }
+
   .settings {
     display: flex;
     flex-direction: column;

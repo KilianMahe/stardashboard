@@ -5,6 +5,67 @@ Toutes les évolutions notables de StarDashboard. Format inspiré de
 
 Projet indépendant et non officiel, ni approuvé ni soutenu par Roberts Space Industries ou Cloud Imperium Games.
 
+## [Unreleased]
+
+## [1.2.0] - 2026-12-22
+
+L'overlay en jeu et des widgets plus souples : ligne Session avec la VRAM, plusieurs données par
+widget, en-tête masquable, affichage seulement en quantum. Le masquage de l'overlay au menu principal
+est vérifié en jeu ; son effet sur les FPS du jeu n'a pas encore été mesuré.
+
+### Overlay en jeu (lot 9)
+
+- Widgets du tableau de bord par-dessus le jeu (Windows, mode fenêtré sans bordure) : lecture seule,
+  transparent aux clics, rien d'injecté dans le jeu, affiché seulement quand le jeu est au premier plan.
+- Tout se règle dans l'éditeur, onglet « Overlay en jeu » : widgets, emplacements et tailles à la
+  souris, opacité, échelle, contextes (à pied, pilote, équipage, opérateur), raccourcis
+  (`Ctrl+Shift+F10`, `Ctrl+Shift+F11`), import et export, mesure de l'effet sur les FPS.
+- Overlay en ultra-large (21:9) : la taille du texte suit la hauteur de l'écran, plus rien n'est
+  rogné ; le rendu en 16:9 ne change pas. Une courbe trop basse pour son graphique montre seulement
+  sa valeur, entière et centrée.
+- Nouvel overlay par défaut (celui de Kilian), sans cadre : courbe du solde en bas à droite,
+  boucliers et coque puis carburants en haut en vol et en minage, ligne Session en haut, carte de
+  saut quantique à droite pendant un saut. L'overlay reste désactivé à l'installation, et un
+  overlay déjà enregistré n'est pas remplacé.
+- Voyage quantique : la destination n'est plus affichée (le jeu ne l'envoie pas) ; la carte
+  montre l'état, la distance, l'arrivée, la calibration et le spool. Le champ `qt_dest` reste
+  proposé dans l'éditeur, si le jeu le remplit un jour.
+- Montants en aUEC : séparateur de milliers selon la langue (dès 4 chiffres, aussi en espagnol et
+  en portugais) et espace insécable avant « aUEC », par exemple « 1 234 567 aUEC », partout.
+- Le logo StarDash en haut de l'interface ramène au tableau de bord, sur son dernier écran, depuis
+  toutes les pages. Avec des modifications non enregistrées dans un éditeur, il demande d'abord.
+- Overlay : réglage « Fond des widgets » (affiché ou sans fond) pour tous les widgets, modifiable
+  widget par widget. Sans fond, le cadre et sa bordure disparaissent, une ombre légère garde le
+  texte et les jauges lisibles. Indépendant de l'opacité, inclus dans l'import et l'export.
+- L'overlay ne s'affiche pas au menu principal du jeu ni pendant les chargements : il revient seul
+  une fois en jeu (état de session de la télémétrie, changement retenu après 1 s). Le mode édition
+  reste utilisable au menu.
+
+### Session : shard et heures
+
+- La shard, l'heure de l'univers et l'heure du PC se choisissent dans le widget « Valeur », pour les
+  écrans comme pour l'overlay.
+- Nouveau widget « Session », pour les écrans et l'overlay : une ligne avec, au choix et dans
+  l'ordre voulu, la shard, l'heure du PC, l'heure de l'univers, le ping, les FPS du PC et du
+  serveur, colorés comme la barre du haut. Le texte s'adapte à la taille du widget sans être coupé.
+- VRAM dans le widget Session (case à cocher, non cochée par défaut) : mémoire vidéo du jeu seul
+  sur le budget que lui donne le pilote, « 8,2 / 12 Go », orange à 85 % du budget, rouge à 95 %.
+  Aussi dans « Valeur » et les jauges (`sd.vram`, `sd.vram_percent`). Source : la télémétrie du jeu.
+
+### Widgets
+
+- « Masquer l'en-tête » : un widget garde son cadre sans sa ligne de titre, le contenu prend la
+  place. Dans l'overlay, un widget sans titre n'a plus de ligne de titre vide.
+- Condition d'affichage par widget : toujours, seulement en quantum, ou dans certains contextes
+  (écrans et overlay). Masqué, il laisse sa place vide ; dans l'éditeur, un badge la rappelle.
+- Plusieurs données dans un widget : Valeur, jauges barre et circulaire (6 au plus), courbes
+  superposées (4 au plus). Ajout, ordre et retrait dans le panneau de propriétés, disposition
+  horizontale ou verticale (tuiles des vitaux comprises). Les écrans existants restent valides.
+
+### Documentation
+
+- README (anglais et français) à jour : overlay en jeu, widget Session, widgets à plusieurs données.
+
 ## [1.1.1] - 2026-12-21
 
 ### Documentation en anglais

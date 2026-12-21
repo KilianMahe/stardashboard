@@ -68,6 +68,10 @@ pub enum Text {
     Starting,
     StartWithWindows,
     LocalNetwork,
+    Overlay,
+    /// Opens the overlay's editor.
+    OverlayEditor,
+    OverlayUnavailable,
     OpenLogs,
     /// Followed by the address.
     Tablet,
@@ -125,6 +129,27 @@ pub fn t(lang: Lang, text: Text) -> &'static str {
         (LocalNetwork, Pt) => "Rede local",
         (LocalNetwork, De) => "Lokales Netzwerk",
         (LocalNetwork, It) => "Rete locale",
+
+        (Overlay, Fr) => "Overlay en jeu",
+        (Overlay, En) => "In-game overlay",
+        (Overlay, Es) => "Overlay en el juego",
+        (Overlay, Pt) => "Overlay no jogo",
+        (Overlay, De) => "Overlay im Spiel",
+        (Overlay, It) => "Overlay in gioco",
+
+        (OverlayEditor, Fr) => "Modifier l'overlay…",
+        (OverlayEditor, En) => "Edit the overlay…",
+        (OverlayEditor, Es) => "Editar el overlay…",
+        (OverlayEditor, Pt) => "Editar o overlay…",
+        (OverlayEditor, De) => "Overlay bearbeiten…",
+        (OverlayEditor, It) => "Modifica l'overlay…",
+
+        (OverlayUnavailable, Fr) => "L'overlay ne peut pas s'ouvrir",
+        (OverlayUnavailable, En) => "The overlay cannot open",
+        (OverlayUnavailable, Es) => "El overlay no puede abrirse",
+        (OverlayUnavailable, Pt) => "O overlay não pode abrir",
+        (OverlayUnavailable, De) => "Das Overlay kann nicht geöffnet werden",
+        (OverlayUnavailable, It) => "L'overlay non può aprirsi",
 
         (OpenLogs, Fr) => "Ouvrir les journaux",
         (OpenLogs, En) => "Open the logs",

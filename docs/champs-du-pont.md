@@ -16,6 +16,16 @@ Le pont envoie tous les champs du catalogue du SDK (`fields.toml`) et quelques c
 | `sd.contract_ends_at`  | nombre, fin du contrat en ms Unix (UTC)        | idem                                    |
 | `sd.view`              | vue du tableau de bord : `on_foot`, `pilot`, `crew`, `mining` | locomotion, rôle, mode opérateur |
 | `sd.environment`       | `atmosphere` ou `space` (à bord seulement)     | densité de l'air (`atmo_density`)      |
+| `sd.shard`             | texte, nom de la shard (ou son identifiant)    | `game.debug` (télémétrie de debug)      |
+| `sd.universe_time`     | heure de l'univers, texte `HH:MM` (UTC), valeur en ms Unix | `game.debug` (télémétrie de debug) |
+| `sd.vram`              | mémoire vidéo du jeu seul, jauge en Go : utilisée (y compris reléguée en mémoire système) sur le budget du pilote | `game.debug.vram` |
+| `sd.vram_percent`      | la même en % du budget (alerte à 85 et 95 %)   | `game.debug.vram`                       |
+
+`sd.local_time` (heure du PC, texte `HH:MM` au format de la langue, valeur en minutes depuis minuit)
+n'est pas envoyé par le pont : le navigateur le calcule chaque seconde. Avec `sd.shard` et
+`sd.universe_time`, il fait partie des champs proposés dans l'éditeur (widget « Valeur », écrans et
+overlay). Shard et heure de l'univers n'arrivent que si « Game Telemetry Debug Info » est activé dans
+le jeu.
 
 Le statut du pont (`status`) indique aussi `stale: true` quand le jeu est connecté mais n'envoie plus
 de trame depuis 2 s.

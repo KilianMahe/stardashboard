@@ -6,7 +6,8 @@ import { isOn, stateName, text } from './catalog'
 import { type Key, t } from './i18n/index.svelte'
 import type { Fields } from './protocol'
 import type { IconName } from './ui/icons'
-import { formatNumber, reading } from './widgets/reading'
+import { formatAuec } from './money'
+import { reading } from './widgets/reading'
 
 export type JournalTone = 'info' | 'ok' | 'warn' | 'danger'
 
@@ -98,7 +99,7 @@ const RULES: Rule[] = [
     const after = reading(a, 'uec').value
     if (before === null || after === null || before === after) return null
     const delta = after - before
-    return { icon: 'wallet', text: () => `${delta > 0 ? '+' : '−'}${formatNumber(Math.abs(delta))} aUEC`, tone: delta > 0 ? 'ok' : 'warn' }
+    return { icon: 'wallet', text: () => `${delta > 0 ? '+' : '−'}${formatAuec(Math.abs(delta))}`, tone: delta > 0 ? 'ok' : 'warn' }
   },
   (b, a) => {
     const before = reading(b, 'health').severity

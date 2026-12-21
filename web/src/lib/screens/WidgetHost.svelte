@@ -28,7 +28,9 @@
   import Readout from '../widgets/Readout.svelte'
   import RingGauge from '../widgets/RingGauge.svelte'
   import ShieldFaces from '../widgets/ShieldFaces.svelte'
+  import SessionLine from '../widgets/SessionLine.svelte'
   import ShipHeader from '../widgets/ShipHeader.svelte'
+  import Multi from '../widgets/Multi.svelte'
   import Tape from '../widgets/Tape.svelte'
   import Vario from '../widgets/Vario.svelte'
   import VitalGroup from '../widgets/VitalGroup.svelte'
@@ -44,7 +46,7 @@
 </script>
 
 {#if w.type === 'vitals'}
-  <VitalGroup {fields} items={w.items} />
+  <VitalGroup {fields} items={w.items} direction={w.direction} />
 {:else if w.type === 'biometrics'}
   <Biometrics {fields} />
 {:else if w.type === 'ship'}
@@ -71,10 +73,33 @@
   <JournalList entries={journal.entries} />
 {:else if w.type === 'conditions'}
   <Conditions {fields} />
+{:else if w.type === 'readout' && w.more?.length}
+  <Multi count={1 + w.more.length} direction={w.direction}>
+    <Readout {fields} field={w.field} label={w.label} icon={w.symbol ?? (w.title ? fieldIcon(w.field) : null)} size={w.size} precision={w.precision} low={w.low} high={w.high} />
+    {#each w.more as item, i (i)}
+      <Readout {fields} field={item.field} label={item.label} icon={w.title ? fieldIcon(item.field) : null} size={w.size} precision={w.precision} low={item.low} high={item.high} />
+    {/each}
+  </Multi>
 {:else if w.type === 'readout'}
   <Readout {fields} field={w.field} label={w.label ?? (w.title ? '' : undefined)} icon={w.symbol ?? (w.title ? fieldIcon(w.field) : null)} size={w.size} precision={w.precision} low={w.low} high={w.high} />
+{:else if w.type === 'session'}
+  <SessionLine {fields} entries={w.entries} />
+{:else if w.type === 'bar' && w.more?.length}
+  <Multi count={1 + w.more.length} direction={w.direction}>
+    <BarGauge {fields} field={w.field} label={w.label} orientation={w.orientation} min={w.min} max={w.max} low={w.low} high={w.high} />
+    {#each w.more as item, i (i)}
+      <BarGauge {fields} field={item.field} label={item.label} orientation={w.orientation} min={item.min} max={item.max} low={item.low} high={item.high} />
+    {/each}
+  </Multi>
 {:else if w.type === 'bar'}
   <BarGauge {fields} field={w.field} label={w.label} orientation={w.orientation} min={w.min} max={w.max} low={w.low} high={w.high} />
+{:else if w.type === 'ring' && w.more?.length}
+  <Multi count={1 + w.more.length} direction={w.direction}>
+    <RingGauge {fields} field={w.field} label={w.label} size={w.size} min={w.min} max={w.max} low={w.low} high={w.high} />
+    {#each w.more as item, i (i)}
+      <RingGauge {fields} field={item.field} label={item.label} size={w.size} min={item.min} max={item.max} low={item.low} high={item.high} />
+    {/each}
+  </Multi>
 {:else if w.type === 'ring'}
   <RingGauge {fields} field={w.field} label={w.label} size={w.size} min={w.min} max={w.max} low={w.low} high={w.high} />
 {:else if w.type === 'tape'}
@@ -98,7 +123,7 @@
 {:else if w.type === 'quantum'}
   <QuantumCard {fields} />
 {:else if w.type === 'curve'}
-  <Curve {fields} field={w.field} label={w.label} window={w.window} min={w.min} max={w.max} color={w.color ? `--sd-${w.color}` : undefined} />
+  <Curve {fields} field={w.field} label={w.label} window={w.window} min={w.min} max={w.max} color={w.color ? `--sd-${w.color}` : undefined} more={w.more} />
 {:else if w.type === 'switches'}
   <div class="buttons" style:--columns={w.columns ?? 3}>
     {#each w.fields as field (field)}

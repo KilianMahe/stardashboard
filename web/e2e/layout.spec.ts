@@ -3,7 +3,7 @@
 // With CAPTURE_DIR set, also saves a capture of each view at each size (docs/captures).
 
 import { expect, type Page, test } from '@playwright/test'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const SIZES = [
@@ -30,8 +30,8 @@ const VIEWS = [
  * What a widget does not show whole: an element cut by its cell or by a box that hides its
  * overflow (outside a scrolling list), or a text on top of another text.
  */
-function problemsOf(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+function problemsOf(page: Page, cells = '.screen > .cell'): Promise<string[]> {
+  return page.evaluate((cells) => {
     const SLACK = 1.5
     const found = new Set<string>()
     const visible = (el: Element) => {
@@ -40,7 +40,7 @@ function problemsOf(page: Page): Promise<string[]> {
       const style = getComputedStyle(el)
       return style.visibility !== 'hidden' && style.opacity !== '0'
     }
-    for (const cell of document.querySelectorAll<HTMLElement>('.screen > .cell')) {
+    for (const cell of document.querySelectorAll<HTMLElement>(cells)) {
       const title = cell.querySelector('.panel header')?.textContent?.trim() || cell.dataset.widget
       // Boxes that cut their content: the cell, and every element inside that hides overflow.
       const clipOf = (el: Element): Element | null => {
@@ -84,7 +84,7 @@ function problemsOf(page: Page): Promise<string[]> {
         }
     }
     return [...found]
-  })
+  }, cells)
 }
 
 // French, and German: the longest texts of the six languages.
@@ -235,5 +235,169 @@ test('the dashboard speaks the six languages, chosen in the settings', async ({ 
     }
   } finally {
     await request.put('/api/settings/language', { headers, data: { language: null } })
+  }
+})
+
+test('the Session widget shows whole at tablet and monitor sizes', async ({ browser, page, request, baseURL }) => {
+  test.setTimeout(180_000)
+  const all = ['shard', 'localTime', 'universeTime', 'ping', 'fps', 'serverFps', 'vram']
+  const screen = {
+    schemaVersion: 1,
+    id: 'on-foot',
+    name: 'Session',
+    view: 'on_foot',
+    grid: { columns: 12, rows: 8 },
+    widgets: [
+      { type: 'session', x: 0, y: 0, w: 12, h: 1, entries: all },
+      { type: 'session', x: 0, y: 1, w: 4, h: 1 },
+      { type: 'session', x: 4, y: 1, w: 3, h: 1, title: 'Session' },
+      { type: 'session', x: 7, y: 1, w: 2, h: 1, entries: ['localTime'] },
+      { type: 'session', x: 9, y: 1, w: 3, h: 2, title: 'Session', entries: all },
+      { type: 'session', x: 0, y: 2, w: 3, h: 1, entries: all },
+    ],
+  }
+  const saved = await request.put('/api/screens/on-foot', { data: screen, headers: { Origin: baseURL! } })
+  expect(saved.ok(), await saved.text()).toBe(true)
+  try {
+    // The demo sends the shard from its start: wait for it, the longest text.
+    await page.goto('/')
+    await expect(page.locator('[data-item="sd.shard"] .sd-num')).not.toHaveText('—', { timeout: 30_000 })
+    const problems: string[] = []
+    for (const size of SIZES) {
+      const context = await browser.newContext({ baseURL, locale: 'fr-FR', viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale ?? 1 })
+      const tab = await context.newPage()
+      await tab.goto('/')
+      await tab.keyboard.press('1')
+      await expect(tab.getByTestId('session-line')).toHaveCount(6)
+      await expect(tab.locator('[data-item="shard"] .sd-num').first()).not.toHaveText('—')
+      for (const what of await problemsOf(tab)) problems.push(`${size.name} : ${what}`)
+      if (process.env.CAPTURE_DIR) await tab.screenshot({ path: join(process.env.CAPTURE_DIR, `session-${size.name}.png`) })
+      await context.close()
+    }
+    expect(problems, 'session widgets cut off').toEqual([])
+  } finally {
+    await request.delete('/api/screens/on-foot', { headers: { Origin: baseURL! } })
+  }
+})
+
+test('widgets with several data show whole at tablet and monitor sizes', async ({ browser, request, baseURL }) => {
+  test.setTimeout(180_000)
+  const screen = {
+    schemaVersion: 1,
+    id: 'pilot',
+    name: 'Plusieurs données',
+    view: 'pilot',
+    grid: { columns: 12, rows: 8 },
+    widgets: [
+      { type: 'readout', x: 0, y: 0, w: 4, h: 1, title: 'Vol', field: 'speed', more: [{ field: 'alt' }, { field: 'vsi' }] },
+      { type: 'readout', x: 4, y: 0, w: 2, h: 3, title: 'Vol', field: 'speed', more: [{ field: 'alt' }, { field: 'heading' }], direction: 'vertical' },
+      { type: 'bar', x: 6, y: 0, w: 3, h: 2, title: 'Défense', field: 'shields', more: [{ field: 'hull' }], direction: 'vertical' },
+      { type: 'bar', x: 9, y: 0, w: 3, h: 2, title: 'Carburant', field: 'h2_fuel', more: [{ field: 'qt_fuel' }] },
+      { type: 'ring', x: 0, y: 1, w: 4, h: 2, title: 'Défense', field: 'shields', more: [{ field: 'hull' }] },
+      { type: 'curve', x: 6, y: 2, w: 6, h: 2, title: 'Vol', field: 'speed', more: [{ field: 'alt' }, { field: 'vsi' }] },
+      { type: 'vitals', x: 0, y: 3, w: 2, h: 4, items: [{ field: 'health' }, { field: 'oxygen' }, { field: 'body_temp', min: 30, max: 42 }], direction: 'vertical' },
+      { type: 'readout', x: 2, y: 3, w: 4, h: 1, title: 'Sans en-tête', hideHeader: true, field: 'speed', more: [{ field: 'alt' }] },
+    ],
+  }
+  const saved = await request.put('/api/screens/pilot', { data: screen, headers: { Origin: baseURL! } })
+  expect(saved.ok(), await saved.text()).toBe(true)
+  try {
+    const problems: string[] = []
+    for (const size of SIZES) {
+      const context = await browser.newContext({ baseURL, locale: 'fr-FR', viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale ?? 1 })
+      const tab = await context.newPage()
+      await tab.goto('/')
+      await tab.keyboard.press('2')
+      await expect(tab.locator('.multi').first()).toBeVisible()
+      await tab.waitForTimeout(600)
+      for (const what of await problemsOf(tab)) problems.push(`${size.name} : ${what}`)
+      if (process.env.CAPTURE_DIR) await tab.screenshot({ path: join(process.env.CAPTURE_DIR, `multi-${size.name}.png`) })
+      await context.close()
+    }
+    expect(problems, 'widgets with several data cut off').toEqual([])
+  } finally {
+    await request.delete('/api/screens/pilot', { headers: { Origin: baseURL! } })
+  }
+})
+
+test('a big amount in aUEC shows whole, with its separators', async ({ browser, request, baseURL }) => {
+  test.setTimeout(180_000)
+  const screen = {
+    schemaVersion: 1,
+    id: 'on-foot',
+    name: 'Argent',
+    view: 'on_foot',
+    grid: { columns: 12, rows: 8 },
+    widgets: [
+      { type: 'readout', x: 0, y: 0, w: 2, h: 1, title: 'Solde', field: 'uec' },
+      { type: 'readout', x: 2, y: 0, w: 4, h: 1, title: 'Solde', field: 'uec', more: [{ field: 'health' }] },
+      { type: 'readout', x: 6, y: 0, w: 2, h: 2, field: 'uec', more: [{ field: 'oxygen' }], direction: 'vertical' },
+      { type: 'pilot', x: 8, y: 0, w: 3, h: 2 },
+    ],
+  }
+  const saved = await request.put('/api/screens/on-foot', { data: screen, headers: { Origin: baseURL! } })
+  expect(saved.ok(), await saved.text()).toBe(true)
+  try {
+    const problems: string[] = []
+    for (const size of SIZES) {
+      const context = await browser.newContext({ baseURL, locale: 'fr-FR', viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale ?? 1 })
+      const tab = await context.newPage()
+      await tab.goto('/')
+      await tab.keyboard.press('1')
+      await expect(tab.getByText(/123\u202F456\u202F789/).first()).toBeVisible()
+      await tab.waitForTimeout(400)
+      for (const what of await problemsOf(tab)) problems.push(`${size.name} : ${what}`)
+      if (process.env.CAPTURE_DIR) await tab.screenshot({ path: join(process.env.CAPTURE_DIR, `auec-${size.name}.png`) })
+      await context.close()
+    }
+    expect(problems, 'amounts cut off').toEqual([])
+  } finally {
+    await request.delete('/api/screens/on-foot', { headers: { Origin: baseURL! } })
+  }
+})
+
+test('the default overlay shows whole on 16:9 and ultrawide game screens', async ({ browser, request, baseURL }) => {
+  test.setTimeout(180_000)
+  const kilian = JSON.parse(readFileSync(new URL('../../schemas/overlay.default.json', import.meta.url), 'utf8'))
+  // Every widget at once, whatever the demo is doing: same places, no context nor condition.
+  for (const item of kilian.items) {
+    item.show = []
+    delete item.widget.when
+  }
+  const saved = await request.put('/api/overlay', { data: kilian, headers: { Origin: baseURL! } })
+  expect(saved.ok(), await saved.text()).toBe(true)
+  try {
+    const problems: string[] = []
+    for (const size of [
+      { name: '1920x1080', width: 1920, height: 1080 },
+      { name: '2560x1440', width: 2560, height: 1440 },
+      { name: '3440x1440', width: 3440, height: 1440 },
+    ]) {
+      const context = await browser.newContext({ baseURL, locale: 'fr-FR', viewport: { width: size.width, height: size.height } })
+      const tab = await context.newPage()
+      await tab.goto('/#/overlay')
+      const items = tab.locator('[data-testid="overlay"] > .item')
+      await expect(items).toHaveCount(5)
+      await expect(tab.locator('[data-item="vram"]')).toContainText('Go')
+      await tab.waitForTimeout(600)
+      // The demo's long shard name and big balance (123 456 789 aUEC): nothing cut off.
+      await expect(tab.locator('[data-item="shard"]')).toContainText('pub_euw1b_13456789_100')
+      await expect(tab.locator('[data-widget="curve"]')).toContainText('123')
+      for (const what of await problemsOf(tab, '[data-testid="overlay"] > .item')) problems.push(`${size.name} : ${what}`)
+      // No widget over another.
+      const boxes = await items.evaluateAll((els) => els.map((el) => ({ type: (el as HTMLElement).dataset.widget, r: el.getBoundingClientRect().toJSON() as DOMRect })))
+      for (let i = 0; i < boxes.length; i++)
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i]!.r
+          const b = boxes[j]!.r
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)
+            problems.push(`${size.name} : ${boxes[i]!.type} sur ${boxes[j]!.type}`)
+        }
+      if (process.env.CAPTURE_DIR) await tab.screenshot({ path: join(process.env.CAPTURE_DIR, `overlay-${size.name}.png`) })
+      await context.close()
+    }
+    expect(problems, 'default overlay cut off or overlapping').toEqual([])
+  } finally {
+    await request.delete('/api/overlay', { headers: { Origin: baseURL! } })
   }
 })

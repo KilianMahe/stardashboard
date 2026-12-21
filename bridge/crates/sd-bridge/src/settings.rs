@@ -32,6 +32,12 @@ pub struct Settings {
     /// (dashboard) or of Windows (icon).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
+    /// The in-game overlay is shown.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub overlay: bool,
+    /// The overlay's global shortcuts; `None`: the default ones.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub overlay_keys: Option<crate::hotkeys::Keys>,
 }
 
 /// A link to a web site, in the dashboard's settings menu. The bridge never opens it: only the
@@ -107,6 +113,12 @@ pub struct Public {
     /// The language; `None`: automatic.
     #[serde(default)]
     pub language: Option<String>,
+    /// The in-game overlay is shown; left out by a dashboard that does not change it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overlay: Option<bool>,
+    /// The overlay's global shortcuts; left out by a dashboard that does not change them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overlay_keys: Option<crate::hotkeys::Keys>,
 }
 
 /// The default port of the dashboard.
@@ -122,6 +134,8 @@ impl Settings {
             passphrase_saved: self.passphrase.is_some(),
             links: Some(self.links.clone().unwrap_or_else(default_links)),
             language: self.language.clone(),
+            overlay: Some(self.overlay),
+            overlay_keys: Some(self.keys()),
         }
     }
 
@@ -151,6 +165,9 @@ impl Settings {
         if let Some(error) = language_error(public.language.as_deref()) {
             errors.push(error);
         }
+        if let Some(keys) = &public.overlay_keys {
+            errors.extend(keys.errors());
+        }
         if !errors.is_empty() {
             return Err(errors);
         }
@@ -168,7 +185,23 @@ impl Settings {
         self.lan = public.lan;
         self.screens = public.screens.clone();
         self.language.clone_from(&public.language);
+        if let Some(overlay) = public.overlay {
+            self.overlay = overlay;
+        }
+        if let Some(keys) = &public.overlay_keys {
+            let keys = crate::hotkeys::Keys {
+                toggle: keys.toggle.trim().to_owned(),
+                edit: keys.edit.trim().to_owned(),
+            };
+            self.overlay_keys = (keys != crate::hotkeys::Keys::default()).then_some(keys);
+        }
         Ok(())
+    }
+
+    /// The overlay's shortcuts: the player's, or the default ones.
+    #[must_use]
+    pub fn keys(&self) -> crate::hotkeys::Keys {
+        self.overlay_keys.clone().unwrap_or_default()
     }
 
     /// Changes only the language (`None`: automatic).
@@ -281,6 +314,12 @@ impl SettingsStore {
     #[must_use]
     pub fn public(&self) -> Public {
         self.lock().public()
+    }
+
+    /// The overlay's shortcuts now.
+    #[must_use]
+    pub fn keys(&self) -> crate::hotkeys::Keys {
+        self.lock().keys()
     }
 
     /// Whether the saved port or local network option differ from the running ones.
@@ -449,6 +488,8 @@ mod tests {
                 passphrase_saved: true,
                 links: None,
                 language: None,
+                overlay: None,
+                overlay_keys: None,
             })
             .unwrap();
         assert_eq!(
@@ -470,6 +511,8 @@ mod tests {
             passphrase_saved: false,
             links: None,
             language: None,
+            overlay: None,
+            overlay_keys: None,
         };
         assert_eq!(settings.update(&bad).unwrap_err().len(), 3);
         let dir = tempfile::tempdir().unwrap();
@@ -478,6 +521,53 @@ mod tests {
             SettingsFile::new(dir.path().join("settings.json")).load(),
             Settings::default()
         );
+    }
+
+    #[test]
+    fn keeps_the_overlay_unless_told() {
+        let mut settings = Settings::default();
+        let mut public = settings.public();
+        public.overlay = Some(true);
+        settings.update(&public).unwrap();
+        assert!(settings.overlay);
+        public.overlay = None;
+        settings.update(&public).unwrap();
+        assert!(
+            settings.overlay,
+            "a dashboard that leaves it out does not change it"
+        );
+        assert!(
+            serde_json::to_string(&settings)
+                .unwrap()
+                .contains(r#""overlay":true"#)
+        );
+    }
+
+    #[test]
+    fn keeps_the_overlay_shortcuts() {
+        let mut settings = Settings::default();
+        let mut public = settings.public();
+        assert_eq!(public.overlay_keys, Some(crate::hotkeys::Keys::default()));
+        public.overlay_keys = Some(crate::hotkeys::Keys {
+            toggle: " Alt+O ".to_owned(),
+            edit: "Ctrl+Shift+F11".to_owned(),
+        });
+        settings.update(&public).unwrap();
+        assert_eq!(settings.keys().toggle, "Alt+O");
+        public.overlay_keys = None;
+        settings.update(&public).unwrap();
+        assert_eq!(settings.keys().toggle, "Alt+O", "left out: unchanged");
+        public.overlay_keys = Some(crate::hotkeys::Keys::default());
+        settings.update(&public).unwrap();
+        assert_eq!(
+            settings.overlay_keys, None,
+            "the default ones are not written"
+        );
+        public.overlay_keys = Some(crate::hotkeys::Keys {
+            toggle: "O".to_owned(),
+            edit: "O".to_owned(),
+        });
+        assert!(settings.update(&public).is_err());
     }
 
     #[test]
@@ -491,6 +581,8 @@ mod tests {
                 passphrase_saved: false,
                 links: None,
                 language: None,
+                overlay: None,
+                overlay_keys: None,
             })
             .unwrap();
         assert_eq!(
@@ -510,6 +602,8 @@ mod tests {
             passphrase_saved: false,
             links: Some(links),
             language: None,
+            overlay: None,
+            overlay_keys: None,
         };
         let link = |name: &str, url: &str| Link {
             name: name.to_owned(),

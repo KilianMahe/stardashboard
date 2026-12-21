@@ -205,6 +205,24 @@
                   "zap"
                 ]
               },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
+              },
               "items": {
                 "minItems": 1,
                 "maxItems": 6,
@@ -333,6 +351,13 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "horizontal",
+                  "vertical"
+                ]
               }
             },
             "required": [
@@ -455,6 +480,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -576,6 +619,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -697,6 +758,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -818,6 +897,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -939,6 +1036,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -1060,6 +1175,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -1181,6 +1314,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -1302,6 +1453,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -1423,6 +1592,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -1544,6 +1731,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -1665,6 +1870,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -1786,6 +2009,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -1907,6 +2148,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -2029,6 +2288,24 @@
                   "zap"
                 ]
               },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
+              },
               "field": {
                 "type": "string",
                 "maxLength": 64
@@ -2150,6 +2427,71 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "more": {
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "low": {
+                      "type": "object",
+                      "properties": {
+                        "warning": {
+                          "type": "number"
+                        },
+                        "danger": {
+                          "type": "number"
+                        },
+                        "critical": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "high": {
+                      "type": "object",
+                      "properties": {
+                        "warning": {
+                          "type": "number"
+                        },
+                        "danger": {
+                          "type": "number"
+                        },
+                        "critical": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "horizontal",
+                  "vertical"
+                ]
               }
             },
             "required": [
@@ -2273,6 +2615,24 @@
                   "zap"
                 ]
               },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
+              },
               "field": {
                 "type": "string",
                 "maxLength": 64
@@ -2324,6 +2684,71 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "more": {
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "low": {
+                      "type": "object",
+                      "properties": {
+                        "warning": {
+                          "type": "number"
+                        },
+                        "danger": {
+                          "type": "number"
+                        },
+                        "critical": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "high": {
+                      "type": "object",
+                      "properties": {
+                        "warning": {
+                          "type": "number"
+                        },
+                        "danger": {
+                          "type": "number"
+                        },
+                        "critical": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "horizontal",
+                  "vertical"
+                ]
               }
             },
             "required": [
@@ -2447,6 +2872,24 @@
                   "zap"
                 ]
               },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
+              },
               "field": {
                 "type": "string",
                 "maxLength": 64
@@ -2496,6 +2939,71 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "more": {
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "low": {
+                      "type": "object",
+                      "properties": {
+                        "warning": {
+                          "type": "number"
+                        },
+                        "danger": {
+                          "type": "number"
+                        },
+                        "critical": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "high": {
+                      "type": "object",
+                      "properties": {
+                        "warning": {
+                          "type": "number"
+                        },
+                        "danger": {
+                          "type": "number"
+                        },
+                        "critical": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "horizontal",
+                  "vertical"
+                ]
               }
             },
             "required": [
@@ -2618,6 +3126,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               },
               "field": {
                 "type": "string",
@@ -2770,6 +3296,24 @@
                   "zap"
                 ]
               },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
+              },
               "field": {
                 "type": "string",
                 "maxLength": 64
@@ -2894,6 +3438,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               },
               "field": {
                 "type": "string",
@@ -3024,6 +3586,24 @@
                   "zap"
                 ]
               },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
+              },
               "range": {
                 "type": "number",
                 "exclusiveMinimum": 0
@@ -3148,6 +3728,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               },
               "preset": {
                 "type": "string",
@@ -3289,6 +3887,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -3410,6 +4026,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -3531,6 +4165,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -3652,6 +4304,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -3773,6 +4443,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               }
             },
             "required": [
@@ -3895,6 +4583,24 @@
                   "zap"
                 ]
               },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
+              },
               "field": {
                 "type": "string",
                 "maxLength": 64
@@ -3923,6 +4629,37 @@
                   "warn",
                   "danger"
                 ]
+              },
+              "more": {
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "color": {
+                      "type": "string",
+                      "enum": [
+                        "accent",
+                        "ok",
+                        "warn",
+                        "danger"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
               }
             },
             "required": [
@@ -3932,6 +4669,162 @@
               "w",
               "h",
               "field"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "session"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23
+              },
+              "w": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "h": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "accent",
+                  "ok",
+                  "warn",
+                  "danger"
+                ]
+              },
+              "icon": {
+                "type": "string",
+                "enum": [
+                  "activity",
+                  "arrow-down-to-line",
+                  "arrow-up-down",
+                  "armchair",
+                  "battery",
+                  "bell",
+                  "bomb",
+                  "clock",
+                  "coins",
+                  "compass",
+                  "cpu",
+                  "crosshair",
+                  "door-open",
+                  "droplet",
+                  "droplets",
+                  "fan",
+                  "flame",
+                  "fuel",
+                  "gauge",
+                  "globe",
+                  "glass-water",
+                  "heart-pulse",
+                  "hourglass",
+                  "landmark",
+                  "layers",
+                  "lightbulb",
+                  "list",
+                  "lock",
+                  "map-pin",
+                  "monitor",
+                  "mountain",
+                  "move-vertical",
+                  "navigation",
+                  "orbit",
+                  "pickaxe",
+                  "pill",
+                  "plane-landing",
+                  "plane",
+                  "power",
+                  "radar",
+                  "radiation",
+                  "rocket",
+                  "satellite",
+                  "scroll-text",
+                  "server",
+                  "shield",
+                  "shield-half",
+                  "shrink",
+                  "signal",
+                  "siren",
+                  "snowflake",
+                  "sparkles",
+                  "swords",
+                  "target",
+                  "thermometer",
+                  "timer",
+                  "user",
+                  "users",
+                  "utensils",
+                  "wallet",
+                  "weight",
+                  "wifi",
+                  "wind",
+                  "wrench",
+                  "zap"
+                ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
+              },
+              "entries": {
+                "minItems": 1,
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "shard",
+                    "localTime",
+                    "universeTime",
+                    "ping",
+                    "fps",
+                    "serverFps",
+                    "vram"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "x",
+              "y",
+              "w",
+              "h"
             ],
             "additionalProperties": false
           },
@@ -4045,6 +4938,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               },
               "fields": {
                 "minItems": 1,
@@ -4191,6 +5102,24 @@
                   "wrench",
                   "zap"
                 ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "quantum",
+                    "on_foot",
+                    "pilot",
+                    "crew",
+                    "mining"
+                  ]
+                }
               },
               "buttons": {
                 "minItems": 1,

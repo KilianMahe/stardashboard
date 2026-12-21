@@ -91,3 +91,98 @@ describe('screens', () => {
     expect(readFileSync(path, 'utf8').replace(/\r\n/g, '\n')).toBe(json)
   })
 })
+
+describe('session widget', () => {
+  const screen = (widget: object) => ({ ...base, widgets: [{ type: 'session', x: 0, y: 0, w: 4, h: 1, ...widget }] })
+  it('accepts a choice of entries, or none for the default set', () => {
+    expect(parseScreen(screen({})).ok).toBe(true)
+    expect(parseScreen(screen({ entries: ['localTime', 'shard'] })).ok).toBe(true)
+  })
+
+  it('refuses an unknown, repeated or empty list of entries', () => {
+    expect(parseScreen(screen({ entries: ['weather'] })).ok).toBe(false)
+    expect(parseScreen(screen({ entries: ['ping', 'ping'] })).ok).toBe(false)
+    expect(parseScreen(screen({ entries: [] })).ok).toBe(false)
+  })
+
+  it('draws the entries in their order, with a hint when the debug telemetry is off', () => {
+    const parsed = parseScreen(screen({ entries: ['localTime', 'ping'] }))
+    if (!parsed.ok) throw new Error(parsed.errors.join())
+    const fields = { 'sd.local_time': { value: 545, text: '09:05' } }
+    const { body } = render(ScreenView, { props: { screen: parsed.screen, fields, port: { trigger: async () => 'ok', canTrigger: () => false } as never } })
+    expect(body.indexOf('data-item="localTime"')).toBeLessThan(body.indexOf('data-item="ping"'))
+    expect(body).toContain('09:05')
+    expect(body).toContain('Game Telemetry Debug Info')
+  })
+})
+
+describe('panel header', () => {
+  const port = { trigger: async () => 'ok', canTrigger: () => false } as never
+  const draw = (widget: object) => {
+    const parsed = parseScreen({ ...base, widgets: [{ type: 'readout', x: 0, y: 0, w: 1, h: 1, field: 'speed', ...widget }] })
+    if (!parsed.ok) throw new Error(parsed.errors.join())
+    return render(ScreenView, { props: { screen: parsed.screen, fields: {}, port } }).body
+  }
+
+  it('shows the title line, or hides it on request and keeps the frame', () => {
+    expect(draw({ title: 'Vitesse' })).toContain('<header')
+    const hidden = draw({ title: 'Vitesse', hideHeader: true })
+    expect(hidden).toContain('class="panel')
+    expect(hidden).not.toContain('<header')
+  })
+
+  it('takes no room for an empty title line', async () => {
+    const { default: Panel } = await import('../ui/Panel.svelte')
+    const { createRawSnippet } = await import('svelte')
+    const children = createRawSnippet(() => ({ render: () => '<p>x</p>' }))
+    expect(render(Panel, { props: { title: '', children } }).body).not.toContain('<header')
+    expect(render(Panel, { props: { title: 'Bouclier', children } }).body).toContain('<header')
+  })
+})
+
+describe('display condition', () => {
+  const port = { trigger: async () => 'ok', canTrigger: () => false } as never
+  it('keeps the place of a hidden widget empty', () => {
+    const parsed = parseScreen({ ...base, widgets: [{ type: 'readout', x: 0, y: 0, w: 1, h: 1, title: 'Saut', field: 'qt_eta', when: ['quantum'] }] })
+    if (!parsed.ok) throw new Error(parsed.errors.join())
+    const out = render(ScreenView, { props: { screen: parsed.screen, fields: {}, port } }).body
+    expect(out).toContain('data-hidden="true"')
+    expect(out).not.toContain('Saut')
+    const jump = { qt_state: { value: { ordinal: 4, name: 'TRAVELING' }, text: 'TRAVELING' } }
+    expect(render(ScreenView, { props: { screen: parsed.screen, fields: jump, port } }).body).toContain('Saut')
+  })
+
+  it('refuses an unknown or repeated condition', () => {
+    const w = (when: unknown) => parseScreen({ ...base, widgets: [{ type: 'readout', x: 0, y: 0, w: 1, h: 1, field: 'speed', when }] }).ok
+    expect(w(['quantum', 'pilot'])).toBe(true)
+    expect(w(['weather'])).toBe(false)
+    expect(w(['quantum', 'quantum'])).toBe(false)
+  })
+})
+
+describe('several data in one widget', () => {
+  const port = { trigger: async () => 'ok', canTrigger: () => false } as never
+  const screen = (widget: object) => ({ ...base, widgets: [{ x: 0, y: 0, w: 2, h: 2, ...widget }] })
+
+  it('keeps the screens made before: one field, no `more`', () => {
+    expect(parseScreen(screen({ type: 'readout', field: 'speed' })).ok).toBe(true)
+  })
+
+  it('accepts up to 6 data (4 curves), side by side or one above the other', () => {
+    const more = (n: number) => Array.from({ length: n }, () => ({ field: 'alt' }))
+    expect(parseScreen(screen({ type: 'readout', field: 'speed', more: more(5), direction: 'vertical' })).ok).toBe(true)
+    expect(parseScreen(screen({ type: 'readout', field: 'speed', more: more(6) })).ok).toBe(false)
+    expect(parseScreen(screen({ type: 'curve', field: 'speed', more: more(3) })).ok).toBe(true)
+    expect(parseScreen(screen({ type: 'curve', field: 'speed', more: more(4) })).ok).toBe(false)
+    expect(parseScreen(screen({ type: 'vitals', items: [{ field: 'health' }], direction: 'vertical' })).ok).toBe(true)
+    expect(parseScreen(screen({ type: 'bar', field: 'hull', more: [{ field: 'nope' }] })).ok).toBe(false)
+  })
+
+  it('draws every datum in its order', () => {
+    const parsed = parseScreen(screen({ type: 'bar', field: 'shields', more: [{ field: 'hull', label: 'Coque' }], direction: 'vertical' }))
+    if (!parsed.ok) throw new Error(parsed.errors.join())
+    const out = render(ScreenView, { props: { screen: parsed.screen, fields: {}, port } }).body
+    expect(out).toContain('data-direction="vertical"')
+    expect(out.indexOf('Coque')).toBeGreaterThan(0)
+  })
+})

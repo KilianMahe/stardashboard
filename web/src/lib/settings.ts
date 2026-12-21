@@ -1,6 +1,7 @@
 // The player's settings, kept by the local bridge (`/api/settings`).
 
 import { t, type Lang } from './i18n/index.svelte'
+import type { OverlayKeys } from './overlay/keys'
 import type { ViewId } from './views.svelte'
 
 /** A link to a web site, opened in a new tab. */
@@ -38,6 +39,14 @@ export interface Settings {
   links: Link[]
   /** The language of the dashboard; `null`: that of the browser. */
   language: Lang | null
+  /** The in-game overlay is shown. */
+  overlay?: boolean
+  /** Why the overlay could not open (no WebView2 Runtime…), if it could not. */
+  overlayError?: string | null
+  /** The overlay's global shortcuts. */
+  overlayKeys?: OverlayKeys
+  /** Whether Windows took each shortcut: `null` when it did, or why not; `null` with no shortcuts here. */
+  overlayKeysStatus?: { toggle: string | null; edit: string | null } | null
 }
 
 export type Answer<T> = { ok: true; value: T } | { ok: false; error: string }
@@ -70,11 +79,11 @@ export function loadSettings(fetcher: Fetch = browserFetch): Promise<Answer<Sett
 }
 
 export function saveSettings(
-  settings: Pick<Settings, 'port' | 'lan' | 'screens' | 'language'> & { links?: Link[] },
+  settings: Pick<Settings, 'port' | 'lan' | 'screens' | 'language'> & { links?: Link[]; overlay?: boolean; overlayKeys?: OverlayKeys },
   fetcher: Fetch = browserFetch,
 ): Promise<Answer<Settings>> {
   // The language goes along every time: the bridge would set it back to automatic otherwise.
-  const body = { port: settings.port, lan: settings.lan, screens: settings.screens, links: settings.links, language: settings.language }
+  const body = { port: settings.port, lan: settings.lan, screens: settings.screens, links: settings.links, language: settings.language, overlay: settings.overlay, overlayKeys: settings.overlayKeys }
   return call<Settings>('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, fetcher)
 }
 

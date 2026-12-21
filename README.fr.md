@@ -34,6 +34,23 @@ machine, et adapte son affichage à ce que vous faites.
 - **Éditeur d'écrans** (menu ☰ en haut à droite, « Éditeur ») : ajoutez, déplacez et réglez les widgets,
   personnalisez une copie des écrans par défaut. Vos écrans sont enregistrés dans
   `%APPDATA%\StarDashboard\screens` et ne sont jamais écrasés par une mise à jour.
+- **Des widgets à votre goût**, sur les écrans comme dans l'overlay : une ligne **Session** (shard,
+  ping, images par seconde du client et du serveur, mémoire vidéo du jeu, heure de l'univers et du
+  PC, chacune au choix et dans l'ordre voulu) ; plusieurs données dans un widget (valeurs, jauges,
+  courbes), côte à côte ou les unes sous les autres ; un en-tête masquable ; et des widgets affichés
+  seulement pendant un saut quantique ou dans certains contextes.
+- **Overlay en jeu** (Windows, jeu en mode **fenêtré sans bordure**) : des widgets de votre choix
+  par-dessus le jeu, chacun affiché à pied, en pilote, en tourelle ou en minage, comme vous le
+  décidez. Lecture seule, transparent aux clics : c'est une fenêtre transparente à part, rien n'est
+  injecté dans le jeu. Il se masque au menu principal du jeu (vérifié en jeu), et aussi pendant les
+  chargements, d'après l'état de session de la télémétrie. Tout se règle dans le
+  tableau de bord (menu ☰, « Éditeur », onglet « Overlay en jeu ») : widgets, emplacements et tailles
+  à la souris, opacité, échelle, contextes, widgets avec ou sans fond, raccourcis (`Ctrl+Shift+F10`
+  affiche ou masque, `Ctrl+Shift+F11` déplace les widgets sur le jeu), import et export, et un outil
+  pour mesurer son effet sur les FPS du jeu sur votre PC (cet effet n'a pas encore été mesuré par le
+  projet). Le menu de l'icône l'affiche ou le masque. Il est désactivé tant que vous ne l'activez
+  pas ; une disposition prête à l'emploi est fournie (solde, boucliers et coque, carburants, ligne
+  Session, carte de saut quantique).
 - **Vos données restent chez vous** : le pont n'écoute que sur `127.0.0.1` et n'envoie rien vers
   aucun serveur ([confidentialité](docs/confidentialite.md)).
 
@@ -110,6 +127,7 @@ Au démarrage, `--port` et `--lan` passent avant les réglages.
 | `--game-addr <adresse>` | Adresse du service de télémétrie du jeu (`127.0.0.1:2942` par défaut).                    |
 | `--screens-dir <dossier>` | Dossier de vos écrans personnels (`%APPDATA%\StarDashboard\screens` par défaut). |
 | `--settings <fichier>` | Fichier des réglages (`%APPDATA%\StarDashboard\settings.json` par défaut). |
+| `--overlay` | Affiche l'overlay en jeu au démarrage (aussi réglable dans le tableau de bord). |
 | `--console` | Affiche les journaux dans une console. Sans cette option, l'application ne montre pas de console ; ses journaux sont toujours écrits dans `%LOCALAPPDATA%\StarDashboard\logs` (un fichier par jour, 14 jours gardés). |
 | `--game-dir <dossier>` | Dossier d'installation de Star Citizen, s'il n'est pas à l'emplacement par défaut.  |
 

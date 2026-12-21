@@ -55,3 +55,22 @@ describe('value helpers', () => {
     expect(text({ value: 1, text: '1 G' })).toBe('1 G')
   })
 })
+
+describe('session fields', () => {
+  it('offers the shard, the universe time and the PC time like the game fields', async () => {
+    const { FIELDS, fieldDef, isFieldId } = await import('./catalog')
+    for (const id of ['sd.shard', 'sd.universe_time', 'sd.local_time']) {
+      expect(isFieldId(id)).toBe(true)
+      expect(fieldDef(id)?.shape).toBe('string')
+      expect(FIELDS.some((def) => def.id === id)).toBe(true)
+    }
+    expect(fieldDef('sd.local_time')?.longLabel).toBeTruthy()
+  })
+
+  it('gives the PC time in the format of the language', async () => {
+    const { localTimeField } = await import('./catalog')
+    const now = new Date(2026, 11, 21, 9, 5, 30)
+    expect(localTimeField(now, 'fr-FR')).toEqual({ value: 9 * 60 + 5, text: '09:05' })
+    expect(localTimeField(new Date(2026, 11, 21, 21, 40), 'en-GB').text).toBe('21:40')
+  })
+})

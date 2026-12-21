@@ -51,7 +51,7 @@
           <a
             role="menuitem"
             href={item.href}
-            aria-current={item.page === page ? 'page' : undefined}
+            aria-current={item.page === page || (item.page === 'editor' && page === 'overlayEditor') ? 'page' : undefined}
             onclick={close}
           >
             <span class="label">{t(item.label)}</span>

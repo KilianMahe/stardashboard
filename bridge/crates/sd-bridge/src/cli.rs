@@ -57,6 +57,11 @@ pub struct Cli {
     #[arg(long, hide = true)]
     pub autostart: bool,
 
+    /// Shows the in-game overlay at start: a transparent, click-through window over the game's
+    /// screen, read only. Star Citizen must run in borderless windowed mode.
+    #[arg(long)]
+    pub overlay: bool,
+
     /// The settings file (default: %APPDATA%\StarDashboard\settings.json).
     #[arg(long, value_name = "FILE")]
     pub settings: Option<PathBuf>,

@@ -104,3 +104,49 @@ test('without a wake lock (a tablet in http://), a moving video covers the windo
   await page.keyboard.press('f')
   await expect(page.locator('video[data-keep-awake]')).toHaveCount(0)
 })
+
+test('the StarDash logo leads back to the dashboard from every page, on its last screen', async ({ page }) => {
+  await page.goto('/')
+  await page.keyboard.press('2')
+  const pilot = page.locator('[aria-current="page"]', { hasText: 'Pilote' })
+  await expect(pilot).toBeVisible()
+  const logo = page.getByRole('link', { name: 'StarDash : retour au tableau de bord' })
+  for (const hash of ['#/editor', '#/editor/overlay', '#/settings', '#/debug', '#/dev/widgets']) {
+    await page.goto(`/${hash}`)
+    await logo.click()
+    await expect(page).toHaveURL(/#\/$/)
+    await expect(pilot).toBeVisible()
+  }
+  // From the keyboard too.
+  await page.goto('/#/settings')
+  await logo.focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/#\/$/)
+  // A touch target of 44 px (before the page zoom that fits the window).
+  expect(await logo.evaluate((e) => getComputedStyle(e).minHeight)).toBe('44px')
+})
+
+test('the logo asks before losing unsaved changes of an editor', async ({ page }) => {
+  await page.goto('/#/editor/overlay')
+  await page.getByTestId('overlay-background').uncheck()
+  await expect(page.getByTestId('overlay-status')).toContainText('Modifié')
+  const logo = page.getByTestId('home-link')
+  await logo.click()
+  const ask = page.getByTestId('leave-confirm')
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Rester' }).click()
+  await expect(page).toHaveURL(/#\/editor\/overlay$/)
+  await expect(page.getByTestId('overlay-status')).toContainText('Modifié')
+  await logo.click()
+  await ask.getByRole('button', { name: 'Quitter sans enregistrer' }).click()
+  await expect(page).toHaveURL(/#\/$/)
+  // Nothing changed: no question.
+  await page.goto('/#/editor')
+  await logo.click()
+  await expect(page).toHaveURL(/#\/$/)
+})
+
+test('the overlay window has no link back', async ({ page }) => {
+  await page.goto('/#/overlay')
+  await expect(page.getByTestId('home-link')).toHaveCount(0)
+})

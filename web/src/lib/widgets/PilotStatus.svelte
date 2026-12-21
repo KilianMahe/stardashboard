@@ -2,6 +2,7 @@
   import { type Key, t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
+  import { AUEC_UNIT } from '../money'
   import type { IconName } from '../ui/icons'
   import { type ReadingOptions, reading } from './reading'
   import { toneColor } from './tone'
@@ -52,7 +53,7 @@
       {/if}
       <div class="balance" title={t('widgets.pilot.balance')}>
       <Icon name="wallet" size={14} />
-      <span class="sd-num" data-field="uec">{balance.display}</span>{#if balance.present}<small>{balance.unit || 'aUEC'}</small>{/if}
+      <span class="sd-num" data-field="uec">{balance.display}</span>{#if balance.present}<small>{balance.unit || AUEC_UNIT}</small>{/if}
       </div>
     </div>
   </div>
