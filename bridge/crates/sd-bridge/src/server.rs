@@ -5,11 +5,12 @@ use std::net::SocketAddr;
 
 use axum::Router;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
+use axum::extract::{DefaultBodyLimit, Path};
 use axum::extract::{Request, State};
 use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::middleware::{self, Next};
 use axum::response::{Html, IntoResponse, Json, Response};
-use axum::routing::get;
+use axum::routing::{get, put};
 use std::time::Duration;
 
 use sd_core::protocol::{BridgeStatus, ClientMessage, MIN_TRIGGER_GAP_MS, ServerMessage};
@@ -19,6 +20,7 @@ use tokio::sync::mpsc;
 use tokio::time::Instant;
 
 use crate::hub::Hub;
+use crate::screens::{self, StoreError};
 
 /// The built web app (`web/dist`), embedded in release builds and read from disk in debug
 /// builds. Empty when the web app was not built: the bridge then serves a placeholder page.
@@ -36,6 +38,24 @@ pub fn router(state: AppState) -> Router {
         .route("/api/status", get(api_status))
         .route("/status", get(status_page))
         .route("/ws", get(ws_upgrade))
+        .route(
+            "/api/passphrase",
+            axum::routing::post(set_passphrase).layer(DefaultBodyLimit::max(1024)),
+        )
+        .route(
+            "/api/settings",
+            get(get_settings)
+                .put(put_settings)
+                .layer(DefaultBodyLimit::max(4096)),
+        )
+        .route("/api/restart", axum::routing::post(restart))
+        .route("/api/screens", get(list_screens))
+        .route(
+            "/api/screens/{id}",
+            put(put_screen)
+                .delete(delete_screen)
+                .layer(DefaultBodyLimit::max(screens::MAX_BYTES)),
+        )
         .fallback(get(asset))
         .layer(middleware::from_fn_with_state(state.clone(), guard_host))
         .with_state(state)
@@ -104,6 +124,205 @@ fn same_origin(headers: &HeaderMap) -> bool {
     }
 }
 
+#[derive(serde::Deserialize)]
+struct PassphraseBody {
+    passphrase: String,
+    /// Keep it on this PC (encrypted for this Windows user); otherwise a kept one is forgotten.
+    #[serde(default)]
+    remember: bool,
+}
+
+/// The passphrase typed in the dashboard: checked, then given to the bridge, which restarts to use
+/// it. Only from the dashboard itself. The passphrase is never logged.
+async fn set_passphrase(
+    State(hub): State<AppState>,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    let Some(take) = hub.on_passphrase.clone() else {
+        return errors(
+            StatusCode::CONFLICT,
+            "la passphrase ne se change pas ici (mode démo ou relecture)",
+        );
+    };
+    let Ok(PassphraseBody {
+        passphrase,
+        remember,
+    }) = serde_json::from_slice(&body)
+    else {
+        return errors(StatusCode::BAD_REQUEST, "JSON invalide");
+    };
+    match sc_telemetry_client::Passphrase::parse(&passphrase) {
+        Ok(Some(_)) => {
+            let passphrase = passphrase.trim().to_owned();
+            if let Some(settings) = &hub.settings
+                && let Err(list) = settings.keep_passphrase(remember.then_some(passphrase.as_str()))
+            {
+                return (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(serde_json::json!({ "errors": list })),
+                )
+                    .into_response();
+            }
+            tracing::info!(
+                remember,
+                "telemetry passphrase typed in the dashboard: restarting to use it"
+            );
+            take(passphrase);
+            StatusCode::ACCEPTED.into_response()
+        }
+        Ok(None) => errors(StatusCode::BAD_REQUEST, "passphrase vide"),
+        Err(sc_telemetry_client::PassphraseError::TooLong) => {
+            errors(StatusCode::BAD_REQUEST, "passphrase trop longue")
+        }
+        Err(_) => errors(
+            StatusCode::BAD_REQUEST,
+            "la passphrase ne contient que des lettres, chiffres et signes ASCII",
+        ),
+    }
+}
+
+/// The settings, and whether a restart is needed to apply them.
+fn settings_answer(store: &crate::settings::SettingsStore) -> Response {
+    let mut body = serde_json::to_value(store.public()).unwrap_or_default();
+    body["restartNeeded"] = store.restart_needed().into();
+    Json(body).into_response()
+}
+
+async fn get_settings(State(hub): State<AppState>) -> Response {
+    match &hub.settings {
+        Some(store) => settings_answer(store),
+        None => errors(StatusCode::SERVICE_UNAVAILABLE, "réglages indisponibles"),
+    }
+}
+
+/// Saves the settings. Only from the dashboard itself.
+async fn put_settings(
+    State(hub): State<AppState>,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    let Some(store) = hub.settings.clone() else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "réglages indisponibles");
+    };
+    let Ok(public) = serde_json::from_slice::<crate::settings::Public>(&body) else {
+        return errors(StatusCode::BAD_REQUEST, "réglages invalides");
+    };
+    match store.change(|settings| settings.update(&public)) {
+        Ok(()) => settings_answer(&store),
+        Err(list) => (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "errors": list })),
+        )
+            .into_response(),
+    }
+}
+
+/// Restarts the bridge to apply the settings. Answers the port it comes back on.
+async fn restart(State(hub): State<AppState>, headers: HeaderMap) -> Response {
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    let (Some(store), Some(restart)) = (hub.settings.clone(), hub.on_restart.clone()) else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "redémarrage indisponible");
+    };
+    tracing::info!("restart asked by the dashboard");
+    restart();
+    (
+        StatusCode::ACCEPTED,
+        Json(serde_json::json!({ "port": store.public().port })),
+    )
+        .into_response()
+}
+
+/// The player's screens, most recently saved first.
+async fn list_screens(State(hub): State<AppState>) -> Response {
+    let Some(store) = hub.screens.clone() else {
+        return no_store();
+    };
+    match store.list() {
+        Ok(list) => Json(list).into_response(),
+        Err(err) => {
+            tracing::error!(dir = %store.dir().display(), "cannot read the screens: {err}");
+            errors(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "dossier des écrans illisible",
+            )
+        }
+    }
+}
+
+/// Saves a screen. Only from the dashboard itself: another web site cannot write here.
+async fn put_screen(
+    State(hub): State<AppState>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    let Some(store) = hub.screens.clone() else {
+        return no_store();
+    };
+    let screen: serde_json::Value = match serde_json::from_slice(&body) {
+        Ok(screen) => screen,
+        Err(_) => return errors(StatusCode::BAD_REQUEST, "JSON invalide"),
+    };
+    store_result(store.put(&id, &screen), &store)
+}
+
+async fn delete_screen(
+    State(hub): State<AppState>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    let Some(store) = hub.screens.clone() else {
+        return no_store();
+    };
+    store_result(store.delete(&id), &store)
+}
+
+fn store_result(result: Result<(), StoreError>, store: &screens::ScreenStore) -> Response {
+    match result {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(StoreError::Invalid(list)) => (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "errors": list })),
+        )
+            .into_response(),
+        Err(StoreError::NotFound) => errors(StatusCode::NOT_FOUND, "écran introuvable"),
+        Err(StoreError::Full) => errors(StatusCode::CONFLICT, "trop d'écrans enregistrés"),
+        Err(StoreError::Io(err)) => {
+            tracing::error!(dir = %store.dir().display(), "cannot write the screens: {err}");
+            errors(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "écriture impossible dans le dossier des écrans",
+            )
+        }
+    }
+}
+
+fn errors(code: StatusCode, message: &str) -> Response {
+    (code, Json(serde_json::json!({ "errors": [message] }))).into_response()
+}
+
+fn no_store() -> Response {
+    errors(
+        StatusCode::SERVICE_UNAVAILABLE,
+        "enregistrement des écrans indisponible",
+    )
+}
+
 async fn api_status(State(hub): State<AppState>) -> Json<BridgeStatus> {
     Json(hub.status.borrow().clone())
 }
@@ -140,6 +359,7 @@ async fn ws_session(mut socket: WebSocket, hub: Hub) {
     let (results_tx, mut results) = mpsc::channel::<ServerMessage>(1);
     let mut last_trigger: Option<Instant> = None;
     let mut in_flight = false;
+    let mut last_viewport: Option<(u32, u32, u32, String)> = None;
     loop {
         tokio::select! {
             Some(result) = results.recv() => {
@@ -173,8 +393,18 @@ async fn ws_session(mut socket: WebSocket, hub: Hub) {
                 Some(Ok(Message::Close(_)) | Err(_)) | None => return,
                 Some(Ok(Message::Text(text))) => {
                     // Anything but a well-formed message is ignored. Pings are answered by axum.
-                    let Ok(ClientMessage::Trigger { request, action }) = serde_json::from_str(&text) else {
-                        continue;
+                    let (request, action) = match serde_json::from_str(&text) {
+                        Ok(ClientMessage::Trigger { request, action }) => (request, action),
+                        Ok(ClientMessage::Viewport { width, height, scale, agent }) => {
+                            let window = (width, height, scale, clean_agent(&agent));
+                            if last_viewport.as_ref() != Some(&window) {
+                                let (width, height, scale, agent) = &window;
+                                tracing::info!(width, height, scale, agent = agent.as_str(), "browser window (CSS pixels, scale in %)");
+                                last_viewport = Some(window);
+                            }
+                            continue;
+                        }
+                        Err(_) => continue,
                     };
                     let gap = Duration::from_millis(MIN_TRIGGER_GAP_MS);
                     if in_flight || last_trigger.is_some_and(|last| last.elapsed() < gap) {
@@ -203,6 +433,15 @@ async fn ws_session(mut socket: WebSocket, hub: Hub) {
             },
         }
     }
+}
+
+/// The browser name of a `viewport` message, short and printable, fit for a log line.
+fn clean_agent(agent: &str) -> String {
+    agent
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || " .·/-_()".contains(*c))
+        .take(sd_core::protocol::MAX_AGENT_LEN)
+        .collect()
 }
 
 async fn send(socket: &mut WebSocket, json: String) -> Result<(), axum::Error> {
@@ -333,6 +572,16 @@ mod tests {
 
     fn state() -> AppState {
         state_with(false)
+    }
+
+    #[test]
+    fn browser_names_are_short_and_printable() {
+        assert_eq!(clean_agent("Chrome · Android"), "Chrome · Android");
+        assert_eq!(clean_agent("a\nb\u{1b}[31mc"), "ab31mc");
+        assert_eq!(
+            clean_agent(&"x".repeat(200)).len(),
+            sd_core::protocol::MAX_AGENT_LEN
+        );
     }
 
     fn state_with(lan: bool) -> AppState {
@@ -475,5 +724,180 @@ mod tests {
         assert!(!same_origin(&headers("https://evil.example")));
         assert!(!same_origin(&headers("http://127.0.0.1:5173")));
         assert!(same_origin(&HeaderMap::new()));
+    }
+
+    fn with_screens(dir: &std::path::Path) -> AppState {
+        let mut hub = state();
+        hub.screens = Some(std::sync::Arc::new(screens::ScreenStore::new(
+            dir.to_path_buf(),
+        )));
+        hub
+    }
+
+    async fn call(
+        state: AppState,
+        method: &str,
+        path: &str,
+        origin: Option<&str>,
+        body: String,
+    ) -> (StatusCode, String) {
+        let mut request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::HOST, "127.0.0.1:2943")
+            .header(header::CONTENT_TYPE, "application/json");
+        if let Some(origin) = origin {
+            request = request.header(header::ORIGIN, origin);
+        }
+        let response = router(state)
+            .oneshot(request.body(Body::from(body)).unwrap())
+            .await
+            .unwrap();
+        let status = response.status();
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        (status, String::from_utf8_lossy(&body).into_owned())
+    }
+
+    fn screen_json(id: &str) -> String {
+        serde_json::json!({
+            "schemaVersion": 1, "id": id, "name": "Test", "grid": { "columns": 4, "rows": 2 },
+            "widgets": [{ "type": "ship", "x": 0, "y": 0, "w": 4, "h": 1 }]
+        })
+        .to_string()
+    }
+
+    #[tokio::test]
+    async fn the_screens_api_saves_lists_and_deletes() {
+        let dir = tempfile::tempdir().unwrap();
+        let hub = with_screens(dir.path());
+        let me = Some("http://127.0.0.1:2943");
+        assert_eq!(
+            call(hub.clone(), "GET", "/api/screens", None, String::new()).await,
+            (StatusCode::OK, "[]".into())
+        );
+        let (code, _) = call(
+            hub.clone(),
+            "PUT",
+            "/api/screens/mon-ecran",
+            me,
+            screen_json("mon-ecran"),
+        )
+        .await;
+        assert_eq!(code, StatusCode::NO_CONTENT);
+        assert!(dir.path().join("mon-ecran.json").exists());
+        let (code, body) = call(hub.clone(), "GET", "/api/screens", None, String::new()).await;
+        assert_eq!(code, StatusCode::OK);
+        assert!(body.contains("\"mon-ecran\""));
+        let (code, _) = call(
+            hub.clone(),
+            "DELETE",
+            "/api/screens/mon-ecran",
+            me,
+            String::new(),
+        )
+        .await;
+        assert_eq!(code, StatusCode::NO_CONTENT);
+        let (code, _) = call(hub, "DELETE", "/api/screens/mon-ecran", me, String::new()).await;
+        assert_eq!(code, StatusCode::NOT_FOUND);
+    }
+
+    #[tokio::test]
+    async fn the_screens_api_refuses_other_sites_invalid_screens_and_big_bodies() {
+        let dir = tempfile::tempdir().unwrap();
+        let hub = with_screens(dir.path());
+        let (code, _) = call(
+            hub.clone(),
+            "PUT",
+            "/api/screens/x",
+            Some("https://evil.example"),
+            screen_json("x"),
+        )
+        .await;
+        assert_eq!(code, StatusCode::FORBIDDEN);
+        let (code, _) = call(
+            hub.clone(),
+            "DELETE",
+            "/api/screens/x",
+            Some("https://evil.example"),
+            String::new(),
+        )
+        .await;
+        assert_eq!(code, StatusCode::FORBIDDEN);
+
+        let (code, body) = call(hub.clone(), "PUT", "/api/screens/x", None, screen_json("y")).await;
+        assert_eq!(code, StatusCode::BAD_REQUEST);
+        assert!(body.contains("errors"));
+        let (code, _) = call(hub.clone(), "PUT", "/api/screens/x", None, "{ nope".into()).await;
+        assert_eq!(code, StatusCode::BAD_REQUEST);
+        let big = format!("{{\"name\": \"{}\"}}", "a".repeat(screens::MAX_BYTES + 1));
+        let (code, _) = call(hub, "PUT", "/api/screens/x", None, big).await;
+        assert_eq!(code, StatusCode::PAYLOAD_TOO_LARGE);
+        assert!(std::fs::read_dir(dir.path()).map_or(true, |mut d| d.next().is_none()));
+    }
+
+    #[tokio::test]
+    async fn the_screens_api_needs_a_store() {
+        let (code, _) = call(state(), "GET", "/api/screens", None, String::new()).await;
+        assert_eq!(code, StatusCode::SERVICE_UNAVAILABLE);
+    }
+
+    #[tokio::test]
+    async fn a_passphrase_typed_in_the_dashboard_goes_to_the_bridge() {
+        let got = std::sync::Arc::new(std::sync::Mutex::new(None::<String>));
+        let mut hub = state();
+        let sink = got.clone();
+        hub.on_passphrase = Some(std::sync::Arc::new(move |p| {
+            *sink.lock().unwrap() = Some(p)
+        }));
+        let me = Some("http://127.0.0.1:2943");
+        let body = |p: &str| serde_json::json!({ "passphrase": p }).to_string();
+
+        let (code, _) = call(
+            hub.clone(),
+            "POST",
+            "/api/passphrase",
+            Some("https://evil.example"),
+            body("pilot-vanguard-missile"),
+        )
+        .await;
+        assert_eq!(code, StatusCode::FORBIDDEN);
+        let (code, text) = call(hub.clone(), "POST", "/api/passphrase", me, body("  ")).await;
+        assert_eq!(
+            (code, text.contains("vide")),
+            (StatusCode::BAD_REQUEST, true)
+        );
+        let (code, _) = call(hub.clone(), "POST", "/api/passphrase", me, body("été")).await;
+        assert_eq!(code, StatusCode::BAD_REQUEST);
+        assert_eq!(*got.lock().unwrap(), None);
+
+        let (code, text) = call(
+            hub,
+            "POST",
+            "/api/passphrase",
+            me,
+            body(" pilot-vanguard-missile \n"),
+        )
+        .await;
+        assert_eq!(code, StatusCode::ACCEPTED);
+        assert!(
+            !text.contains("pilot"),
+            "the answer never repeats the passphrase"
+        );
+        assert_eq!(
+            got.lock().unwrap().as_deref(),
+            Some("pilot-vanguard-missile")
+        );
+
+        let (code, _) = call(
+            state(),
+            "POST",
+            "/api/passphrase",
+            me,
+            body("pilot-vanguard-missile"),
+        )
+        .await;
+        assert_eq!(code, StatusCode::CONFLICT);
     }
 }

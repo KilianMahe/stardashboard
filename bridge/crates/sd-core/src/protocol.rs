@@ -60,7 +60,19 @@ pub enum ClientMessage {
         request: u32,
         action: String,
     },
+    /// Size of the browser window, in CSS pixels, for the logs: what a tablet really shows.
+    Viewport {
+        width: u32,
+        height: u32,
+        /// Device pixel ratio, in percent (150 for 1.5).
+        scale: u32,
+        /// Short browser and system name, such as "Chrome · Android".
+        agent: String,
+    },
 }
+
+/// Longest browser name kept from a `viewport` message.
+pub const MAX_AGENT_LEN: usize = 48;
 
 /// Least time between two triggers of one browser: a click is never faster.
 pub const MIN_TRIGGER_GAP_MS: u64 = 150;
@@ -162,9 +174,15 @@ pub enum GameStatus {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum PassphraseSource {
     Missing,
-    Profile { channel: String },
+    Profile {
+        channel: String,
+    },
     Environment,
     Console,
+    /// Typed by the player in the dashboard.
+    Interface,
+    /// Typed in the dashboard earlier and kept, encrypted, on this PC.
+    Saved,
     Demo,
 }
 
@@ -248,6 +266,23 @@ mod tests {
         assert_eq!(json["type"], "action_result");
         assert_eq!(json["status"], "not_allowed");
         assert!(serde_json::from_str::<ClientMessage>(r#"{"type":"macro"}"#).is_err());
+    }
+
+    #[test]
+    fn the_browser_tells_its_window_size() {
+        let viewport: ClientMessage = serde_json::from_str(
+            r#"{"type":"viewport","width":1280,"height":736,"scale":150,"agent":"Chrome · Android"}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            viewport,
+            ClientMessage::Viewport {
+                width: 1280,
+                height: 736,
+                scale: 150,
+                agent: "Chrome · Android".to_owned()
+            }
+        );
     }
 
     #[test]

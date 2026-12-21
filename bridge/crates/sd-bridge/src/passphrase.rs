@@ -33,6 +33,10 @@ pub enum Origin {
     Environment,
     /// Typed by the player in the console.
     Console,
+    /// Typed by the player in the dashboard; given to the restarted bridge in [`INTERFACE_ENV`].
+    Interface,
+    /// Typed in the dashboard earlier and kept, encrypted, in the settings.
+    Saved,
 }
 
 /// A passphrase and where it came from. `Debug` never shows the passphrase.
@@ -198,6 +202,21 @@ pub fn lookup_in(roots: &[PathBuf]) -> Result<Found, Miss> {
     }
 }
 
+/// Internal: the passphrase typed in the dashboard, given by the bridge to itself when it restarts
+/// to use it. Never logged, never on the command line.
+pub const INTERFACE_ENV: &str = "STARDASHBOARD_UI_PASSPHRASE";
+
+/// The passphrase typed in the dashboard, after a restart.
+#[must_use]
+pub fn from_interface() -> Option<Found> {
+    let value = std::env::var(INTERFACE_ENV).ok()?;
+    let passphrase = Passphrase::parse(&value).ok()??;
+    Some(Found {
+        passphrase,
+        origin: Origin::Interface,
+    })
+}
+
 /// Reads the passphrase from [`PASSPHRASE_ENV`], if set and valid.
 #[must_use]
 pub fn from_env() -> Option<Found> {
@@ -238,7 +257,17 @@ pub fn from_console() -> Option<Found> {
 
 /// Finds the passphrase: player profiles of the install folder, then the environment variable,
 /// then the console. Returns why the profiles had none when every source failed.
-pub fn find(install_dir: &Path) -> Result<Found, Miss> {
+pub fn find(install_dir: &Path, saved: Option<&str>) -> Result<Found, Miss> {
+    // Typed in the dashboard: replaces the profile's (it may be the one the game refused).
+    if let Some(found) = from_interface() {
+        return Ok(found);
+    }
+    if let Some(passphrase) = saved.and_then(|text| Passphrase::parse(text).ok().flatten()) {
+        return Ok(Found {
+            passphrase,
+            origin: Origin::Saved,
+        });
+    }
     let miss = match lookup_in(&channel_roots(install_dir)) {
         Ok(found) => return Ok(found),
         Err(miss) => miss,

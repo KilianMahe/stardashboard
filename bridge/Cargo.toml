@@ -5,7 +5,7 @@ members = ["crates/sd-core", "crates/sd-bridge"]
 exclude = ["vendor/starcitizen-sdk"]
 
 [workspace.package]
-version = "0.5.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.93"
 license = "MIT OR Apache-2.0"
@@ -36,7 +36,8 @@ sc-telemetry-proto = { path = "vendor/starcitizen-sdk/crates/sc-telemetry-proto"
 sc-field-catalog = { path = "vendor/starcitizen-sdk/crates/sc-field-catalog" }
 
 [workspace.lints.rust]
-unsafe_code = "forbid"
+# `deny`, not `forbid`: the few Win32 calls (console, message box) allow it in their own module.
+unsafe_code = "deny"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }

@@ -171,6 +171,32 @@ impl App {
         Ok(())
     }
 
+    /// The bridge's status, as it changes.
+    #[must_use]
+    pub fn status(&self) -> tokio::sync::watch::Receiver<sd_core::protocol::BridgeStatus> {
+        self.hub.status.clone()
+    }
+
+    /// The player's settings (`/api/settings`) and how to restart to apply them.
+    pub fn set_settings(
+        &mut self,
+        store: Arc<crate::settings::SettingsStore>,
+        restart: impl Fn() + Send + Sync + 'static,
+    ) {
+        self.hub.settings = Some(store);
+        self.hub.on_restart = Some(Arc::new(restart));
+    }
+
+    /// Accepts a passphrase typed in the dashboard (`POST /api/passphrase`).
+    pub fn on_passphrase(&mut self, take: impl Fn(String) + Send + Sync + 'static) {
+        self.hub.on_passphrase = Some(Arc::new(take));
+    }
+
+    /// Where the player's screens are kept (`/api/screens`).
+    pub fn set_screens(&mut self, store: crate::screens::ScreenStore) {
+        self.hub.screens = Some(Arc::new(store));
+    }
+
     /// Serves until `shutdown` completes, then stops reading the game.
     pub async fn serve(
         self,
@@ -202,7 +228,7 @@ async fn loop_demo(task: Arc<GameTask>, mut status: StatusReceiver) {
 
 /// The passphrase and where it came from. The passphrase is never logged.
 fn find_passphrase(cli: &cli::Cli) -> (PassphraseSource, Option<Passphrase>) {
-    match passphrase::find(&cli.game_dir) {
+    match passphrase::find(&cli.game_dir, cli.saved_passphrase.as_deref()) {
         Ok(found) => {
             let source = match found.origin {
                 passphrase::Origin::Profile { channel, file } => {
@@ -217,6 +243,14 @@ fn find_passphrase(cli: &cli::Cli) -> (PassphraseSource, Option<Passphrase>) {
                     PassphraseSource::Environment
                 }
                 passphrase::Origin::Console => PassphraseSource::Console,
+                passphrase::Origin::Saved => {
+                    info!("telemetry passphrase kept from the dashboard");
+                    PassphraseSource::Saved
+                }
+                passphrase::Origin::Interface => {
+                    info!("telemetry passphrase typed in the dashboard");
+                    PassphraseSource::Interface
+                }
             };
             (source, Some(found.passphrase))
         }

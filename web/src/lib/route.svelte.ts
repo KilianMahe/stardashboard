@@ -1,11 +1,13 @@
 // Page routing on the URL hash: works from the bridge's embedded files with no server rule.
 
-export type Page = 'home' | 'debug' | 'widgets' | 'ship'
+export type Page = 'home' | 'debug' | 'widgets' | 'ship' | 'editor' | 'settings'
 
 /** The page a hash names; anything unknown is the home page. */
 export function pageOf(hash: string): Page {
   const path = hash.replace(/^#\/?/, '')
   if (path === 'debug') return 'debug'
+  if (path === 'editor') return 'editor'
+  if (path === 'settings') return 'settings'
   if (path === 'dev/widgets') return 'widgets'
   if (path === 'dev/ship') return 'ship'
   return 'home'

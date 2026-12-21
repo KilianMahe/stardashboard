@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Builds the release archives in <out>, from the commit HEAD (never from the working tree):
 #   stardashboard-<version>-src.zip          source code, without the paths of .release-exclude
-#   stardashboard-<version>-windows-x64.zip  sd-bridge.exe, README and licences, third-party notices
-#                                            included (if an exe is given; needs node, cargo, pnpm)
+#   stardashboard-<version>-windows-x64.zip  sd-bridge.exe, README, guide, privacy and security pages,
+#                                            licences, third-party notices
+#                                            (if an exe is given; needs node, cargo, pnpm)
 #   SHA256SUMS
 #
 #   tools/release/archive.sh <version> <out> [sd-bridge.exe]
@@ -39,7 +40,10 @@ if [[ -n $exe ]]; then
   sdk="$RELEASE_ROOT/bridge/vendor/starcitizen-sdk"
   mkdir -p "$stage/$win/licences/starcitizen-sdk"
   cp "$exe" "$stage/$win/sd-bridge.exe"
-  cp "$RELEASE_ROOT/README.md" "$RELEASE_ROOT/LICENSE-MIT" "$RELEASE_ROOT/LICENSE-APACHE" "$stage/$win/"
+  cp "$RELEASE_ROOT/README.md" "$RELEASE_ROOT/SECURITY.md" "$RELEASE_ROOT/LICENSE-MIT" "$RELEASE_ROOT/LICENSE-APACHE" "$stage/$win/"
+  # Information before installing, and contacts, as the CIG developer licence asks.
+  cp "$RELEASE_ROOT/docs/guide-utilisateur.md" "$stage/$win/GUIDE.md"
+  cp "$RELEASE_ROOT/docs/confidentialite.md" "$stage/$win/CONFIDENTIALITE.md"
   cp "$sdk/LICENSE" "$sdk/NOTICE" "$sdk/MODIFICATIONS.md" "$stage/$win/licences/starcitizen-sdk/"
   # Licences of every crate and web package built into the exe.
   node "$RELEASE_ROOT/tools/release/notices.mjs" "$stage/$win/licences/THIRD-PARTY-NOTICES.md"

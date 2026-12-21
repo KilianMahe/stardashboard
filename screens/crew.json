@@ -80,6 +80,8 @@
       "h": 2,
       "title": "Boucliers",
       "field": "shields",
+      "min": 0,
+      "max": 100,
       "window": 120,
       "icon": "shield"
     },

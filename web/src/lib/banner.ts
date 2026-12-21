@@ -74,7 +74,7 @@ export function connection({ link, status }: Input): Connection {
         state: 'no_passphrase',
         label: 'PASSPHRASE MANQUANTE',
         tone: 'danger',
-        detail: 'Activez la télémétrie dans les options du jeu, puis relancez le pont.',
+        detail: 'Activez la télémétrie dans les options du jeu, puis saisissez sa passphrase dans le tableau de bord.',
       }
     case 'disconnected':
       return {
@@ -88,7 +88,7 @@ export function connection({ link, status }: Input): Connection {
         state: 'unauthenticated',
         label: 'PASSPHRASE REFUSÉE',
         tone: 'danger',
-        detail: 'Le jeu a refusé la passphrase : relancez le pont après l’avoir corrigée.',
+        detail: 'Le jeu a refusé la passphrase : saisissez la bonne dans le tableau de bord.',
       }
     case 'connected':
       return status.stale === true

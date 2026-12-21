@@ -10,7 +10,7 @@ export interface ActionPort {
 }
 
 const MESSAGES: Record<ActionStatus, string> = {
-  ok: 'Envoyé',
+  ok: 'Accepté par le jeu',
   no_game: 'Jeu non connecté',
   not_allowed: 'Action non autorisée par le jeu',
   too_fast: 'Trop rapide',
@@ -19,6 +19,17 @@ const MESSAGES: Record<ActionStatus, string> = {
   rate_limited: 'Trop rapide pour le jeu',
   filtered: 'Bloquée par le jeu pour le moment',
   failed: 'Échec',
+}
+
+/** What the player should know before clicking: the game accepts the action, but acts only there. */
+const HINTS: Record<string, string> = {
+  v_atc_request: "L'ATC ne répond qu'à portée d'une station ou d'une ville",
+  v_atc_loading_area_request: "L'ATC ne répond qu'à portée d'une station ou d'une ville",
+}
+
+/** Hint shown in the tooltip of an action's button, if any. */
+export function actionHint(action: string): string | null {
+  return HINTS[action] ?? null
 }
 
 /** Short French text for the outcome of an action. */

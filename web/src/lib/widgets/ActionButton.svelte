@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ActionStatus } from '../protocol'
-  import { type ActionPort, actionMessage } from './action'
+  import { type ActionPort, actionHint, actionMessage } from './action'
 
   /**
    * A button that fires one game action per click. It never repeats, never fires on its own and
@@ -25,6 +25,7 @@
   const listed = $derived(port.canTrigger(action))
   const enabled = $derived(listed && !unavailable)
   /** Why the button is greyed out, shown under its label. */
+  const hint = $derived(actionHint(action))
   const reason = $derived(!listed ? 'Hors liste du jeu' : unavailable ? 'Absent du vaisseau' : null)
 
   async function click(): Promise<void> {
@@ -47,12 +48,14 @@
   disabled={!enabled}
   aria-busy={busy}
   title={outcome
-    ? `${action} : ${actionMessage(outcome)}`
+    ? `${action} : ${actionMessage(outcome)}${hint ? ` (${hint})` : ''}`
     : !listed
       ? `${action} : le jeu ne propose pas cette action en ce moment`
       : unavailable
         ? `${action} : réglage absent de ce vaisseau`
-        : action}
+        : hint
+          ? `${action} : ${hint}`
+          : action}
   onclick={click}
 >
   <span class="led" aria-hidden="true" data-shown={active !== null}></span>

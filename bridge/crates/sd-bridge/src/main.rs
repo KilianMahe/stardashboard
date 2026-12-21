@@ -3,17 +3,25 @@
 //! Connects to the game's telemetry service (or, with `--demo`, to the SDK mock playing a scripted
 //! session), serves the dashboard and the status page on `127.0.0.1:2943` (or the local network
 //! with `--lan`), and pushes the telemetry to the browser over the WebSocket `/ws`.
+//!
+//! In release on Windows it is a windowed program: no console window (see `logging`).
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod actions;
 mod app;
 mod cli;
 mod demo;
+mod desktop;
 mod hub;
 #[cfg(test)]
 mod integration_tests;
+mod logging;
 mod passphrase;
 mod recorder;
+mod screens;
 mod server;
+mod settings;
 
 use std::process::ExitCode;
 
@@ -22,33 +30,68 @@ use tracing::{error, info, warn};
 
 #[tokio::main]
 async fn main() -> ExitCode {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
-        )
-        .init();
-    let cli = cli::Cli::parse();
+    // The console first, so that `--help` and argument errors are seen.
+    let logs = logging::init(std::env::args().any(|arg| arg == "--console"));
+    let mut cli = cli::Cli::parse();
+    // The player's settings; the command line wins over them.
+    let settings_file = settings::SettingsFile::new(cli.settings_file());
+    let saved = settings_file.load();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !args
+        .iter()
+        .any(|a| a == "--port" || a.starts_with("--port="))
+    {
+        cli.port = saved.port.unwrap_or(settings::DEFAULT_PORT);
+    }
+    cli.lan |= saved.lan;
+    cli.saved_passphrase = saved
+        .passphrase
+        .as_deref()
+        .and_then(settings::secret::unprotect);
     info!("{}", sd_core::banner());
+    if let Some(dir) = &logs.dir {
+        info!(dir = %dir.display(), "logs");
+    }
+
+    let listen = cli.listen_addr();
+    let home = format!("http://127.0.0.1:{}/", listen.port());
+    // One bridge per port: a second start opens the dashboard of the first one.
+    let Some(instance) = desktop::claim_instance(listen.port()) else {
+        info!(
+            "already running on port {}: opening the dashboard",
+            listen.port()
+        );
+        desktop::open(&home);
+        return ExitCode::SUCCESS;
+    };
 
     let game = match app::Game::from_cli(&cli).await {
         Ok(game) => game,
         Err(err) => {
-            error!("{err}");
+            logs.fatal(&err.to_string());
             return ExitCode::FAILURE;
         }
     };
-    let listen = cli.listen_addr();
     let app = match app::App::start(game, listen, cli.lan).await {
         Ok(app) => app,
         Err(err) => {
-            error!(addr = %listen, "cannot listen: {err}");
+            logs.fatal(&format!(
+                "Impossible d'écouter sur {listen} : {err}. StarDashboard est peut-être déjà lancé."
+            ));
             return ExitCode::FAILURE;
         }
     };
+    let mut app = app;
+    let screens_dir = cli.screens_dir();
+    info!(dir = %screens_dir.display(), "player screens");
+    app.set_screens(screens::ScreenStore::new(screens_dir));
     if let Some(path) = &cli.record
         && let Err(err) = app.record(path)
     {
-        error!(file = %path.display(), "cannot record: {err}");
+        logs.fatal(&format!(
+            "Impossible d'enregistrer dans {} : {err}",
+            path.display()
+        ));
         return ExitCode::FAILURE;
     }
     let addr = app.addr;
@@ -65,11 +108,61 @@ async fn main() -> ExitCode {
     } else {
         info!("dashboard on http://{addr}/ , status on http://{addr}/status");
     }
-    let shutdown = async {
-        let _ = tokio::signal::ctrl_c().await;
+    let store = std::sync::Arc::new(settings::SettingsStore::new(
+        settings_file,
+        saved,
+        (addr.port(), cli.lan),
+    ));
+    let control = desktop::Control {
+        settings: Some(store.clone()),
+        ..desktop::Control::default()
+    };
+    {
+        let control = control.clone();
+        app.set_settings(store, move || control.restart());
+    }
+    if !cli.demo && cli.replay.is_none() {
+        let control = control.clone();
+        app.on_passphrase(move |passphrase| control.restart_with_passphrase(passphrase));
+    }
+    desktop::start_icon(
+        app.status(),
+        home.clone(),
+        logs.dir.clone(),
+        control.clone(),
+    );
+    // Started by hand (double-click), the dashboard opens; started with Windows, it waits.
+    if !logs.console && !cli.autostart {
+        desktop::open(&home);
+    }
+    let stop = control.stop.clone();
+    let shutdown = async move {
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {}
+            () = stop.notified() => {}
+        }
         info!("stopping");
     };
-    match app.serve(shutdown).await {
+    let served = app.serve(shutdown).await;
+    // Releases the single-instance lock before a restart (nothing to release elsewhere).
+    #[cfg_attr(not(windows), allow(clippy::drop_non_drop))]
+    drop(instance);
+    if let desktop::Exit::Restart(args) = control.exit() {
+        info!("restarting");
+        let started = std::env::current_exe().and_then(|exe| {
+            let mut command = std::process::Command::new(exe);
+            command.args(&args);
+            if let Some(passphrase) = control.take_passphrase() {
+                command.env(passphrase::INTERFACE_ENV, passphrase);
+            }
+            command.spawn()
+        });
+        if let Err(err) = started {
+            logs.fatal(&format!("Impossible de redémarrer : {err}"));
+            return ExitCode::FAILURE;
+        }
+    }
+    match served {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
             error!("server error: {err}");

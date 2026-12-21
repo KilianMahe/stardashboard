@@ -4,10 +4,11 @@
   import { BridgeClient } from './lib/bridge.svelte'
   import { Route } from './lib/route.svelte'
   import { screenFor } from './lib/screens/activation'
-  import { DEFAULT_SCREENS } from './lib/screens/defaults'
+  import { HttpBackend, LocalBackend, ScreenLibrary, adoptLocalScreens } from './lib/screens/library.svelte'
   import ScreenView from './lib/screens/ScreenView.svelte'
   import { ViewChoice } from './lib/views.svelte'
   import Overlay from './lib/ui/Overlay.svelte'
+  import PassphrasePrompt from './lib/ui/PassphrasePrompt.svelte'
   import TopBar from './lib/ui/TopBar.svelte'
   import SessionDialog from './lib/ui/SessionDialog.svelte'
   import { sessionGroups, sessionStrip } from './lib/session'
@@ -17,6 +18,11 @@
   import DebugPage from './pages/DebugPage.svelte'
   import WidgetsPage from './pages/WidgetsPage.svelte'
   import ShipSamplesPage from './pages/ShipSamplesPage.svelte'
+  import EditorPage from './pages/EditorPage.svelte'
+  import SettingsPage from './pages/SettingsPage.svelte'
+  import { loadSettings, type Settings } from './lib/settings'
+  import { fitZoom } from './lib/zoom'
+  import { currentViewport } from './lib/viewport'
 
   const bridge = new BridgeClient()
   bridge.start()
@@ -25,6 +31,24 @@
   onDestroy(() => {
     bridge.stop()
     route.stop()
+  })
+
+  // The player's screens, kept by the bridge: loaded again each time the bridge comes back.
+  const library = new ScreenLibrary(new HttpBackend())
+  $effect(() => {
+    if (bridge.link !== 'online') return
+    void untrack(() =>
+      library.load().then(() =>
+        library.error ? undefined : adoptLocalScreens(library, new LocalBackend(), () => localStorage.removeItem('stardashboard.screens')),
+      ),
+    )
+  })
+
+  // The screen chosen for each view in the settings.
+  let chosen = $state<Settings['screens']>({})
+  $effect(() => {
+    if (bridge.link !== 'online') return
+    void untrack(() => loadSettings().then((answer) => answer.ok && (chosen = answer.value.screens)))
   })
 
   const views = new ViewChoice()
@@ -38,28 +62,48 @@
       if (changed) location.reload()
     })
   })
-  const screen = $derived(screenFor(DEFAULT_SCREENS, views.current))
+  const screen = $derived(screenFor(library.screens, views.current, chosen))
   const link = $derived(connection(bridge))
   const veil = $derived(overlay(bridge))
+  /** No passphrase, or refused by the game: the player types it here. */
+  const askPassphrase = $derived(
+    bridge.link === 'online' && (bridge.status?.game === 'no_passphrase' || bridge.status?.game === 'unauthenticated'),
+  )
   $effect(() => {
     void bridge.seq // every snapshot and delta
     const fields = $state.snapshot(bridge.fields)
     untrack(() => journal.observe(fields))
   })
   let sessionOpen = $state(false)
+  // Small windows (tablets): the whole page is drawn smaller so that it lays out as on a window of at
+  // least 1280 px wide and, for the dashboard, tall enough for its rows: it then fits without scrolling.
+  let viewportWidth = $state(globalThis.innerWidth ?? 1920)
+  let viewportHeight = $state(globalThis.innerHeight ?? 1080)
+  const zoom = $derived(
+    fitZoom(viewportWidth, viewportHeight, route.page === 'home' ? (screen?.grid.rows ?? 8) : null),
+  )
+  // The bridge logs the window size once connected, and again a second after the window changes.
+  $effect(() => {
+    if (bridge.link !== 'online') return
+    void viewportWidth
+    void viewportHeight
+    const timer = setTimeout(() => bridge.reportViewport(currentViewport()), 1000)
+    return () => clearTimeout(timer)
+  })
   const SEVERITY = { ok: 'normal', info: 'normal', warn: 'warning', danger: 'danger' } as const
   const groups = $derived(
     sessionGroups({ fields: bridge.fields, telemetry: link.label, telemetrySeverity: SEVERITY[link.tone], bridgeVersion: bridge.version }),
   )
   function onkey(event: KeyboardEvent) {
-    if (event.target instanceof HTMLInputElement || event.ctrlKey || event.metaKey || event.altKey) return
+    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select')) return
+    if (event.ctrlKey || event.metaKey || event.altKey) return
     if (event.key === 's' || event.key === 'S') sessionOpen = !sessionOpen
   }
 </script>
 
-<svelte:window onkeydown={onkey} />
+<svelte:window onkeydown={onkey} bind:innerWidth={viewportWidth} bind:innerHeight={viewportHeight} />
 
-<div class="frame">
+<div class="frame" style:zoom={zoom === 1 ? null : zoom} style:--zoom={zoom}>
   <TopBar
     connection={link}
     context={context(bridge)}
@@ -72,22 +116,31 @@
     <main class="page"><DebugPage {bridge} /></main>
   {:else if route.page === 'widgets'}
     <main class="widgets"><WidgetsPage {bridge} /></main>
+  {:else if route.page === 'editor'}
+    <main class="page">
+      {#if library.loaded}<EditorPage {bridge} {library} />{:else}<p class="waiting">En attente du pont local.</p>{/if}
+    </main>
+  {:else if route.page === 'settings'}
+    <main class="page">
+      {#if library.loaded}<SettingsPage {bridge} {library} onsaved={(next) => (chosen = next.screens)} />{:else}<p class="waiting">En attente du pont local.</p>{/if}
+    </main>
   {:else if route.page === 'ship'}
     <main class="widgets"><ShipSamplesPage /></main>
   {:else}
     <ViewTabs {views} />
-    <main class="screen">
+    <main class="screen" style:--rows={screen?.grid.rows ?? 8}>
       {#if bridge.link === 'online' && screen}
         <ScreenView {screen} fields={bridge.fields} port={bridge} />
       {:else}
         <p class="waiting">En attente du pont local.</p>
       {/if}
       {#if veil}<Overlay overlay={veil} />{/if}
+      {#if askPassphrase}<PassphrasePrompt refused={bridge.status?.game === 'unauthenticated'} />{/if}
     </main>
   {/if}
   <footer class="disclaimer">
     Projet indépendant et non officiel, non affilié à Cloud Imperium Games ·
-    <a href="#/">tableau de bord</a> · <a href="#/debug">champs</a> · <a href="#/dev/widgets">widgets</a>
+    <a href="#/">tableau de bord</a> · <a href="#/editor">éditeur</a> · <a href="#/settings">réglages</a> · <a href="#/debug">champs</a> · <a href="#/dev/widgets">widgets</a>
   </footer>
 </div>
 
@@ -95,13 +148,14 @@
   .frame {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: calc(100vh / var(--zoom, 1));
   }
 
   .screen {
     position: relative;
     min-height: 0;
-    height: calc(100vh - 132px);
+    /* The window's height; the zoom (fitZoom) leaves rows of at least ROW_MIN px. */
+    height: calc(100vh / var(--zoom, 1) - 132px);
   }
 
   .waiting {
@@ -114,13 +168,13 @@
 
   .widgets {
     min-height: 0;
-    height: calc(100vh - 90px);
+    height: calc(100vh / var(--zoom, 1) - 90px);
     overflow: auto;
   }
 
   .page {
     min-height: 0;
-    height: calc(100vh - 90px);
+    height: calc(100vh / var(--zoom, 1) - 90px);
   }
 
   .disclaimer {

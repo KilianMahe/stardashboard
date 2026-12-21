@@ -32,10 +32,11 @@ machine, et adapte son affichage à ce que vous faites.
 - **Barre d'état** : shard, heure de l'univers, ping, images par seconde du client et du serveur.
 - **Raccourcis** : `1` à `4` choisissent la vue, `A` ou `0` revient au mode automatique, `F` passe en
   plein écran, `S` ouvre le panneau Session.
-- **Écrans décrits en JSON** versionné et validé ; l'éditeur d'écrans avec import et export arrive
-  dans une prochaine version.
+- **Éditeur d'écrans** (lien « éditeur » en bas de page) : ajoutez, déplacez et réglez les widgets,
+  personnalisez une copie des écrans par défaut. Vos écrans sont enregistrés dans
+  `%APPDATA%\StarDashboard\screens` et ne sont jamais écrasés par une mise à jour.
 - **Vos données restent chez vous** : le pont n'écoute que sur `127.0.0.1` et n'envoie rien vers
-  aucun serveur.
+  aucun serveur ([confidentialité](docs/confidentialite.md)).
 
 ## Aperçus
 
@@ -47,7 +48,16 @@ Captures prises en mode démo (données simulées).
 | **Opérateur / minage**                         | **Pilote**                                        |
 | ![Vue Opérateur](docs/captures/operateur-1920x1080.png) | ![Vue Pilote](docs/captures/pilote-1920x1080.png) |
 
+Éditeur d'écrans : palette de widgets à gauche, grille au centre, réglages du widget choisi à droite.
+
+![Éditeur d'écrans](docs/captures/editeur-widget-1920x1080.png)
+
 ## Installation
+
+Le [guide utilisateur](docs/guide-utilisateur.md) détaille l'installation, l'icône près de l'heure,
+les réglages et les problèmes courants. Le format des écrans est décrit dans
+[docs/format-ecran.md](docs/format-ecran.md).
+
 
 1. Téléchargez `stardashboard-<version>-windows-x64.zip` depuis la page
    [Releases](../../releases) et, si vous le souhaitez, vérifiez-le avec `SHA256SUMS`.
@@ -56,7 +66,9 @@ Captures prises en mode démo (données simulées).
 4. Lancez `sd-bridge.exe`, puis ouvrez <http://127.0.0.1:2943> dans un navigateur.
 
 Le pont lit lui-même la passphrase de la télémétrie dans votre profil de jeu ; vous n'avez rien à
-copier. Il se reconnecte seul quand le jeu redémarre.
+copier. Il se reconnecte seul quand le jeu redémarre. S'il ne la trouve pas, ou si le jeu la refuse,
+le tableau de bord vous la demande (et une notification Windows vous prévient d'un refus) : elle
+n'est envoyée qu'au pont local, jamais écrite dans les journaux.
 
 ### Activer la télémétrie dans le jeu
 
@@ -83,6 +95,12 @@ Laissez **Local Services Access** sur **Local Only** : le pont tourne sur le mê
 sd-bridge.exe [options]
 ```
 
+La page **Réglages** du tableau de bord (lien en bas de page, ou `#/settings`) change le port, l'ouverture
+au réseau local et l'écran de chaque vue, et peut garder une passphrase saisie à la main (chiffrée pour
+votre compte Windows). Le port et le réseau local s'appliquent en redémarrant le pont depuis cette page.
+Au démarrage, `--port` et `--lan` passent avant les réglages.
+
+
 | Option              | Effet                                                                                     |
 | ------------------- | ----------------------------------------------------------------------------------------- |
 | `--demo`            | Joue une session simulée (à pied, vol, saut quantique, minage, tourelle) sans le jeu.     |
@@ -91,6 +109,9 @@ sd-bridge.exe [options]
 | `--record <fichier>` | Enregistre les trames du jeu dans un fichier, pour les rejouer plus tard.                |
 | `--replay <fichier>` | Rejoue en boucle un fichier enregistré avec `--record`, à la place du jeu.               |
 | `--game-addr <adresse>` | Adresse du service de télémétrie du jeu (`127.0.0.1:2942` par défaut).                    |
+| `--screens-dir <dossier>` | Dossier de vos écrans personnels (`%APPDATA%\StarDashboard\screens` par défaut). |
+| `--settings <fichier>` | Fichier des réglages (`%APPDATA%\StarDashboard\settings.json` par défaut). |
+| `--console` | Affiche les journaux dans une console. Sans cette option, l'application ne montre pas de console ; ses journaux sont toujours écrits dans `%LOCALAPPDATA%\StarDashboard\logs` (un fichier par jour, 14 jours gardés). |
 | `--game-dir <dossier>` | Dossier d'installation de Star Citizen, s'il n'est pas à l'emplacement par défaut.  |
 
 `--lan` rend vos données lisibles par tout appareil du réseau : ne l'utilisez que chez vous, sur un
@@ -170,3 +191,9 @@ licences, sans condition supplémentaire.
 Les crates du SDK Star Citizen reprises dans `bridge/vendor/starcitizen-sdk` ne sont pas sous ces
 licences : elles restent sous la Star Citizen Developer Terms and Licence de RSI, avec leur `NOTICE`
 et la liste des modifications. Voir [docs/licence-cig.md](docs/licence-cig.md).
+
+## Support et sécurité
+
+- Question, bug, idée : les *Issues* de ce dépôt.
+- Faille de sécurité ou question de confidentialité : le signalement privé de GitHub, voir
+  [SECURITY.md](SECURITY.md).

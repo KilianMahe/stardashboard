@@ -17,6 +17,8 @@ export type PassphraseSource =
   | { kind: 'profile'; channel: string }
   | { kind: 'environment' }
   | { kind: 'console' }
+  | { kind: 'interface' }
+  | { kind: 'saved' }
   | { kind: 'demo' }
 
 /** State of the bridge, also served on `/api/status`. */
@@ -45,7 +47,10 @@ export type ActionStatus =
   | 'failed'
 
 /** Messages from the browser to the bridge. */
-export type ClientMessage = { type: 'trigger'; request: number; action: string }
+export type ClientMessage =
+  | { type: 'trigger'; request: number; action: string }
+  /** Window size in CSS pixels and device pixel ratio in percent, for the bridge's logs. */
+  | { type: 'viewport'; width: number; height: number; scale: number; agent: string }
 
 /** Raw value of a field, as the SDK's field catalog reads it. */
 export type RawValue =

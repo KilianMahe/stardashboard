@@ -10,6 +10,12 @@ describe('default screens', () => {
     for (const view of VIEWS) expect(screenFor(DEFAULT_SCREENS, view.id)?.view).toBe(view.id)
   })
 
+  it('shows the screen chosen in the settings, and falls back when it is gone', () => {
+    const mining = DEFAULT_SCREENS.find((s) => s.view === 'mining')!
+    expect(screenFor(DEFAULT_SCREENS, 'pilot', { pilot: mining.id })?.id).toBe(mining.id)
+    expect(screenFor(DEFAULT_SCREENS, 'pilot', { pilot: 'disparu' })?.view).toBe('pilot')
+  })
+
   it('offers the ATC requests in the pilot view', () => {
     const pilot = screenFor(DEFAULT_SCREENS, 'pilot')!
     const actions = pilot.widgets.flatMap((w) => (w.type === 'actions' ? w.buttons.map((b) => b.action) : []))

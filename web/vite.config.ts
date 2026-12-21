@@ -18,7 +18,22 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': { target: BRIDGE, changeOrigin: true },
+      '/api': {
+        target: BRIDGE,
+        changeOrigin: true,
+        // The bridge refuses a write whose `Origin` is not itself: same check and rewrite as /ws.
+        configure: (proxy) => {
+          proxy.on('proxyReq', (proxyReq, req, res) => {
+            const origin = req.headers.origin
+            if (origin === undefined) return
+            if (!DEV_ORIGINS.has(origin)) {
+              res.writeHead(403).end()
+              return
+            }
+            proxyReq.setHeader('origin', BRIDGE)
+          })
+        },
+      },
       '/ws': {
         target: BRIDGE,
         ws: true,

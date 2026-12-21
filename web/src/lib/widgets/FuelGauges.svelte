@@ -2,12 +2,13 @@
   import type { Fields } from '../protocol'
   import Icon from '../ui/Icon.svelte'
   import type { IconName } from '../ui/icons'
-  import { reading } from './reading'
+  import { formatNumber, reading } from './reading'
   import { toneColor } from './tone'
 
   /**
-   * Hydrogen and quantum fuel, two vertical gauges side by side, in percent, with the warning line.
-   * A missing field shows a dash; an empty tank shows 0 %.
+   * Hydrogen and quantum fuel and the boost reserve, vertical gauges side by side, in percent, with
+   * the warning line. A missing field shows a dash; an empty tank shows 0 %. The boost says whether it
+   * is ready, recharging, engaged or critical.
    */
   let { fields }: { fields: Fields } = $props()
 
@@ -20,31 +21,59 @@
     TANKS.map((tank) => {
       const r = reading(fields, tank.field, { min: 0, max: 100 })
       const warn = r.def?.low?.warning ?? null
-      return { ...tank, r, warn, color: r.present ? toneColor(r.severity, 'var(--sd-accent)') : 'var(--sd-muted)' }
+      const color = r.present ? toneColor(r.severity, 'var(--sd-accent)') : 'var(--sd-muted)'
+      const { ratio, value, display, present, severity } = r
+      return { ...tank, ratio, value, display, present, severity, warn, color, state: null as string | null }
     }),
   )
+
+  /** The boost reserve: the game gives it from 0 to 1. */
+  const boost = $derived.by(() => {
+    const r = reading(fields, 'boost_reserves', { min: 0, max: 1 })
+    const engaged = fields.boost_engaged?.value === true
+    const critical = fields.boost_critical?.value === true
+    const percent = r.value === null ? null : Math.round(r.value * 100)
+    const state = !r.present ? null : critical ? 'Critique' : engaged ? 'Actif' : (percent ?? 0) < 100 ? 'Recharge' : 'Prêt'
+    const color = !r.present ? 'var(--sd-muted)' : critical ? 'var(--sd-danger)' : engaged ? 'var(--sd-ok)' : 'var(--sd-accent)'
+    return {
+      field: 'boost_reserves',
+      label: 'Boost',
+      icon: 'zap' as IconName,
+      ratio: r.ratio,
+      value: percent,
+      display: percent === null ? '—' : formatNumber(percent),
+      present: r.present,
+      severity: critical ? ('danger' as const) : r.severity,
+      warn: null as number | null,
+      color,
+      state,
+    }
+  })
+
+  const gauges = $derived([...tanks, boost])
 </script>
 
 <div class="fuel">
-  {#each tanks as tank (tank.field)}
+  {#each gauges as tank (tank.field)}
     <div
       class="tank"
       role="meter"
       aria-label={tank.label}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={tank.r.value ?? undefined}
-      data-severity={tank.r.severity}
+      aria-valuenow={tank.value ?? undefined}
+      data-severity={tank.severity}
       style:--fill={tank.color}
     >
       <div class="tube">
-        <div class="level" style:height="{(tank.r.ratio ?? 0) * 100}%"></div>
+        <div class="level" style:height="{(tank.ratio ?? 0) * 100}%"></div>
         {#if tank.warn !== null}<div class="warn" style:bottom="{tank.warn}%" title="Alerte à {tank.warn} %"></div>{/if}
       </div>
       <div class="info">
         <span class="icon"><Icon name={tank.icon} size={18} /></span>
-        <span class="value sd-num">{tank.r.display}<small>{tank.r.present ? '%' : ''}</small></span>
+        <span class="value sd-num">{tank.display}<small>{tank.present ? '%' : ''}</small></span>
         <span class="label">{tank.label}</span>
+        {#if tank.state}<span class="state" data-testid="boost-state">{tank.state}</span>{/if}
       </div>
     </div>
   {/each}
@@ -54,7 +83,7 @@
   .fuel {
     flex: 1;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
     min-height: 0;
   }
@@ -111,6 +140,13 @@
   small {
     font-size: 0.55em;
     color: var(--sd-dim);
+  }
+
+  .state {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--fill);
+    text-transform: uppercase;
   }
 
   .label {

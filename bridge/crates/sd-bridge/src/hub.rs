@@ -64,6 +64,14 @@ pub struct Hub {
     pub events: broadcast::Sender<Event>,
     /// The game's live channel and allowlist, to trigger actions. `None` without a passphrase.
     pub game: Option<GameLink>,
+    /// The player's screens (`/api/screens`). `None`: the API answers 503.
+    pub screens: Option<Arc<crate::screens::ScreenStore>>,
+    /// Takes a passphrase typed in the dashboard (checked, trimmed). `None`: not accepted here.
+    pub on_passphrase: Option<Arc<dyn Fn(String) + Send + Sync>>,
+    /// The player's settings (`/api/settings`). `None`: the API answers 503.
+    pub settings: Option<Arc<crate::settings::SettingsStore>>,
+    /// Restarts the bridge to apply the settings (`POST /api/restart`).
+    pub on_restart: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 
 /// What the web server needs to trigger a game action.
@@ -97,6 +105,10 @@ pub fn hub(status: BridgeStatus) -> (HubWriter, Hub) {
             snapshot: snapshot_rx,
             events,
             game: None,
+            screens: None,
+            on_passphrase: None,
+            settings: None,
+            on_restart: None,
         },
     )
 }

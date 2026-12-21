@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- StarDashboard's own logo (same drawing as tools/icon/make-icon.mjs). -->
+  <rect width="24" height="24" rx="5" fill="#050b16" />
+  <g fill="none" stroke="#39b6ff" stroke-width="2" stroke-linejoin="round">
+    <path d="M12 2l8 5v10l-8 5-8-5V7z" />
+    <path d="M12 7l4 2.5v5L12 17l-4-2.5v-5z" />
+  </g>
+</svg>

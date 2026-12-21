@@ -1,0 +1,16 @@
+name: Idée
+description: Proposer un widget, une vue ou une amélioration.
+labels: [idée]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Votre idée
+      description: Ce que vous aimeriez voir, et dans quelle situation de jeu.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        StarDashboard ne déclenche une action du jeu que sur un clic du joueur : un clic = une action,
+        sans macro ni automatisme. Les idées d'automatisation ne peuvent pas être retenues.

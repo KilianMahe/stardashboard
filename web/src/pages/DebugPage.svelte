@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { BridgeClient } from '../lib/bridge.svelte'
   import { debugRows } from '../lib/debug'
+  import { currentViewport } from '../lib/viewport'
 
   /** Every field of the catalog with its raw value and its text, live: for development. */
   let { bridge }: { bridge: BridgeClient } = $props()
@@ -10,8 +11,11 @@
 
   const rows = $derived(debugRows(bridge.fields, query).filter((row) => !missingOnly || !row.received))
   const actions = $derived([...(bridge.status?.actions ?? [])].sort())
+  let viewport = $state(currentViewport())
   const received = $derived(debugRows(bridge.fields).filter((row) => row.received).length)
 </script>
+
+<svelte:window onresize={() => (viewport = currentViewport())} />
 
 <section class="debug">
   <header>
@@ -20,6 +24,10 @@
     <input type="search" placeholder="Filtrer (id, libellé, chemin)" bind:value={query} aria-label="Filtrer les champs" />
     <label><input type="checkbox" bind:checked={missingOnly} /> Non reçus seulement</label>
   </header>
+  <p class="window" data-testid="viewport">
+    Fenêtre : <span class="sd-num">{viewport.width} × {viewport.height}</span> px CSS · échelle
+    <span class="sd-num">{viewport.scale / 100}</span> · {viewport.agent}
+  </p>
   <details class="actions">
     <summary><span class="sd-num">{actions.length}</span> actions proposées par le jeu</summary>
     <p>{actions.join(' · ') || 'Aucune : jeu non connecté ou liste vide.'}</p>
@@ -55,6 +63,12 @@
 </section>
 
 <style>
+  .window {
+    margin: 0;
+    font-size: 13px;
+    color: var(--sd-dim);
+  }
+
   .actions {
     font-size: 12px;
     color: var(--sd-dim);

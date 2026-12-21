@@ -1,5 +1,6 @@
 // WebSocket client of the local bridge, with a Svelte 5 store fed by its messages.
 
+import type { Viewport } from './viewport'
 import {
   PROTOCOL_VERSION,
   parseMessage,
@@ -108,6 +109,17 @@ export class BridgeClient {
         resolve('no_game')
       }
     })
+  }
+
+  /** Tells the bridge the window size, for its logs. Nothing happens without a connection. */
+  reportViewport(viewport: Viewport): void {
+    if (this.socket === null || this.link !== 'online') return
+    const message: ClientMessage = { type: 'viewport', ...viewport }
+    try {
+      this.socket.send(JSON.stringify(message))
+    } catch {
+      // The next connection reports it again.
+    }
   }
 
   private settle(status: ActionStatus): void {

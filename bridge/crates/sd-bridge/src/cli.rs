@@ -43,9 +43,46 @@ pub struct Cli {
     /// Plays back a capture file recorded with --record, in a loop, instead of the game.
     #[arg(long, value_name = "FILE")]
     pub replay: Option<PathBuf>,
+
+    /// Folder of the player's screens (default: %APPDATA%\StarDashboard\screens).
+    #[arg(long, value_name = "DIR")]
+    pub screens_dir: Option<PathBuf>,
+
+    /// Shows the logs in a console window (release builds have none; logs are always written to
+    /// %LOCALAPPDATA%\StarDashboard\logs).
+    #[arg(long)]
+    pub console: bool,
+
+    /// Started with Windows: does not open the dashboard in the browser.
+    #[arg(long, hide = true)]
+    pub autostart: bool,
+
+    /// The settings file (default: %APPDATA%\StarDashboard\settings.json).
+    #[arg(long, value_name = "FILE")]
+    pub settings: Option<PathBuf>,
+
+    /// The passphrase kept in the settings (decrypted), never from the command line.
+    #[arg(skip)]
+    pub saved_passphrase: Option<String>,
 }
 
 impl Cli {
+    /// The settings file.
+    #[must_use]
+    pub fn settings_file(&self) -> PathBuf {
+        self.settings
+            .clone()
+            .unwrap_or_else(crate::settings::SettingsFile::default_path)
+    }
+
+    /// Folder of the player's screens.
+    #[must_use]
+    pub fn screens_dir(&self) -> PathBuf {
+        self.screens_dir
+            .clone()
+            .unwrap_or_else(crate::screens::ScreenStore::default_dir)
+    }
+
     /// Address the web server binds to: loopback, or every interface with `--lan`.
     #[must_use]
     pub fn listen_addr(&self) -> SocketAddr {

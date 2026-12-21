@@ -1,4 +1,5 @@
-// Every default screen fits its cells at the usual monitor sizes: no widget cut off.
+// Every default screen shows whole at the usual monitor and tablet sizes: nothing cut off, no text
+// on top of another.
 // With CAPTURE_DIR set, also saves a capture of each view at each size (docs/captures).
 
 import { expect, type Page, test } from '@playwright/test'
@@ -6,8 +7,15 @@ import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const SIZES = [
+  // Tablets: a 1920 × 1200 screen at device pixel ratio 1.5 and 2, in full screen and with the
+  // browser's address and status bars (about 80 px).
+  { name: '960x600', width: 960, height: 600, scale: 2 },
+  { name: '960x520', width: 960, height: 520, scale: 2 },
+  { name: '1280x800', width: 1280, height: 800, scale: 1.5 },
+  { name: '1280x720', width: 1280, height: 720, scale: 1.5 },
   { name: '1600x900', width: 1600, height: 900 },
   { name: '1920x1080', width: 1920, height: 1080 },
+  { name: '1920x1200', width: 1920, height: 1200 },
   { name: '2560x1440', width: 2560, height: 1440 },
 ]
 
@@ -18,52 +26,99 @@ const VIEWS = [
   { key: '4', name: 'operateur' },
 ]
 
-/** What does not fit in its cell: elements past their cell's box, outside a scrolling list. */
-function overflowing(page: Page): Promise<string[]> {
+/**
+ * What a widget does not show whole: an element cut by its cell or by a box that hides its
+ * overflow (outside a scrolling list), or a text on top of another text.
+ */
+function problemsOf(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const SLACK = 1.5
     const found = new Set<string>()
-    const scrolls = (el: Element) => {
-      for (let p = el.parentElement; p && !p.classList.contains('cell'); p = p.parentElement) {
-        const style = getComputedStyle(p)
-        if (/(auto|scroll)/.test(style.overflowY + style.overflowX)) return true
-      }
-      return false
+    const visible = (el: Element) => {
+      const r = el.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) return false
+      const style = getComputedStyle(el)
+      return style.visibility !== 'hidden' && style.opacity !== '0'
     }
     for (const cell of document.querySelectorAll<HTMLElement>('.screen > .cell')) {
-      const box = cell.getBoundingClientRect()
       const title = cell.querySelector('.panel header')?.textContent?.trim() || cell.dataset.widget
-      for (const el of cell.querySelectorAll('*')) {
-        const r = el.getBoundingClientRect()
-        if (r.width === 0 || r.height === 0) continue
-        const past = Math.max(box.left - r.left, r.right - box.right, box.top - r.top, r.bottom - box.bottom)
-        if (past > SLACK && !scrolls(el)) found.add(`${title} (${Math.round(past)} px)`)
+      // Boxes that cut their content: the cell, and every element inside that hides overflow.
+      const clipOf = (el: Element): Element | null => {
+        for (let p = el.parentElement; p; p = p.parentElement) {
+          if (p === cell) return cell
+          const style = getComputedStyle(p)
+          if (/(auto|scroll)/.test(style.overflowY + style.overflowX)) return null
+          if (/(hidden|clip)/.test(style.overflowY + style.overflowX)) return p
+        }
+        return null
       }
+      const texts: { el: Element; r: DOMRect }[] = []
+      for (const el of cell.querySelectorAll('*')) {
+        if (!visible(el) || el.closest('svg') !== null && el.tagName.toLowerCase() !== 'svg') continue
+        const r = el.getBoundingClientRect()
+        const clip = clipOf(el)
+        if (clip) {
+          const box = clip.getBoundingClientRect()
+          const past = Math.max(box.left - r.left, r.right - box.right, box.top - r.top, r.bottom - box.bottom)
+          if (past > SLACK) {
+            const what = (el.textContent ?? '').trim().slice(0, 24) || (el.getAttribute('class') ?? '').split(' ')[0] || el.tagName
+            found.add(`${title} : « ${what} » coupé (${Math.round(past)} px)`)
+          }
+        }
+        // Text cut by its own box (ellipsis or hidden overflow).
+        if (el.children.length === 0 && (el.textContent ?? '').trim() && el instanceof HTMLElement) {
+          if (el.scrollWidth > el.clientWidth + 1 && /(hidden|clip)/.test(getComputedStyle(el).overflowX))
+            found.add(`${title} : « ${el.textContent!.trim().slice(0, 24)} » tronqué`)
+          texts.push({ el, r })
+        }
+      }
+      for (let i = 0; i < texts.length; i++)
+        for (let j = i + 1; j < texts.length; j++) {
+          const a = texts[i]!
+          const b = texts[j]!
+          if (a.el.contains(b.el) || b.el.contains(a.el)) continue
+          const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left)
+          const y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top)
+          if (x > SLACK * 2 && y > SLACK * 2)
+            found.add(`${title} : « ${a.el.textContent!.trim().slice(0, 16)} » sur « ${b.el.textContent!.trim().slice(0, 16)} »`)
+        }
     }
     return [...found]
   })
 }
 
-test('default screens fit at 1600×900, 1920×1080 and 2560×1440', async ({ page }) => {
+test('default screens show whole at tablet and monitor sizes', async ({ browser, page, baseURL }) => {
+  test.setTimeout(400_000)
   const captures = process.env.CAPTURE_DIR
   if (captures) mkdirSync(captures, { recursive: true })
-  await page.setViewportSize(SIZES[1])
-  await page.goto('/')
   // The demo flies from 90 s on: wait for the ship's weapons so every view has its data.
+  await page.goto('/')
   await page.keyboard.press('2')
   await expect(page.getByText('Canon laser A')).toBeVisible({ timeout: 150_000 })
 
   const problems: string[] = []
   for (const size of SIZES) {
-    await page.setViewportSize(size)
+    // A page of its own for each size: the device pixel ratio is set with the page.
+    const context = await browser.newContext({ baseURL, viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale ?? 1 })
+    const tab = await context.newPage()
+    await tab.goto('/')
+    await expect(tab.locator('.screen > .cell').first()).toBeVisible()
     for (const view of VIEWS) {
-      await page.keyboard.press(view.key)
-      await page.waitForTimeout(600)
-      for (const what of await overflowing(page)) problems.push(`${size.name} ${view.name}: ${what}`)
-      if (captures) await page.screenshot({ path: join(captures, `${view.name}-${size.name}.png`) })
+      await tab.keyboard.press(view.key)
+      await tab.waitForTimeout(600)
+      for (const what of await problemsOf(tab)) problems.push(`${size.name} ${view.name} : ${what}`)
+      // Everything in the window: no scrolling, in either direction.
+      const scroll = await tab.evaluate(() => {
+        const doc = document.scrollingElement ?? document.documentElement
+        return { width: doc.scrollWidth - innerWidth, height: doc.scrollHeight - innerHeight }
+      })
+      if (scroll.width > 0 || scroll.height > 0)
+        problems.push(`${size.name} ${view.name} : the page scrolls (${scroll.width} × ${scroll.height} px more)`)
+      if (captures) await tab.screenshot({ path: join(captures, `${view.name}-${size.name}.png`), fullPage: true })
     }
+    await context.close()
   }
-  expect(problems, 'widgets cut off').toEqual([])
+  expect(problems, 'widgets cut off or page scrolling').toEqual([])
 })
 
 /** In each ship header sample: parts past the sample, parts on top of each other, wrapped lines. */

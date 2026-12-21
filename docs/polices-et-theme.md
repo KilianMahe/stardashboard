@@ -23,6 +23,21 @@ vitale). Chaque champ courant a une icône par défaut (`fieldIcon`).
 La silhouette de la tuile « Biométrie » est dessinée pour le projet (formes SVG simples). Aucune
 icône, aucun artwork ni logo de CIG ou du jeu.
 
+## Icône de l'application
+
+![Icône de StarDashboard](captures/icone-256.png)
+
+Le logo du projet (deux hexagones emboîtés, celui du bandeau) est dessiné par le projet, à partir de
+sa géométrie seule :
+
+- `web/public/favicon.svg` : icône de l'onglet du navigateur ;
+- `bridge/crates/sd-bridge/assets/icon.ico` (16 à 256 px) : icône de `sd-bridge.exe`, produite par
+  `node tools/icon/make-icon.mjs` (qui écrit aussi l'aperçu `docs/captures/icone-256.png`) ;
+- `bridge/crates/sd-bridge/build.rs` place cette icône et les informations de version (nom, version,
+  mention « projet indépendant ») dans l'exe, sans compilateur de ressources ;
+- l'icône de la zone de notification reprend le logo, dessiné par le pont dans la couleur de l'état
+  (vert connecté, orange en attente, rouge erreur).
+
 ## Notices des composants tiers
 
 `tools/release/notices.mjs` liste chaque crate compilée dans `sd-bridge.exe` et chaque paquet web

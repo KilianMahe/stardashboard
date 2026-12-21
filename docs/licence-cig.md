@@ -27,7 +27,10 @@ licence, leur `NOTICE` et la liste des modifications (`MODIFICATIONS.md`).
 
 - **Information avant installation** : expliquer ce que fait l'outil, ses limites et l'usage des
   données (page de téléchargement et guide utilisateur).
-- **Contact** : donner un contact de support et un contact pour la confidentialité.
+- **Contact** : donner un contact de support et un contact pour la confidentialité. Fait : support par
+  les Issues GitHub (modèles bug et idée), sécurité et confidentialité par le signalement privé de
+  GitHub (`SECURITY.md`), sans adresse e-mail. Information : `docs/guide-utilisateur.md` et
+  `docs/confidentialite.md`, joints au zip Windows.
 
 ## En cas d'incident de sécurité
 

@@ -5,6 +5,63 @@ Toutes les évolutions notables de StarDashboard. Format inspiré de
 
 Projet indépendant et non officiel, ni approuvé ni soutenu par Roberts Space Industries ou Cloud Imperium Games.
 
+## [1.0.0] - 2026-12-21
+
+Une application de bureau : sans console, dans la zone de notification, avec un éditeur d'écrans,
+une page de réglages et un affichage adapté aux tablettes.
+
+### Application de bureau
+
+- Lancement sans fenêtre de console ; `--console` pour voir les journaux. Journaux dans
+  `%LOCALAPPDATA%\StarDashboard\logs`, un fichier par jour, 14 jours gardés.
+- Icône dans la zone de notification, près de l'heure, de la couleur de l'état (connecté, en
+  attente, erreur), avec un menu : ouvrir le tableau de bord, état, démarrer avec Windows, réseau
+  local, journaux, quitter. Une seule instance : relancer l'exe ouvre le tableau de bord.
+- Icône et informations de version de `sd-bridge.exe`, icône de l'onglet : le logo du projet.
+
+### Passphrase et réglages
+
+- La passphrase de la télémétrie est demandée par le tableau de bord quand le pont ne la trouve pas
+  ou que le jeu la refuse ; une notification Windows signale un refus. Elle peut être gardée sur le
+  PC, chiffrée pour le compte Windows, et n'est jamais journalisée.
+- Page **Réglages** : port, réseau local (appliqués en redémarrant le pont depuis la page), écran de
+  chaque vue, passphrase. Réglages dans `%APPDATA%\StarDashboard\settings.json`.
+
+### Éditeur d'écrans
+
+- Éditeur glisser-déposer : palette de widgets, grille, réglages du widget ; copie personnelle
+  automatique d'un écran par défaut au premier changement ; glisser fluide, échange de place entre
+  deux widgets.
+- Écrans du joueur enregistrés par le pont dans `%APPDATA%\StarDashboard\screens`.
+- Export et import d'écrans en JSON, validation stricte, migration de `schemaVersion`.
+
+### Documentation, support et confidentialité
+
+- Guide utilisateur, format des écrans, page Confidentialité ; joints au zip Windows.
+- Support par les Issues GitHub (modèles bug et idée) ; sécurité et confidentialité par le
+  signalement privé de GitHub (`SECURITY.md`).
+
+### Vue Pilote
+
+- Jauge de boost dans le widget Carburant : réserve en pourcentage et état (prêt, recharge, actif,
+  critique).
+
+### Actions du jeu
+
+- Un bouton d'action affiche « Accepté par le jeu » quand le jeu accepte l'action ; les boutons ATC
+  rappellent que la tour ne répond qu'à portée d'une station ou d'une ville.
+
+### Tablette
+
+- Sur une petite fenêtre (tablette), tout le tableau de bord est réduit pour tenir dans la fenêtre,
+  sans défilement ni widget coupé ; vérifié de 960 × 520 à 2560 × 1440.
+- La taille de la fenêtre du navigateur s'affiche dans la page champs et dans les journaux du pont.
+
+### Qualité
+
+- `cargo deny` (licences, avis RustSec, sources) et `pnpm audit` bloquants dans la CI.
+- Tests Playwright de l'éditeur, de l'import / export et des réglages.
+
 ## [0.5.0] - 2026-12-20
 
 Première version publique : un tableau de bord MFD pour Star Citizen, affiché dans un navigateur sur

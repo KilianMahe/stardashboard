@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { fieldDef } from '../catalog'
 import { DEFAULT_SCREENS } from '../screens/defaults'
 import { screenFor } from '../screens/activation'
-import { actionMessage, type ActionPort, litState, switchState } from './action'
+import { actionHint, actionMessage, type ActionPort, litState, switchState } from './action'
 import ActionButton from './ActionButton.svelte'
 import FieldSwitch from './FieldSwitch.svelte'
 import FlightControls, { FLIGHT_MODES } from './FlightControls.svelte'
@@ -65,7 +65,9 @@ describe('action widgets render', () => {
 
   it('explains every outcome in French', () => {
     expect(actionMessage('filtered')).toContain('Bloquée')
-    expect(actionMessage('ok')).toBe('Envoyé')
+    expect(actionMessage('ok')).toBe('Accepté par le jeu')
+    expect(actionHint('v_atc_request')).toContain('station')
+    expect(actionHint('v_lights')).toBeNull()
   })
 })
 

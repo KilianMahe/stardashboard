@@ -1,0 +1,35 @@
+name: Bug
+description: Quelque chose ne marche pas comme prévu.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Une faille de sécurité ou une question de confidentialité ? Ne l'écrivez pas ici : utilisez le
+        signalement privé (onglet Security, « Report a vulnerability »).
+        Ne collez jamais votre passphrase de télémétrie.
+  - type: input
+    id: version
+    attributes:
+      label: Version de StarDashboard
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce qui se passe
+      description: Ce que vous avez fait, ce que vous attendiez, ce qui est arrivé.
+    validations:
+      required: true
+  - type: dropdown
+    id: view
+    attributes:
+      label: Vue concernée
+      options: [À pied, Pilote, Équipage / tourelle, Opérateur / minage, Éditeur, Réglages, Icône près de l'heure, Autre]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Extrait des journaux (facultatif)
+      description: Menu de l'icône, « Ouvrir les journaux ». Relisez-le avant de le coller (il peut nommer votre personnage ou votre position).
+      render: text

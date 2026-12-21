@@ -64,11 +64,30 @@ describe('pilot widgets', () => {
 describe('fuel gauges', () => {
   it('show both tanks in percent, an empty tank as 0 % and a missing one as a dash', () => {
     const { body } = render(FuelGauges, { props: { fields: { h2_fuel: { value: 0, text: '0 %' } } } })
-    expect(body.match(/role="meter"/g)).toHaveLength(2)
+    expect(body.match(/role="meter"/g)).toHaveLength(3)
     expect(body).toContain('aria-valuenow="0"')
     expect(body).toContain('Hydrogène')
     expect(body).toContain('—')
     expect(body).toContain('var(--sd-danger)')
+  })
+
+  it('show the boost reserve, from 0..1, and whether it is ready, recharging, engaged or critical', () => {
+    const boost = (reserves: number, engaged = false, critical = false) =>
+      render(FuelGauges, {
+        props: {
+          fields: {
+            boost_reserves: { value: reserves, text: String(reserves) },
+            boost_engaged: { value: engaged, text: '' },
+            boost_critical: { value: critical, text: '' },
+          },
+        },
+      }).body
+    expect(boost(1)).toContain('aria-valuenow="100"')
+    expect(boost(1)).toContain('Prêt')
+    expect(boost(0.6)).toContain('aria-valuenow="60"')
+    expect(boost(0.6)).toContain('Recharge')
+    expect(boost(0.4, true)).toContain('Actif')
+    expect(boost(0.05, false, true)).toContain('Critique')
   })
 })
 

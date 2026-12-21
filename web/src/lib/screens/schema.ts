@@ -124,9 +124,32 @@ export type Screen = z.infer<typeof screenSchema>
 export type Widget = Screen['widgets'][number]
 export type WidgetType = Widget['type']
 
+/** The settings a widget type accepts, besides its type (for the editor). */
+export function widgetKeys(type: WidgetType): string[] {
+  const option = widget.options.find((o) => o.shape.type.value === type)
+  return option ? Object.keys(option.shape).filter((key) => key !== 'type') : []
+}
+
 export type ParseResult = { ok: true; screen: Screen } | { ok: false; errors: string[] }
 
-/** Validates a screen (parsed JSON or text). */
+/** Every text of a value with markup or a control character, by path. */
+export function markup(value: unknown, path = '(écran)', depth = 0): string[] {
+  if (depth > 8) return [`${path} : imbrication trop profonde`]
+  if (typeof value === 'string') {
+    // eslint-disable-next-line no-control-regex
+    return /[<>\u0000-\u001f\u007f]/.test(value) ? [`${path} : texte refusé (balises ou caractères de contrôle)`] : []
+  }
+  if (Array.isArray(value)) return value.flatMap((item, i) => markup(item, `${path}.${i}`, depth + 1))
+  if (value !== null && typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, item]) => [
+      ...(/[<>]/.test(key) ? [`${path} : clé refusée`] : []),
+      ...markup(item, path === '(écran)' ? key : `${path}.${key}`, depth + 1),
+    ])
+  }
+  return []
+}
+
+/** Validates a screen (parsed JSON or text): no markup in any text, then the strict schema. */
 export function parseScreen(input: unknown): ParseResult {
   let data = input
   if (typeof input === 'string') {
@@ -136,6 +159,8 @@ export function parseScreen(input: unknown): ParseResult {
       return { ok: false, errors: ['JSON invalide'] }
     }
   }
+  const unsafe = markup(data)
+  if (unsafe.length > 0) return { ok: false, errors: unsafe.slice(0, 20) }
   const result = screenSchema.safeParse(data)
   if (result.success) return { ok: true, screen: result.data }
   return {
