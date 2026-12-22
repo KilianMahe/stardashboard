@@ -190,6 +190,68 @@ pub fn is_game_title(title: &str) -> bool {
     title.trim() == "Star Citizen"
 }
 
+/// Window class of the game's own window (the CryEngine renderer).
+pub const GAME_CLASS: &str = "CryENGINE";
+
+/// Whether a window is the game's, by its title, class and visibility. `StarCitizen_Launcher.exe`
+/// opens a splash window with the same title (class `SDL_app`), then hides it but keeps it open
+/// for the whole game: it is not the game's window.
+#[must_use]
+pub fn is_game_window(title: &str, class: &str, visible: bool) -> bool {
+    visible && class == GAME_CLASS && is_game_title(title)
+}
+
+/// Follows the game's window, a handle `H`: kept while it is still the game's window, looked for
+/// again every [`GameTracker::LOOK_EVERY`] when there is none. A game closed then started again
+/// hours later gets its new window.
+#[derive(Debug)]
+pub struct GameTracker<H> {
+    window: Option<H>,
+    looked: Option<std::time::Instant>,
+}
+
+impl<H: Copy> Default for GameTracker<H> {
+    fn default() -> Self {
+        Self {
+            window: None,
+            looked: None,
+        }
+    }
+}
+
+impl<H: Copy> GameTracker<H> {
+    /// How often the game's window is looked for while there is none.
+    pub const LOOK_EVERY: Duration = Duration::from_secs(2);
+
+    /// The game's window at `now`. `still_game`: the window is open and still the game's (title,
+    /// class, visible); `find`: looks for the game's window among the open ones.
+    pub fn current(
+        &mut self,
+        now: std::time::Instant,
+        still_game: impl Fn(H) -> bool,
+        find: impl FnOnce() -> Option<H>,
+    ) -> Option<H> {
+        if let Some(window) = self.window
+            && !still_game(window)
+        {
+            info!("overlay: the game's window is gone");
+            self.window = None;
+        }
+        if self.window.is_none()
+            && self
+                .looked
+                .is_none_or(|at| now.saturating_duration_since(at) >= Self::LOOK_EVERY)
+        {
+            self.looked = Some(now);
+            self.window = find();
+            if self.window.is_some() {
+                info!("overlay: game window found");
+            }
+        }
+        self.window
+    }
+}
+
 /// The game's frame rate in these fields, when the game sends it.
 #[must_use]
 pub fn fps(snapshot: &Snapshot) -> Option<f64> {
@@ -399,36 +461,49 @@ mod windows {
         EventLoopBuilderExtWindows, WindowBuilderExtWindows, WindowExtWindows,
     };
     use tao::window::WindowBuilder;
-    use tracing::info;
+    use tracing::{info, warn};
     use windows_sys::Win32::Foundation::{HWND, LPARAM};
     use windows_sys::Win32::Graphics::Gdi::{
         GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromWindow,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GWL_EXSTYLE, GetForegroundWindow, GetWindowLongPtrW, GetWindowTextW,
-        HWND_TOPMOST, IsIconic, IsWindow, IsWindowVisible, SW_HIDE, SW_SHOWNOACTIVATE,
-        SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowLongPtrW, SetWindowPos, ShowWindow,
-        WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+        EnumWindows, GWL_EXSTYLE, GetClassNameW, GetForegroundWindow, GetWindowLongPtrW,
+        GetWindowTextW, HWND_TOPMOST, IsIconic, IsWindow, IsWindowVisible, SW_HIDE,
+        SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowLongPtrW, SetWindowPos,
+        ShowWindow, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
     };
     use windows_sys::core::BOOL;
     use wry::{WebContext, WebViewBuilder};
 
-    use super::{Command, GameWindow, Overlay};
+    use super::{Command, GameTracker, GameWindow, Overlay};
 
     /// How often the overlay checks the game's window: in front, on which screen.
     const FOLLOW: Duration = Duration::from_millis(500);
-    /// How often the game's window is looked for while it is not open.
-    const LOOK_FOR_GAME: Duration = Duration::from_secs(2);
+    /// Whether `hwnd` is the game's window: open, visible, with the game's title and class.
+    #[allow(unsafe_code)]
+    fn is_game(hwnd: HWND) -> bool {
+        let mut title = [0u16; 64];
+        let mut class = [0u16; 64];
+        // SAFETY: a window handle and buffers of the length passed; only reads the window's
+        // title and class, nothing is sent to the game's process.
+        let (title_len, class_len, open, visible) = unsafe {
+            (
+                GetWindowTextW(hwnd, title.as_mut_ptr(), 64),
+                GetClassNameW(hwnd, class.as_mut_ptr(), 64),
+                IsWindow(hwnd) != 0,
+                IsWindowVisible(hwnd) != 0,
+            )
+        };
+        let text = |buf: &[u16], len: i32| {
+            String::from_utf16_lossy(&buf[..usize::try_from(len).unwrap_or(0)])
+        };
+        open && super::is_game_window(&text(&title, title_len), &text(&class, class_len), visible)
+    }
 
-    /// Keeps the first visible window titled as the game's (`lparam`: where to write it).
+    /// Keeps the first window that is the game's (`lparam`: where to write it).
     #[allow(unsafe_code)]
     unsafe extern "system" fn look(hwnd: HWND, lparam: LPARAM) -> BOOL {
-        let mut text = [0u16; 64];
-        // SAFETY: a window handle given by EnumWindows and a buffer of the length passed.
-        let len = unsafe { GetWindowTextW(hwnd, text.as_mut_ptr(), 64) };
-        let title = String::from_utf16_lossy(&text[..usize::try_from(len).unwrap_or(0)]);
-        // SAFETY: as above.
-        if super::is_game_title(&title) && unsafe { IsWindowVisible(hwnd) } != 0 {
+        if is_game(hwnd) {
             // SAFETY: `lparam` is the address of the HWND that `game_window` passed.
             unsafe { *(lparam as *mut HWND) = hwnd };
             return 0;
@@ -438,17 +513,18 @@ mod windows {
 
     /// The game's window, if it is open.
     #[allow(unsafe_code)]
-    fn game_window() -> HWND {
+    fn game_window() -> Option<HWND> {
         let mut found: HWND = std::ptr::null_mut();
         // SAFETY: `look` only writes a HWND to the address given, which lives through the call.
         unsafe { EnumWindows(Some(look), &raw mut found as LPARAM) };
-        found
+        (!found.is_null()).then_some(found)
     }
 
     /// The screen of `game` (the main screen without it): left, top, width, height in physical
     /// pixels (the process is Per-Monitor DPI aware v2, set by tao).
     #[allow(unsafe_code)]
-    fn game_screen(game: HWND) -> (i32, i32, u32, u32) {
+    fn game_screen(game: Option<HWND>) -> (i32, i32, u32, u32) {
+        let game = game.unwrap_or(std::ptr::null_mut());
         // SAFETY: plain Win32 calls with an initialised struct;
         // nothing is read from or written to the game's process.
         unsafe {
@@ -464,10 +540,10 @@ mod windows {
 
     /// The game's window now: open, in front, minimised. `overlay`: the overlay's own window.
     #[allow(unsafe_code)]
-    fn game_state(game: HWND, overlay: HWND) -> GameWindow {
-        if game.is_null() {
+    fn game_state(game: Option<HWND>, overlay: HWND) -> GameWindow {
+        let Some(game) = game else {
             return GameWindow::default();
-        }
+        };
         // SAFETY: plain Win32 queries on window handles; nothing is sent to the game's window.
         unsafe {
             let front = GetForegroundWindow();
@@ -487,7 +563,8 @@ mod windows {
         if let Err(err) = spawned {
             return Err(err.to_string());
         }
-        match rx.recv_timeout(Duration::from_secs(20)) {
+        // WebView2 can be slow to start right after Windows starts.
+        match rx.recv_timeout(Duration::from_secs(60)) {
             Ok(Ok(proxy)) => Ok(Overlay { proxy }),
             Ok(Err(err)) => Err(err),
             Err(_) => Err("la fenêtre de l'overlay ne s'est pas ouverte".to_owned()),
@@ -501,9 +578,10 @@ mod windows {
         let mut builder = EventLoopBuilder::<Command>::with_user_event();
         builder.with_any_thread(true);
         let event_loop = builder.build();
-        let mut game = game_window();
+        let mut tracker = GameTracker::<HWND>::default();
+        let mut game = tracker.current(Instant::now(), is_game, game_window);
         let (x, y, w, h) = game_screen(game);
-        let found = !game.is_null();
+        let found = game.is_some();
         let window = match WindowBuilder::new()
             .with_title("StarDashboard overlay")
             .with_decorations(false)
@@ -573,7 +651,6 @@ mod windows {
         let mut shown = visible;
         let mut editing = false;
         let mut present = false;
-        let mut looked = Instant::now();
         let mut screen = (x, y, w, h);
         let place = move |webview: &wry::WebView,
                           present: &mut bool,
@@ -612,7 +689,12 @@ mod windows {
         let edit_event = |on: bool| {
             format!("window.dispatchEvent(new CustomEvent('sd-overlay-edit', {{ detail: {on} }}))")
         };
-        let _ = ready.send(Ok(event_loop.create_proxy()));
+        // Opened too late, the bridge gave up on it: closes, rather than stay on the screen with no
+        // way to hide it.
+        if ready.send(Ok(event_loop.create_proxy())).is_err() {
+            warn!("overlay window opened too late: closed");
+            return;
+        }
         event_loop.run(move |event, _, control_flow| {
             let _ = &context;
             match event {
@@ -640,12 +722,8 @@ mod windows {
                     );
                 }
                 Event::NewEvents(StartCause::ResumeTimeReached { .. } | StartCause::Init) => {
-                    let mut state = game_state(game, hwnd);
-                    if !state.found && looked.elapsed() >= LOOK_FOR_GAME {
-                        looked = Instant::now();
-                        game = game_window();
-                        state = game_state(game, hwnd);
-                    }
+                    game = tracker.current(Instant::now(), is_game, game_window);
+                    let state = game_state(game, hwnd);
                     // Follows the game to its screen.
                     if state.found {
                         let now = game_screen(game);
@@ -717,6 +795,81 @@ mod tests {
         assert!(is_game_title("Star Citizen"));
         assert!(!is_game_title("RSI Launcher"));
         assert!(!is_game_title("Star Citizen - Wiki"));
+    }
+
+    #[test]
+    fn the_launcher_splash_is_not_the_game_window() {
+        // Seen on Kilian's PC: StarCitizen_Launcher.exe keeps a hidden "Star Citizen" window.
+        assert!(is_game_window("Star Citizen ", "CryENGINE", true));
+        assert!(!is_game_window("Star Citizen ", "SDL_app", true));
+        assert!(!is_game_window("Star Citizen ", "SDL_app", false));
+        assert!(!is_game_window("Star Citizen ", "CryENGINE", false));
+        assert!(!is_game_window("RSI Launcher", "CryENGINE", true));
+    }
+
+    /// The desktop as the tracker sees it: which window is the game's, which ones are open.
+    struct Desktop {
+        game: std::cell::Cell<Option<u32>>,
+        finds: std::cell::Cell<u32>,
+    }
+
+    impl Desktop {
+        fn track(&self, tracker: &mut GameTracker<u32>, now: std::time::Instant) -> Option<u32> {
+            tracker.current(
+                now,
+                |window| self.game.get() == Some(window),
+                || {
+                    self.finds.set(self.finds.get() + 1);
+                    self.game.get()
+                },
+            )
+        }
+    }
+
+    #[test]
+    fn follows_the_game_window_through_a_long_break() {
+        let desktop = Desktop {
+            game: std::cell::Cell::new(None),
+            finds: std::cell::Cell::new(0),
+        };
+        let mut tracker = GameTracker::<u32>::default();
+        let start = std::time::Instant::now();
+        let at = |seconds: u64| start + Duration::from_secs(seconds);
+        // The bridge starts before the game: nothing, and no new look within 2 s.
+        assert_eq!(desktop.track(&mut tracker, at(0)), None);
+        assert_eq!(desktop.track(&mut tracker, at(1)), None);
+        assert_eq!(desktop.finds.get(), 1);
+        // The game opens its window: found at the next look.
+        desktop.game.set(Some(1));
+        assert_eq!(desktop.track(&mut tracker, at(2)), Some(1));
+        assert_eq!(desktop.track(&mut tracker, at(600)), Some(1));
+        let looks = desktop.finds.get();
+        // Closed, then started again three hours later with a new window: that one is followed.
+        desktop.game.set(None);
+        assert_eq!(desktop.track(&mut tracker, at(601)), None);
+        assert_eq!(desktop.track(&mut tracker, at(601 + 3 * 3600)), None);
+        desktop.game.set(Some(2));
+        assert_eq!(desktop.track(&mut tracker, at(602 + 3 * 3600)), None);
+        assert_eq!(desktop.track(&mut tracker, at(604 + 3 * 3600)), Some(2));
+        assert!(desktop.finds.get() > looks);
+    }
+
+    #[test]
+    fn leaves_a_window_that_is_no_longer_the_game() {
+        // The window kept at first (the launcher's splash, say) stops being the game's: the
+        // tracker drops it and takes the real one, instead of waiting for it to close.
+        let desktop = Desktop {
+            game: std::cell::Cell::new(Some(1)),
+            finds: std::cell::Cell::new(0),
+        };
+        let mut tracker = GameTracker::<u32>::default();
+        let start = std::time::Instant::now();
+        assert_eq!(desktop.track(&mut tracker, start), Some(1));
+        desktop.game.set(Some(2));
+        assert_eq!(
+            desktop.track(&mut tracker, start + Duration::from_secs(5)),
+            Some(2)
+        );
     }
 
     #[test]

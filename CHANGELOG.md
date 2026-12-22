@@ -7,6 +7,23 @@ Projet indépendant et non officiel, ni approuvé ni soutenu par Roberts Space I
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-22
+
+Correctifs de l'overlay en jeu.
+
+### Corrections
+
+- Overlay : il ne revenait pas quand le jeu était relancé sans relancer StarDashboard. Le lanceur du
+  jeu (`StarCitizen_Launcher.exe`) ouvre d'abord une fenêtre « Star Citizen » qu'il cache ensuite
+  sans la fermer ; l'overlay suivait cette fenêtre, jamais au premier plan. Il reconnaît maintenant
+  la vraie fenêtre du jeu (classe CryENGINE, visible) et la cherche à nouveau dès qu'elle disparaît.
+  Vérifié en jeu.
+- Overlay : au démarrage de Windows, quand WebView2 met plus de 20 s à s'ouvrir, une fenêtre
+  d'overlay restait affichée sans pouvoir être masquée, à côté d'une seconde. Le délai passe à 60 s,
+  et une fenêtre ouverte trop tard se ferme (pas encore vérifié en jeu).
+- Journaux : les changements d'état du jeu (menu, chargement, en jeu) et de la fenêtre du jeu suivie
+  par l'overlay y sont notés.
+
 ## [1.2.0] - 2026-12-22
 
 L'overlay en jeu et des widgets plus souples : ligne Session avec la VRAM, plusieurs données par

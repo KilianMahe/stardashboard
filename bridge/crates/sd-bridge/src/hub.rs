@@ -129,6 +129,14 @@ impl HubWriter {
     /// Replaces the fields; publishes a `delta` when something changed.
     pub fn publish_fields(&self, fields: Fields) {
         let current = self.snapshot.borrow().clone();
+        // The game's state (menu, loading, in game): the overlay hides itself out of the game.
+        let state = |fields: &Fields| fields.get("sd.game_state").map(|field| field.text.clone());
+        if state(&current.fields) != state(&fields) {
+            tracing::info!(
+                game_state = state(&fields).as_deref().unwrap_or("-"),
+                "game state"
+            );
+        }
         let seq = current.seq + 1;
         let Some(delta) = diff(seq, &current.fields, &fields) else {
             return;
