@@ -13,16 +13,22 @@ mod app;
 mod cli;
 mod demo;
 mod desktop;
+mod export;
+mod gamelogs;
 mod hotkeys;
 mod hub;
 mod i18n;
+mod importer;
 #[cfg(test)]
 mod integration_tests;
 mod lan;
 mod logging;
+mod mcp;
+mod mcp_config;
 mod overlay;
 mod overlay_store;
 mod passphrase;
+mod playtime;
 mod recorder;
 mod screens;
 mod server;
@@ -35,6 +41,10 @@ use tracing::{error, info, warn};
 
 #[tokio::main]
 async fn main() -> ExitCode {
+    // `sd-bridge mcp`: the configuration assistant's relay on stdin / stdout, nothing else.
+    if std::env::args().nth(1).as_deref() == Some("mcp") {
+        return mcp::run(std::env::args().skip(2).collect());
+    }
     // The console first, so that `--help` and argument errors are seen.
     let logs = logging::init(std::env::args().any(|arg| arg == "--console"));
     let mut cli = cli::Cli::parse();
@@ -120,6 +130,24 @@ async fn main() -> ExitCode {
         .parent()
         .map_or_else(|| "overlay.json".into(), |dir| dir.join("overlay.json"));
     app.set_overlay_store(overlay_store::OverlayStore::new(overlay_file));
+    // The play time, next to the settings; only in memory in demo and replay.
+    let simulated = cli.demo || cli.replay.is_some();
+    let playtime = app.set_playtime(
+        if cli.demo {
+            playtime::PlayStore::demo(playtime::now_ms())
+        } else if simulated {
+            playtime::PlayStore::in_memory()
+        } else {
+            playtime::PlayStore::open(playtime::PlayStore::file_next_to(&cli.settings_file()))
+                .with_logs(gamelogs::live_dir(&cli.game_dir))
+        },
+        !simulated,
+    );
+    // The game's own logs add the games played without StarDashboard (at each start, in the background).
+    if !simulated {
+        let playtime = playtime.clone();
+        tokio::task::spawn_blocking(move || playtime.sync_logs());
+    }
     let store = std::sync::Arc::new(settings::SettingsStore::new(
         settings_file,
         saved,
@@ -132,6 +160,13 @@ async fn main() -> ExitCode {
         overlay: Some(overlay_host.clone()),
         ..desktop::Control::default()
     };
+    let _ = app.set_mcp(
+        store.clone(),
+        store
+            .path()
+            .parent()
+            .map_or_else(|| ".".into(), std::path::Path::to_path_buf),
+    );
     let store_for_keys = store.clone();
     {
         let control = control.clone();
@@ -191,6 +226,7 @@ async fn main() -> ExitCode {
         info!("stopping");
     };
     let served = app.serve(shutdown).await;
+    playtime.flush();
     // Releases the single-instance lock before a restart (nothing to release elsewhere).
     #[cfg_attr(not(windows), allow(clippy::drop_non_drop))]
     drop(instance);

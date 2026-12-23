@@ -1,5 +1,6 @@
 // WebSocket client of the local bridge, with a Svelte 5 store fed by its messages.
 
+import { PLAY_SESSION, PLAY_TOTAL, playDuration } from './playtime'
 import { shortAgent, type Viewport } from './viewport'
 import {
   PROTOCOL_VERSION,
@@ -11,6 +12,18 @@ import {
   type ActionStatus,
   type ClientMessage,
 } from './protocol'
+
+/** A field as shown: the play time in the page's language (`2 h 05`), the others as sent. */
+function localized(id: string, value: FieldValue): FieldValue {
+  if ((id === PLAY_SESSION || id === PLAY_TOTAL) && typeof value.value === 'number') return { ...value, text: playDuration(value.value) }
+  return value
+}
+
+function localizedAll(fields: Fields): Fields {
+  const out: Fields = {}
+  for (const [id, value] of Object.entries(fields)) out[id] = localized(id, value)
+  return out
+}
 
 /** State of the link between this page and the bridge. */
 export type LinkState = 'connecting' | 'online' | 'offline' | 'incompatible'
@@ -232,7 +245,7 @@ export class BridgeClient {
         return
       }
       case 'snapshot':
-        this.fields = { ...message.fields, ...this.local }
+        this.fields = { ...localizedAll(message.fields), ...this.local }
         this.seq = message.seq
         return
       case 'delta':
@@ -242,7 +255,7 @@ export class BridgeClient {
           this.resync()
           return
         }
-        for (const [id, value] of Object.entries(message.changed)) this.fields[id] = value
+        for (const [id, value] of Object.entries(message.changed)) this.fields[id] = localized(id, value)
         for (const id of message.removed) delete this.fields[id]
         this.seq = message.seq
         return

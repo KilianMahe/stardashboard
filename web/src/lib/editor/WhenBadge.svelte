@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { conditionLabel, type Condition } from '../screens/when'
+  import { alertLabel, conditionLabel, type Condition } from '../screens/when'
   import { t } from '../i18n/index.svelte'
   import Icon from '../ui/Icon.svelte'
 
   /** In the editors: when a widget with conditions shows. */
-  let { when }: { when: readonly Condition[] | undefined } = $props()
-  const label = $derived(conditionLabel(when))
+  let { when, whenMode, type = '' }: { when: readonly Condition[] | undefined; whenMode?: 'all' | 'any'; type?: string } = $props()
+  const label = $derived([alertLabel(type), conditionLabel(when, whenMode)].filter(Boolean).join(' · ') || null)
 </script>
 
 {#if label}

@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { shoot } from './captures.ts'
 
 test.use({ locale: 'en-GB', viewport: { width: 1920, height: 1080 } })
 
@@ -29,7 +30,13 @@ test('captures of the English README', async ({ page }) => {
   }
   await page.goto('/#/editor')
   await page.getByTestId('screen-list').getByRole('button', { name: /^Pilot/ }).first().click()
-  await page.getByTestId('canvas').getByRole('button', { name: /: move$/ }).nth(1).click()
-  await page.waitForTimeout(400)
+  // A widget's settings window, opened with its pencil.
+  const cell = page.getByTestId('canvas').getByRole('button', { name: /: move$/ }).nth(1)
+  await cell.click()
+  await page.getByTestId('widget-edit').click()
+  await expect(page.getByTestId('widget-dialog')).toBeVisible()
+  await page.waitForTimeout(600)
   await page.screenshot({ path: join(dir, 'editor-widget-1920x1080.png') })
+  await page.keyboard.press('Escape')
+  await shoot(page, dir, 'en')
 })

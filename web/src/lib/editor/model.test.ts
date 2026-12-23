@@ -147,3 +147,13 @@ describe('moving onto other widgets', () => {
     expect(clampBox(grid, { x: 3, y: 0, w: 5, h: 0 }, 'resize')).toEqual({ x: 3, y: 0, w: 1, h: 1 })
   })
 })
+
+describe('duplicateWidget', () => {
+  it('copies a widget with its settings in a free place', async () => {
+    const { duplicateWidget } = await import('./model')
+    const screen = { schemaVersion: 1, id: 's', name: 'S', grid: { columns: 4, rows: 2 }, widgets: [{ type: 'readout', x: 0, y: 0, w: 2, h: 1, field: 'speed', title: 'V', when: ['pilot'] }] } as never
+    const result = duplicateWidget(screen, 0)!
+    expect(result.index).toBe(1)
+    expect(result.screen.widgets[1]).toMatchObject({ type: 'readout', x: 2, y: 0, w: 2, h: 1, field: 'speed', title: 'V', when: ['pilot'] })
+  })
+})

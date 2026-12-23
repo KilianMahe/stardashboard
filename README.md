@@ -39,6 +39,31 @@ adapts what it shows to what you are doing.
   client and server frame rates, the game's video memory, universe and PC time, each one optional
   and in the order you like); several data in one widget (values, gauges, curves), side by side or
   stacked; a header you can hide; and widgets shown only during a quantum jump or in some contexts.
+- **Easy widget settings**: select a widget and click its pencil. One window holds all its settings
+  (data, appearance, conditions) with a true-to-size preview that follows every change, example
+  values to see thresholds and colours even without the game, and the **Duplicate** and **Delete**
+  buttons (with **Undo**).
+- **Display conditions** on the game's data: show a widget only when shields are under 30 %, while
+  the landing gear is down… One or several conditions, all or at least one. A condition only shows
+  or hides a widget: it never triggers a game action.
+- **Ready-made widgets**: 24 models in the screen and overlay editors, by theme and with a search:
+  alerts shown only when needed (shields, hull, fuels, hunger, thirst, oxygen, health, overheating,
+  incoming missile, boost) and common readings (speed and altitude, quantum travel, vitals,
+  environment, play time, network, frame rate…).
+- **Play time and statistics**: StarDashboard counts the time spent in the game (pause menu
+  included, not the main menu nor loading screens), per session, and at each start adds the games
+  played without it, read from the game's logs on your PC (an estimate). A **Statistics** page shows
+  the key figures, a calendar heatmap of the days played, time by weekday and hour, and by month.
+  You can type the hours you had already played.
+- **Export and import of your data**: one file with your screens, the overlay, your settings and
+  your play time, to keep or to move to another PC. The import shows what will change first, saves
+  the current state and can be undone.
+- **Configuration assistant (MCP)**, off by default: an AI assistant of your choice, installed on
+  your PC, can set up your screens and the overlay when you ask it to. It never sees a game value
+  and can never trigger a game action. What it reads (your layouts and the names of the data) goes
+  to the provider of the AI you use. See [Configuration assistant](docs/assistant-mcp-en.md).
+- **Incoming missile widget**: shown only while the game's incoming missile warning is on. Not yet
+  checked in game.
 - **In-game overlay** (Windows, the game in **borderless windowed** mode): widgets of your choice
   over the game, each shown on foot, while piloting, at a turret or mining, as you decide. Read only,
   click-through: it is a separate transparent window, nothing is injected into the game. It hides
@@ -52,6 +77,9 @@ adapts what it shows to what you are doing.
   (balance, shields and hull, fuels, Session line, quantum jump card).
 - **Your data stays with you**: the bridge only listens on `127.0.0.1` and sends nothing to any
   server ([privacy](docs/privacy.md)).
+- **Every data item and action documented**, by theme, with a search wherever you choose them in
+  the editors: [data and actions](docs/data-and-actions.md) ([français](docs/donnees-et-actions.md)).
+  Percentages (fuels, hull, shields, boost) are shown from 0 to 100 %, pressure in hPa.
 
 ## Screenshots
 
@@ -63,10 +91,16 @@ Taken in demo mode (simulated data).
 | **Operator / mining**                                     | **Pilot**                                              |
 | ![Operator view](docs/captures/en/operator-1920x1080.png) | ![Pilot view](docs/captures/en/pilot-1920x1080.png)    |
 
-Screen editor: widget palette on the left, grid in the middle, settings of the chosen widget on the
-right.
+Screen editor: screens and widget palette on the left, grid in the middle; the pencil of a widget
+opens its settings window with a preview.
 
-![Screen editor](docs/captures/en/editor-widget-1920x1080.png)
+![Screen editor with a widget's settings window](docs/captures/en/editor-widget-1920x1080.png)
+
+Ready-made widgets, and the play time statistics (simulated history of the demo).
+
+![Ready-made widgets](docs/captures/en/gallery-1920x1080.png)
+
+![Play time statistics](docs/captures/en/statistics-1920x1080.png)
 
 ## Installation
 

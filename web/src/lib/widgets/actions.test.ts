@@ -2,6 +2,7 @@ import { render } from 'svelte/server'
 import { describe, expect, it, vi } from 'vitest'
 import { fieldDef } from '../catalog'
 import { t } from '../i18n/index.svelte'
+import type { Fields } from '../protocol'
 import { DEFAULT_SCREENS } from '../screens/defaults'
 import { screenFor } from '../screens/activation'
 import { actionHint, actionMessage, type ActionPort, litState, switchState } from './action'
@@ -10,7 +11,7 @@ import FieldSwitch from './FieldSwitch.svelte'
 import FlightControls, { FLIGHT_MODES } from './FlightControls.svelte'
 import Helmet from './Helmet.svelte'
 import PowerControls from './PowerControls.svelte'
-import { POWER_GROUPS, powerState } from './power'
+import { DERIVED_SWITCHES, POWER_GROUPS, powerState } from './power'
 
 const port = (allowed: string[]): ActionPort => ({
   canTrigger: (action) => allowed.includes(action),
@@ -41,6 +42,29 @@ describe('action widgets render', () => {
     const fields = { ifcs_esp: { value: { enabled: false, active: false }, text: '' } }
     const { body } = render(FieldSwitch, { props: { fields, port: port(['v_ifcs_toggle_esp']), field: 'ifcs_esp' } })
     expect(body).toContain('Absent du vaisseau')
+  })
+
+  it('an absent field lights nothing: neither on nor off', () => {
+    expect(switchState(fieldDef('pwr_all'), undefined)).toEqual({ on: null, available: true })
+    expect(switchState(fieldDef('pwr_all'), null)).toEqual({ on: null, available: true })
+  })
+
+  it('shows the whole ship on the « all power » switch as the Power widget does', () => {
+    const fields = (entries: Record<string, boolean>): Fields => Object.fromEntries(Object.entries(entries).map(([k, v]) => [k, { value: v, text: '' }]))
+    const all = DERIVED_SWITCHES.pwr_all!
+    // The game's flag stays off while the gravity generator is: the ship still runs.
+    expect(all(fields({ pwr_plants: true, pwr_engines: true, pwr_gravity_gen: false, pwr_all: false }))).toBe(true)
+    expect(all(fields({ pwr_plants: false, pwr_engines: false, pwr_all: false }))).toBe(false)
+    // No group known: no state, whatever the flag says.
+    expect(all(fields({ pwr_all: false }))).toBeNull()
+    expect(all({})).toBeNull()
+    // The switch: lit by the derived state, the same action, « — » while unknown, said in its tooltip.
+    const on = render(FieldSwitch, { props: { fields: fields({ pwr_plants: true, pwr_all: false }), port: port(['v_power_toggle']), field: 'pwr_all' } }).body
+    expect(on).toContain('aria-pressed="true"')
+    expect(on).toContain('état déduit')
+    const unknown = render(FieldSwitch, { props: { fields: fields({ pwr_all: false }), port: port(['v_power_toggle']), field: 'pwr_all' } }).body
+    expect(unknown).not.toContain('aria-pressed')
+    expect(unknown).toContain('data-testid="state-unknown"')
   })
 
   it('FieldSwitch fires the field action and shows its state', () => {

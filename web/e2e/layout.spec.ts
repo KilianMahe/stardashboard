@@ -240,7 +240,7 @@ test('the dashboard speaks the six languages, chosen in the settings', async ({ 
 
 test('the Session widget shows whole at tablet and monitor sizes', async ({ browser, page, request, baseURL }) => {
   test.setTimeout(180_000)
-  const all = ['shard', 'localTime', 'universeTime', 'ping', 'fps', 'serverFps', 'vram']
+  const all = ['shard', 'localTime', 'universeTime', 'ping', 'fps', 'serverFps', 'vram', 'playSession', 'playTotal']
   const screen = {
     schemaVersion: 1,
     id: 'on-foot',
@@ -254,6 +254,8 @@ test('the Session widget shows whole at tablet and monitor sizes', async ({ brow
       { type: 'session', x: 7, y: 1, w: 2, h: 1, entries: ['localTime'] },
       { type: 'session', x: 9, y: 1, w: 3, h: 2, title: 'Session', entries: all },
       { type: 'session', x: 0, y: 2, w: 3, h: 1, entries: all },
+      { type: 'session', x: 3, y: 2, w: 2, h: 1, entries: ['playSession', 'playTotal'] },
+      { type: 'readout', x: 5, y: 2, w: 2, h: 1, field: 'sd.play_total', more: [{ field: 'sd.play_session' }] },
     ],
   }
   const saved = await request.put('/api/screens/on-foot', { data: screen, headers: { Origin: baseURL! } })
@@ -268,7 +270,9 @@ test('the Session widget shows whole at tablet and monitor sizes', async ({ brow
       const tab = await context.newPage()
       await tab.goto('/')
       await tab.keyboard.press('1')
-      await expect(tab.getByTestId('session-line')).toHaveCount(6)
+      await expect(tab.getByTestId('session-line')).toHaveCount(7)
+      // The demo's play time, counted by the bridge (`0 h 00` at first).
+      await expect(tab.locator('[data-item="playTotal"] .sd-num').first()).toHaveText(/^\d[\d\u202f ]* h \d\d$/)
       await expect(tab.locator('[data-item="shard"] .sd-num').first()).not.toHaveText('—')
       for (const what of await problemsOf(tab)) problems.push(`${size.name} : ${what}`)
       if (process.env.CAPTURE_DIR) await tab.screenshot({ path: join(process.env.CAPTURE_DIR, `session-${size.name}.png`) })
@@ -400,4 +404,112 @@ test('the default overlay shows whole on 16:9 and ultrawide game screens', async
   } finally {
     await request.delete('/api/overlay', { headers: { Origin: baseURL! } })
   }
+})
+
+test('the play time shows whole in the overlay, in a Session widget and a value', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000)
+  const overlay = {
+    schemaVersion: 1,
+    name: 'Temps de jeu',
+    hideWhenDisconnected: false,
+    items: [
+      { widget: { type: 'session', x: 0, y: 0, w: 1, h: 1, entries: ['playSession', 'playTotal'] }, x: 0, y: 0, w: 12, h: 4, opacity: 0.6, background: false, show: [] },
+      { widget: { type: 'readout', x: 0, y: 0, w: 1, h: 1, field: 'sd.play_total' }, x: 88, y: 0, w: 7, h: 8, opacity: 0.6, background: true, show: [] },
+    ],
+  }
+  const saved = await request.put('/api/overlay', { data: overlay, headers: { Origin: baseURL! } })
+  expect(saved.ok(), await saved.text()).toBe(true)
+  try {
+    const problems: string[] = []
+    for (const size of [
+      { name: '1920x1080', width: 1920, height: 1080 },
+      { name: '2560x1440', width: 2560, height: 1440 },
+      { name: '3440x1440', width: 3440, height: 1440 },
+    ]) {
+      const context = await browser.newContext({ baseURL, locale: 'fr-FR', viewport: { width: size.width, height: size.height } })
+      const tab = await context.newPage()
+      await tab.goto('/#/overlay')
+      await expect(tab.locator('[data-testid="overlay"] > .item')).toHaveCount(2)
+      await expect(tab.locator('[data-item="playTotal"]')).toContainText(/\d h \d\d/, { timeout: 30_000 })
+      await tab.waitForTimeout(400)
+      for (const what of await problemsOf(tab, '[data-testid="overlay"] > .item')) problems.push(`${size.name} : ${what}`)
+      await context.close()
+    }
+    expect(problems, 'play time cut off in the overlay').toEqual([])
+  } finally {
+    await request.delete('/api/overlay', { headers: { Origin: baseURL! } })
+  }
+})
+
+test('the statistics page shows whole, without scrolling, at tablet and monitor sizes', async ({ browser, baseURL }) => {
+  test.setTimeout(180_000)
+  const problems: string[] = []
+  for (const size of SIZES) {
+    const context = await browser.newContext({ baseURL, locale: 'fr-FR', viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale ?? 1 })
+    const tab = await context.newPage()
+    await tab.goto('/#/stats')
+    // The demo's made-up history: a calendar of the last 12 months.
+    await expect(tab.getByTestId('stats-calendar')).toBeVisible({ timeout: 30_000 })
+    await expect(tab.locator('rect[data-state="play"]').first()).toBeAttached()
+    await expect(tab.getByTestId('stats')).toContainText('Les heures saisies à la main')
+    for (const name of ['Calendrier', 'Jour et heure', 'Par mois']) {
+      await tab.getByRole('tab', { name }).click()
+      const scroll = await tab.evaluate(() => {
+        const doc = document.documentElement
+        return Math.max(doc.scrollWidth - innerWidth, doc.scrollHeight - innerHeight)
+      })
+      if (scroll > 1) problems.push(`${size.name} ${name} : défilement de ${scroll} px`)
+      for (const what of await problemsOf(tab, '.figures > div, .stats .bar, .stats .panel')) problems.push(`${size.name} ${name} : ${what}`)
+      if (process.env.CAPTURE_DIR) await tab.screenshot({ path: join(process.env.CAPTURE_DIR, `stats-${name}-${size.name}.png`) })
+    }
+    await context.close()
+  }
+  expect(problems, 'statistics page cut off or scrolling').toEqual([])
+})
+
+test('the statistics say the details of a day, from the pointer or the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await page.goto('/#/stats')
+  const calendar = page.getByTestId('stats-calendar')
+  await expect(calendar).toBeVisible({ timeout: 30_000 })
+  const pointed = page.getByTestId('stats-pointed')
+  await page.locator('rect[data-state="play"]').last().hover()
+  await expect(pointed).toContainText(/\d+ h \d\d en jeu, \d+ session/)
+  await calendar.focus()
+  await page.keyboard.press('End')
+  await expect(pointed).toContainText(/:/)
+  await page.keyboard.press('ArrowLeft')
+  await expect(pointed).toContainText(/:/)
+  await page.getByRole('tab', { name: 'Jour et heure' }).click()
+  await page.getByTestId('stats-hours').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(pointed).toContainText(/lundi, de 0 h à 1 h : .* au total/)
+  await page.getByRole('tab', { name: 'Par mois' }).click()
+  await page.getByTestId('stats-months').focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(pointed).toContainText(/ : \d+ h \d\d/)
+  // A year chosen from the list.
+  await page.getByRole('tab', { name: 'Calendrier' }).click()
+  await page.getByLabel('Période').selectOption({ index: 1 })
+  await expect(page.locator('rect[data-key$="-01-01"]')).toHaveCount(1)
+})
+
+test('speed and altitude stay whole in quantum travel, in German', async ({ browser, baseURL }) => {
+  // The demo travels at 2 × 10⁸ m/s from 170 s to 210 s of its 6 min loop: 720 000 000 km/h.
+  test.setTimeout(480_000)
+  const context = await browser.newContext({ baseURL, locale: 'de-DE', viewport: { width: 1920, height: 1080 } })
+  const tab = await context.newPage()
+  await tab.goto('/')
+  await tab.keyboard.press('2')
+  const speed = tab.locator('[data-widget="airdata"] [data-field="speed"] .value')
+  await expect(speed).toContainText('720.000.000', { timeout: 420_000 })
+  const problems: string[] = []
+  for (const size of SIZES.filter((s) => !s.scale)) {
+    await tab.setViewportSize({ width: size.width, height: size.height })
+    await tab.waitForTimeout(300)
+    await expect(speed).toContainText('720.000.000')
+    for (const what of await problemsOf(tab)) if (what.includes('Geschwindigkeit')) problems.push(`${size.name} : ${what}`)
+  }
+  await context.close()
+  expect(problems, 'speed cut off in quantum travel').toEqual([])
 })

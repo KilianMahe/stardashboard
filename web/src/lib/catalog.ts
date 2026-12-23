@@ -1,20 +1,20 @@
 // Field catalog of the web app: lookups and value helpers over the generated catalog.
 
-import { FIELDS as GAME_FIELDS, type FieldDef, type FieldId as GameFieldId } from './catalog.gen'
-import { intlTag, t } from './i18n/index.svelte'
+import { FIELDS as GAME_FIELDS, type FieldDef, type FieldId as GameFieldId, type Limits } from './catalog.gen'
+import { intlTag, t, type Key } from './i18n/index.svelte'
 import type { FieldValue, RawValue } from './protocol'
 
 export { type FieldDef }
 
 /** Session fields outside the SDK catalog: made by the bridge from the debug telemetry, or by the browser. */
-export const SESSION_FIELD_IDS = ['sd.shard', 'sd.universe_time', 'sd.local_time', 'sd.vram', 'sd.vram_percent'] as const
+export const SESSION_FIELD_IDS = ['sd.shard', 'sd.universe_time', 'sd.local_time', 'sd.vram', 'sd.vram_percent', 'sd.play_session', 'sd.play_total'] as const
 export type SessionFieldId = (typeof SESSION_FIELD_IDS)[number]
 export type FieldId = GameFieldId | SessionFieldId
 
 /** The PC's clock, filled by the browser (`localTimeField`). */
 export const LOCAL_TIME = 'sd.local_time'
 
-type SessionKey = 'fields.shard' | 'fields.universeTime' | 'fields.localTime' | 'fields.vram' | 'fields.vramPercent'
+type SessionKey = 'fields.shard' | 'fields.universeTime' | 'fields.localTime' | 'fields.vram' | 'fields.vramPercent' | 'fields.playSession' | 'fields.playTotal'
 
 function sessionField(id: SessionFieldId, label: string, key: SessionKey, source: string, more: Partial<FieldDef> = {}): FieldDef {
   return {
@@ -46,10 +46,42 @@ const SESSION_FIELDS: readonly FieldDef[] = [
     },
   },
   sessionField('sd.vram_percent', 'VRAM%', 'fields.vramPercent', 'sd-bridge', { kind: 'scalar', shape: 'number', precision: 0, unit: '%', high: VRAM_LIMITS }),
+  // Time in game measured by the bridge, in seconds, shown `2 h 05`.
+  sessionField('sd.play_session', 'SESS', 'fields.playSession', 'sd-bridge'),
+  sessionField('sd.play_total', 'TOTAL', 'fields.playTotal', 'sd-bridge'),
 ]
 
+/** English name of the game's fields, as the SDK gives it (searched too, and shown in the docs). */
+const ENGLISH: ReadonlyMap<string, string> = new Map(GAME_FIELDS.map((def) => [def.id, def.longLabel]))
+
+/** English name of a field of the game, as the SDK gives it (`undefined` for the bridge's own). */
+export function englishName(id: string): string | undefined {
+  return ENGLISH.get(id)
+}
+
+/** Hunger and thirst go from 0 to 100, 100 being full (confirmed in game): low is the alert. The
+ * SDK gives them no thresholds. */
+export const NEEDS_LOW: Readonly<Record<string, Limits>> = {
+  hunger: { warning: 30, danger: 15, critical: 5 },
+  thirst: { warning: 30, danger: 15, critical: 5 },
+}
+
+/** A field of the game, its name in the language of the interface (the English one when untranslated). */
+function translated(def: FieldDef): FieldDef {
+  const english = def.longLabel
+  const key = `fieldName.${def.id}` as Key
+  return {
+    ...def,
+    ...(NEEDS_LOW[def.id] && !def.low ? { low: NEEDS_LOW[def.id] } : {}),
+    get longLabel() {
+      const name = t(key)
+      return name === key ? english : name
+    },
+  }
+}
+
 /** Every field a widget can show: the game's, then the session ones. */
-export const FIELDS: readonly FieldDef[] = [...GAME_FIELDS, ...SESSION_FIELDS]
+export const FIELDS: readonly FieldDef[] = [...(GAME_FIELDS as readonly FieldDef[]).map(translated), ...SESSION_FIELDS]
 
 const BY_ID: ReadonlyMap<string, FieldDef> = new Map(FIELDS.map((def) => [def.id, def]))
 

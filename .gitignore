@@ -13,7 +13,12 @@ test-results/
 e2e-results/
 e2e-screens/
 e2e-settings.json
+# Backups made by the import during the e2e tests (next to e2e-settings.json)
+web/backups/
 /web/overlay.json
+# The configuration assistant of the e2e bridge (next to e2e-settings.json)
+/web/mcp.json
+/web/mcp-token
 e2e-report/
 
 # Secrets et configuration locale

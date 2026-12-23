@@ -4,6 +4,7 @@ import { text } from './catalog'
 import type { Severity } from './catalog'
 import { formatNumber, type Key, t } from './i18n/index.svelte'
 import type { Fields } from './protocol'
+import { PLAY_SESSION, PLAY_TOTAL } from './playtime'
 import type { IconName } from './ui/icons'
 import { reading } from './widgets/reading'
 
@@ -54,7 +55,7 @@ function universeTime(fields: Fields): string {
 }
 
 /** What the Session widget can show, in the order the player picks. */
-export const SESSION_ENTRIES = ['shard', 'localTime', 'universeTime', 'ping', 'fps', 'serverFps', 'vram'] as const
+export const SESSION_ENTRIES = ['shard', 'localTime', 'universeTime', 'ping', 'fps', 'serverFps', 'vram', 'playSession', 'playTotal'] as const
 export type SessionEntry = (typeof SESSION_ENTRIES)[number]
 export const DEFAULT_SESSION_ENTRIES: readonly SessionEntry[] = ['shard', 'localTime', 'ping', 'fps', 'serverFps']
 
@@ -78,6 +79,10 @@ export function sessionEntry(fields: Fields, entry: SessionEntry): SessionItem {
       return { id: 'server_fps', label: t('session.serverFps'), icon: 'cpu', ...measure(fields, 'server_fps', { ...SERVER_FPS, precision: 0 }) }
     case 'vram':
       return { id: 'sd.vram', label: `VRAM : ${t('session.vramHint')}`, icon: 'layers', ...vram(fields) }
+    case 'playSession':
+      return { id: PLAY_SESSION, label: t('fields.playSession'), icon: 'hourglass', value: plain(fields, PLAY_SESSION), severity: 'normal' }
+    case 'playTotal':
+      return { id: PLAY_TOTAL, label: t('fields.playTotal'), icon: 'timer', value: plain(fields, PLAY_TOTAL), severity: 'normal' }
   }
 }
 
@@ -110,6 +115,8 @@ export function sessionGroups({ fields, telemetry, telemetrySeverity, bridgeVers
         { id: 'sd.game_mode', label: t('session.gameMode'), icon: 'layers', value: plain(fields, 'sd.game_mode'), severity: 'normal' },
         { id: 'sd.location_path', label: t('session.location'), icon: 'map-pin', value: plain(fields, 'sd.location_path'), severity: 'normal' },
         { id: 'sd.universe_time', label: t('session.universeTime'), icon: 'clock', value: plain(fields, 'sd.universe_time'), severity: 'normal' },
+        sessionEntry(fields, 'playSession'),
+        sessionEntry(fields, 'playTotal'),
       ],
     },
     {

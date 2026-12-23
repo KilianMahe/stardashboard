@@ -2,7 +2,7 @@
 // pilot, crew / turret, operator / mining). The context is the bridge's `sd.view`, already
 // debounced like the dashboard's views (1 s, 3 s between atmosphere and space).
 
-import { conditionMet } from '../screens/when'
+import { widgetShown, type DataCheck } from '../screens/when'
 import { isViewId, type ViewId } from '../views.svelte'
 import { WITH_BUTTONS, type OverlayItem, type OverlayLayout } from './schema'
 
@@ -15,11 +15,13 @@ export interface OverlayContext {
   inGame: boolean
   /** The ship aligns or travels in quantum. */
   quantum: boolean
+  /** The game's incoming missile warning is on. */
+  missile?: boolean
 }
 
 /** The context from the bridge's fields and status. */
-export function overlayContext(view: unknown, game: string | undefined, { inGame = true, quantum = false }: { inGame?: boolean; quantum?: boolean } = {}): OverlayContext {
-  return { view: isViewId(view) ? view : null, connected: game === 'connected', inGame, quantum }
+export function overlayContext(view: unknown, game: string | undefined, { inGame = true, quantum = false, missile = false }: { inGame?: boolean; quantum?: boolean; missile?: boolean } = {}): OverlayContext {
+  return { view: isViewId(view) ? view : null, connected: game === 'connected', inGame, quantum, missile }
 }
 
 /** Where the game is, from its `sd.game_state` (`FRONT_END`, `LOADING`, `IN_GAME`). */
@@ -64,17 +66,19 @@ export class InGameGate {
   }
 }
 
-/** Whether an item shows in this context. */
-export function shows(item: OverlayItem, context: OverlayContext): boolean {
+/** Whether an item shows in this context; its conditions on the data only with `data` (the editors
+ * leave it out: the widget stays visible there). */
+export function shows(item: OverlayItem, context: OverlayContext, data?: DataCheck): boolean {
   if (WITH_BUTTONS.has(item.widget.type)) return false
-  if (!conditionMet(item.widget.when, context)) return false
+  if (!widgetShown(item.widget, context, data)) return false
   if (item.show.length === 0) return true
   return context.view !== null && item.show.includes(context.view)
 }
 
-/** The items to draw now. */
-export function visibleItems(layout: OverlayLayout, context: OverlayContext): OverlayItem[] {
+/** The items to draw now. With `data`, each item's conditions on the data are checked too, held by
+ * its place in the layout. */
+export function visibleItems(layout: OverlayLayout, context: OverlayContext, data?: DataCheck): OverlayItem[] {
   if (!context.inGame) return []
   if (layout.hideWhenDisconnected && !context.connected) return []
-  return layout.items.filter((item) => shows(item, context))
+  return layout.items.filter((item, i) => shows(item, context, data && { ...data, key: String(i) }))
 }

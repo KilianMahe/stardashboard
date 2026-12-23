@@ -64,7 +64,7 @@ async function reason(response: Response): Promise<string> {
   return t('settings.error.status', { status: response.status })
 }
 
-async function call<T>(url: string, init: RequestInit | undefined, fetcher: Fetch): Promise<Answer<T>> {
+export async function call<T>(url: string, init: RequestInit | undefined, fetcher: Fetch): Promise<Answer<T>> {
   try {
     const response = await fetcher(url, init)
     if (!response.ok) return { ok: false, error: await reason(response) }

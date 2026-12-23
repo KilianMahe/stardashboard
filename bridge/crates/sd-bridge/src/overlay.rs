@@ -28,53 +28,136 @@ pub enum Command {
     Edit(bool),
 }
 
-/// The running overlay.
-pub struct Overlay {
-    #[cfg(windows)]
-    proxy: tao::event_loop::EventLoopProxy<Command>,
+/// How the bridge tells the overlay's window a [`Command`]: `false` when the window is gone.
+pub type Sender = std::sync::Arc<dyn Fn(Command) -> bool + Send + Sync>;
+
+/// A window being opened, then open: what the player last asked of it is kept until it opens, and
+/// it takes it then. However late it opens (WebView2 can take more than a minute right after
+/// Windows starts, while the game loads), it is never given up nor closed: it is used.
+pub struct Slot<P> {
+    state: std::sync::Mutex<SlotState<P>>,
+    changed: std::sync::Condvar,
 }
 
-impl Overlay {
-    /// Shows or hides the overlay; `false` when its window is gone.
-    pub fn set(&self, command: Command) -> bool {
-        #[cfg(windows)]
-        {
-            self.proxy.send_event(command).is_ok()
+struct SlotState<P> {
+    sender: Option<P>,
+    /// Could not open, or gone: why, or `None` when it just closed.
+    ended: Option<Option<String>>,
+    shown: bool,
+    editing: bool,
+}
+
+impl<P: Clone> Slot<P> {
+    #[must_use]
+    pub fn new(shown: bool) -> Self {
+        Self {
+            state: std::sync::Mutex::new(SlotState {
+                sender: None,
+                ended: None,
+                shown,
+                editing: false,
+            }),
+            changed: std::sync::Condvar::new(),
         }
-        #[cfg(not(windows))]
-        {
-            let _ = command;
-            false
+    }
+
+    fn state(&self) -> std::sync::MutexGuard<'_, SlotState<P>> {
+        self.state
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The window is open: hands how to reach it, and gets what to show now (shown, editing).
+    pub fn opened(&self, sender: P) -> (bool, bool) {
+        let mut state = self.state();
+        state.sender = Some(sender);
+        self.changed.notify_all();
+        (state.shown, state.editing && state.shown)
+    }
+
+    /// The window could not open (`Some(why)`), or is gone.
+    pub fn ended(&self, error: Option<String>) {
+        let mut state = self.state();
+        state.sender = None;
+        state.ended = Some(error);
+        self.changed.notify_all();
+    }
+
+    /// Waits at most `timeout` for the window: `Some(Ok)` open, `Some(Err)` could not open,
+    /// `None` still opening (it will take what is asked meanwhile).
+    pub fn wait(&self, timeout: Duration) -> Option<Result<(), String>> {
+        let state = self.state();
+        let (state, _) = self
+            .changed
+            .wait_timeout_while(state, timeout, |state| {
+                state.sender.is_none() && state.ended.is_none()
+            })
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if state.sender.is_some() {
+            return Some(Ok(()));
         }
+        state.ended.clone().map(|error| {
+            Err(error.unwrap_or_else(|| "la fenêtre de l'overlay s'est fermée".to_owned()))
+        })
+    }
+
+    /// Asks `command`: sent at once when the window is open, kept for it while it opens.
+    /// `false` when the window is gone.
+    pub fn ask(&self, command: Command, send: impl FnOnce(&P, Command) -> bool) -> bool {
+        let mut state = self.state();
+        if state.ended.is_some() {
+            return false;
+        }
+        match command {
+            Command::Show => state.shown = true,
+            Command::Hide => {
+                state.shown = false;
+                state.editing = false;
+            }
+            Command::Edit(on) => state.editing = on && state.shown,
+        }
+        let Some(sender) = state.sender.clone() else {
+            return true;
+        };
+        if send(&sender, command) {
+            return true;
+        }
+        state.sender = None;
+        state.ended = Some(None);
+        false
     }
 }
 
-/// Opens the overlay on its own thread, showing `url`, shown at once or hidden.
-///
-/// # Errors
-/// Why it could not open (no WebView2 Runtime, not on Windows…).
-pub fn start(url: String, visible: bool) -> Result<Overlay, String> {
+/// Opens the overlay's window on its own thread, showing `url`; the window hands itself to
+/// `slot` once open. An error when the thread cannot start, or not on Windows.
+fn open(url: &str, slot: std::sync::Arc<Slot<Sender>>) -> Result<(), String> {
     #[cfg(windows)]
     {
-        windows::start(url, visible)
+        windows::start(url.to_owned(), slot)
     }
     #[cfg(not(windows))]
     {
-        let _ = (url, visible);
+        let _ = (url, slot);
         Err("l'overlay n'existe que sous Windows".to_owned())
     }
 }
 
+/// How long [`Host::set_shown`] waits for a window being opened before it answers.
+const OPEN_WAIT: Duration = Duration::from_secs(60);
+
+type Opener = dyn Fn(std::sync::Arc<Slot<Sender>>) -> Result<(), String> + Send + Sync;
+
 /// The overlay as the settings and the icon's menu see it: shown or hidden, opened on first use
 /// and opened again if its window is gone.
 pub struct Host {
-    url: String,
+    open: Box<Opener>,
+    wait: Duration,
     state: std::sync::Mutex<HostState>,
 }
 
 #[derive(Default)]
 struct HostState {
-    overlay: Option<Overlay>,
+    window: Option<std::sync::Arc<Slot<Sender>>>,
     shown: bool,
     editing: bool,
     error: Option<String>,
@@ -83,8 +166,17 @@ struct HostState {
 impl Host {
     #[must_use]
     pub fn new(url: String) -> Self {
+        Self::with_opener(move |slot| open(&url, slot), OPEN_WAIT)
+    }
+
+    /// With another way to open the window, and another wait (tests).
+    pub fn with_opener(
+        open: impl Fn(std::sync::Arc<Slot<Sender>>) -> Result<(), String> + Send + Sync + 'static,
+        wait: Duration,
+    ) -> Self {
         Self {
-            url,
+            open: Box::new(open),
+            wait,
             state: std::sync::Mutex::default(),
         }
     }
@@ -95,35 +187,56 @@ impl Host {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
+    fn ask(state: &HostState, command: Command) -> bool {
+        state
+            .window
+            .as_ref()
+            .is_some_and(|window| window.ask(command, |send, command| send(command)))
+    }
+
     /// Shows or hides the overlay; `false` when it could not open (see [`Host::error`]). Opening
-    /// it waits for WebView2: call it off the async threads.
+    /// it waits for WebView2, at most a minute: call it off the async threads. A window still
+    /// opening after that is kept, and shows once open.
     pub fn set_shown(&self, shown: bool) -> bool {
         let mut state = self.state();
         let command = if shown { Command::Show } else { Command::Hide };
-        if state.overlay.as_ref().is_some_and(|o| o.set(command)) {
+        if Self::ask(&state, command) {
             state.shown = shown;
             state.editing &= shown;
             state.error = None;
             return true;
         }
-        state.overlay = None;
+        state.window = None;
         state.editing = false;
         if !shown {
             state.shown = false;
             return true;
         }
-        match start(self.url.clone(), true) {
-            Ok(overlay) => {
-                state.overlay = Some(overlay);
-                state.shown = true;
-                state.error = None;
-                true
-            }
-            Err(err) => {
+        let window = std::sync::Arc::new(Slot::new(true));
+        if let Err(err) = (self.open)(window.clone()) {
+            warn!("no overlay: {err}");
+            state.shown = false;
+            state.error = Some(err);
+            return false;
+        }
+        state.window = Some(window.clone());
+        state.shown = true;
+        state.error = None;
+        match window.wait(self.wait) {
+            Some(Ok(())) => true,
+            Some(Err(err)) => {
                 warn!("no overlay: {err}");
+                state.window = None;
                 state.shown = false;
                 state.error = Some(err);
                 false
+            }
+            None => {
+                warn!(
+                    waited_s = self.wait.as_secs(),
+                    "overlay window still opening (WebView2 is slow): it shows once open"
+                );
+                true
             }
         }
     }
@@ -134,11 +247,7 @@ impl Host {
             return false;
         }
         let mut state = self.state();
-        if state
-            .overlay
-            .as_ref()
-            .is_some_and(|o| o.set(Command::Edit(editing)))
-        {
+        if Self::ask(&state, Command::Edit(editing)) {
             state.editing = editing;
             return true;
         }
@@ -180,7 +289,25 @@ pub struct GameWindow {
 /// front and not minimised. In edit mode it stays, to finish moving the widgets.
 #[must_use]
 pub fn on_screen(shown: bool, editing: bool, game: GameWindow) -> bool {
-    shown && (editing || (game.found && game.front && !game.minimized))
+    hidden_because(shown, editing, game).is_none()
+}
+
+/// Why the overlay's window is off the screen, for the logs; `None` when it is on the screen.
+#[must_use]
+pub fn hidden_because(shown: bool, editing: bool, game: GameWindow) -> Option<&'static str> {
+    if !shown {
+        Some("turned off by the player")
+    } else if editing {
+        None
+    } else if !game.found {
+        Some("game window not found")
+    } else if game.minimized {
+        Some("game minimised")
+    } else if !game.front {
+        Some("game not in front")
+    } else {
+        None
+    }
 }
 
 /// Whether a window title is the game's: Star Citizen titles its window "Star Citizen ", with a
@@ -461,7 +588,7 @@ mod windows {
         EventLoopBuilderExtWindows, WindowBuilderExtWindows, WindowExtWindows,
     };
     use tao::window::WindowBuilder;
-    use tracing::{info, warn};
+    use tracing::info;
     use windows_sys::Win32::Foundation::{HWND, LPARAM};
     use windows_sys::Win32::Graphics::Gdi::{
         GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromWindow,
@@ -475,7 +602,7 @@ mod windows {
     use windows_sys::core::BOOL;
     use wry::{WebContext, WebViewBuilder};
 
-    use super::{Command, GameTracker, GameWindow, Overlay};
+    use super::{Command, GameTracker, GameWindow, Sender, Slot};
 
     /// How often the overlay checks the game's window: in front, on which screen.
     const FOLLOW: Duration = Duration::from_millis(500);
@@ -555,26 +682,17 @@ mod windows {
         }
     }
 
-    pub fn start(url: String, visible: bool) -> Result<Overlay, String> {
-        let (tx, rx) = std::sync::mpsc::channel();
-        let spawned = std::thread::Builder::new()
+    pub fn start(url: String, slot: std::sync::Arc<Slot<Sender>>) -> Result<(), String> {
+        std::thread::Builder::new()
             .name("overlay".into())
-            .spawn(move || run(&url, visible, &tx));
-        if let Err(err) = spawned {
-            return Err(err.to_string());
-        }
-        // WebView2 can be slow to start right after Windows starts.
-        match rx.recv_timeout(Duration::from_secs(60)) {
-            Ok(Ok(proxy)) => Ok(Overlay { proxy }),
-            Ok(Err(err)) => Err(err),
-            Err(_) => Err("la fenêtre de l'overlay ne s'est pas ouverte".to_owned()),
-        }
+            .spawn(move || run(&url, &slot))
+            .map(drop)
+            .map_err(|err| err.to_string())
     }
 
-    type Ready = std::sync::mpsc::Sender<Result<tao::event_loop::EventLoopProxy<Command>, String>>;
-
     #[allow(unsafe_code, clippy::too_many_lines)]
-    fn run(url: &str, visible: bool, ready: &Ready) {
+    fn run(url: &str, slot: &Slot<Sender>) {
+        let opening = Instant::now();
         let mut builder = EventLoopBuilder::<Command>::with_user_event();
         builder.with_any_thread(true);
         let event_loop = builder.build();
@@ -598,13 +716,13 @@ mod windows {
         {
             Ok(window) => window,
             Err(err) => {
-                let _ = ready.send(Err(err.to_string()));
+                slot.ended(Some(err.to_string()));
                 return;
             }
         };
         // Click-through: every click goes to the game under the overlay.
         if let Err(err) = window.set_ignore_cursor_events(true) {
-            let _ = ready.send(Err(err.to_string()));
+            slot.ended(Some(err.to_string()));
             return;
         }
         let hwnd = window.hwnd() as HWND;
@@ -629,12 +747,12 @@ mod windows {
             .with_transparent(true)
             .with_devtools(false)
             .with_hotkeys_zoom(false)
-            .with_visible(visible)
+            .with_visible(false)
             .build(&window)
         {
             Ok(webview) => webview,
             Err(err) => {
-                let _ = ready.send(Err(format!(
+                slot.ended(Some(format!(
                     "WebView2 ne démarre pas ({err}). Le runtime WebView2 de Microsoft est-il installé ?"
                 )));
                 return;
@@ -646,10 +764,11 @@ mod windows {
             width = w,
             height = h,
             game_found = found,
+            opened_after_ms = u64::try_from(opening.elapsed().as_millis()).unwrap_or(u64::MAX),
             "overlay window on the game's screen"
         );
-        let mut shown = visible;
-        let mut editing = false;
+        let mut shown;
+        let mut editing;
         let mut present = false;
         let mut screen = (x, y, w, h);
         let place = move |webview: &wry::WebView,
@@ -660,6 +779,7 @@ mod windows {
             let now = super::on_screen(shown, editing, game);
             if now != *present {
                 *present = now;
+                let reason = super::hidden_because(shown, editing, game).unwrap_or("shown");
                 // Hidden, the page stops drawing: nothing is spent while the game is away.
                 let _ = webview.set_visible(now);
                 // SAFETY: the overlay's own window; SW_SHOWNOACTIVATE never takes the focus from the game.
@@ -668,6 +788,7 @@ mod windows {
                     on_screen = now,
                     game_found = game.found,
                     game_in_front = game.front,
+                    reason,
                     "overlay"
                 );
             }
@@ -689,12 +810,19 @@ mod windows {
         let edit_event = |on: bool| {
             format!("window.dispatchEvent(new CustomEvent('sd-overlay-edit', {{ detail: {on} }}))")
         };
-        // Opened too late, the bridge gave up on it: closes, rather than stay on the screen with no
-        // way to hide it.
-        if ready.send(Ok(event_loop.create_proxy())).is_err() {
-            warn!("overlay window opened too late: closed");
-            return;
-        }
+        // Hands itself to the bridge, and takes what the player asked while it opened, however
+        // long that took.
+        let proxy = std::sync::Mutex::new(event_loop.create_proxy());
+        let sender: Sender = std::sync::Arc::new(move |command| {
+            proxy
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .send_event(command)
+                .is_ok()
+        });
+        (shown, editing) = slot.opened(sender);
+        info!(shown, editing, "overlay ready");
+        let _ = window.set_ignore_cursor_events(!editing);
         event_loop.run(move |event, _, control_flow| {
             let _ = &context;
             match event {
@@ -779,6 +907,146 @@ mod tests {
         assert_eq!(fps(&snapshot(serde_json::json!(0))), None);
         assert_eq!(fps(&snapshot(serde_json::json!("x"))), None);
         assert_eq!(fps(&Snapshot::default()), None);
+    }
+
+    /// A window that opens after `delay`, on its own thread, and records what it is told.
+    fn slow_window(delay: Duration) -> (Host, Arc<std::sync::Mutex<Vec<String>>>) {
+        let told = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let log = told.clone();
+        let host = Host::with_opener(
+            move |slot| {
+                let log = log.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(delay);
+                    let sink = log.clone();
+                    let sender: Sender = Arc::new(move |command| {
+                        sink.lock().unwrap().push(format!("{command:?}"));
+                        true
+                    });
+                    let (shown, editing) = slot.opened(sender);
+                    log.lock()
+                        .unwrap()
+                        .push(format!("opened shown={shown} editing={editing}"));
+                });
+                Ok(())
+            },
+            Duration::from_millis(50),
+        );
+        (host, told)
+    }
+
+    fn wait_for(told: &std::sync::Mutex<Vec<String>>, count: usize) -> Vec<String> {
+        for _ in 0..200 {
+            if told.lock().unwrap().len() >= count {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        told.lock().unwrap().clone()
+    }
+
+    #[test]
+    fn a_window_opened_after_the_wait_is_used_and_shows() {
+        // Seen on Kilian's PC on 23/12/2026: WebView2 took 61 s to open right after Windows started,
+        // the bridge had given up at 60 s and closed the window: no overlay until a restart.
+        let (host, told) = slow_window(Duration::from_millis(300));
+        assert!(host.set_shown(true));
+        assert!(host.shown());
+        assert_eq!(host.error(), None);
+        assert_eq!(wait_for(&told, 1), ["opened shown=true editing=false"]);
+        // The late window is the overlay now: it is told, no other one is opened.
+        assert!(host.set_shown(false));
+        assert!(host.set_shown(true));
+        assert_eq!(
+            wait_for(&told, 3),
+            ["opened shown=true editing=false", "Hide", "Show"]
+        );
+    }
+
+    #[test]
+    fn a_window_still_opening_takes_what_was_asked_meanwhile() {
+        let (host, told) = slow_window(Duration::from_millis(300));
+        assert!(host.set_shown(true));
+        assert!(host.set_editing(true));
+        assert!(host.set_shown(false));
+        assert_eq!(wait_for(&told, 1), ["opened shown=false editing=false"]);
+        let (host, told) = slow_window(Duration::from_millis(300));
+        assert!(host.set_shown(true));
+        assert!(host.set_editing(true));
+        assert_eq!(wait_for(&told, 1), ["opened shown=true editing=true"]);
+    }
+
+    #[test]
+    fn a_window_that_cannot_open_says_why_and_is_opened_again_next_time() {
+        let opened = Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let count = opened.clone();
+        let host = Host::with_opener(
+            move |slot| {
+                count.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                slot.ended(Some("WebView2 ne démarre pas".to_owned()));
+                Ok(())
+            },
+            Duration::from_secs(5),
+        );
+        assert!(!host.set_shown(true));
+        assert!(!host.shown());
+        assert_eq!(host.error().as_deref(), Some("WebView2 ne démarre pas"));
+        assert!(!host.set_shown(true));
+        assert_eq!(opened.load(std::sync::atomic::Ordering::Relaxed), 2);
+    }
+
+    #[test]
+    fn a_window_gone_is_opened_again() {
+        let opened = Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let count = opened.clone();
+        let host = Host::with_opener(
+            move |slot| {
+                let n = count.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                // The first window dies at once; the second one stays.
+                let sender: Sender = Arc::new(move |_| n > 0);
+                slot.opened(sender);
+                Ok(())
+            },
+            Duration::from_secs(5),
+        );
+        assert!(host.set_shown(true));
+        assert!(host.set_shown(false));
+        assert!(!host.shown());
+        assert!(host.set_shown(true));
+        assert_eq!(opened.load(std::sync::atomic::Ordering::Relaxed), 2);
+    }
+
+    #[test]
+    fn says_why_the_overlay_is_hidden() {
+        let game = GameWindow {
+            found: true,
+            front: true,
+            minimized: false,
+        };
+        assert_eq!(hidden_because(true, false, game), None);
+        assert_eq!(
+            hidden_because(false, false, game),
+            Some("turned off by the player")
+        );
+        let away = GameWindow::default();
+        assert_eq!(
+            hidden_because(true, false, away),
+            Some("game window not found")
+        );
+        assert_eq!(hidden_because(true, true, away), None);
+        let behind = GameWindow {
+            front: false,
+            ..game
+        };
+        assert_eq!(
+            hidden_because(true, false, behind),
+            Some("game not in front")
+        );
+        let small = GameWindow {
+            minimized: true,
+            ..game
+        };
+        assert_eq!(hidden_because(true, false, small), Some("game minimised"));
     }
 
     #[test]

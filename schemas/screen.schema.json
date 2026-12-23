@@ -6,6 +6,10 @@
       "type": "number",
       "const": 1
     },
+    "units": {
+      "type": "number",
+      "const": 2
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"
@@ -210,18 +214,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "items": {
                 "minItems": 1,
@@ -486,18 +504,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -625,18 +657,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -764,18 +810,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -903,18 +963,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -1042,18 +1116,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -1181,18 +1269,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -1320,18 +1422,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -1459,18 +1575,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -1598,18 +1728,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -1737,18 +1881,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -1876,18 +2034,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -2015,18 +2187,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -2154,18 +2340,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -2293,18 +2493,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "field": {
                 "type": "string",
@@ -2620,18 +2834,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "field": {
                 "type": "string",
@@ -2877,18 +3105,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "field": {
                 "type": "string",
@@ -3132,18 +3374,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "field": {
                 "type": "string",
@@ -3301,18 +3557,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "field": {
                 "type": "string",
@@ -3444,18 +3714,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "field": {
                 "type": "string",
@@ -3591,18 +3875,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "range": {
                 "type": "number",
@@ -3734,18 +4032,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "preset": {
                 "type": "string",
@@ -3893,18 +4205,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -4032,18 +4358,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -4171,18 +4511,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -4310,18 +4664,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -4449,18 +4817,185 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "missile"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23
+              },
+              "w": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "h": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "accent",
+                  "ok",
+                  "warn",
+                  "danger"
+                ]
+              },
+              "icon": {
+                "type": "string",
+                "enum": [
+                  "activity",
+                  "arrow-down-to-line",
+                  "arrow-up-down",
+                  "armchair",
+                  "battery",
+                  "bell",
+                  "bomb",
+                  "clock",
+                  "coins",
+                  "compass",
+                  "cpu",
+                  "crosshair",
+                  "door-open",
+                  "droplet",
+                  "droplets",
+                  "fan",
+                  "flame",
+                  "fuel",
+                  "gauge",
+                  "globe",
+                  "glass-water",
+                  "heart-pulse",
+                  "hourglass",
+                  "landmark",
+                  "layers",
+                  "lightbulb",
+                  "list",
+                  "lock",
+                  "map-pin",
+                  "monitor",
+                  "mountain",
+                  "move-vertical",
+                  "navigation",
+                  "orbit",
+                  "pickaxe",
+                  "pill",
+                  "plane-landing",
+                  "plane",
+                  "power",
+                  "radar",
+                  "radiation",
+                  "rocket",
+                  "satellite",
+                  "scroll-text",
+                  "server",
+                  "shield",
+                  "shield-half",
+                  "shrink",
+                  "signal",
+                  "siren",
+                  "snowflake",
+                  "sparkles",
+                  "swords",
+                  "target",
+                  "thermometer",
+                  "timer",
+                  "user",
+                  "users",
+                  "utensils",
+                  "wallet",
+                  "weight",
+                  "wifi",
+                  "wind",
+                  "wrench",
+                  "zap"
+                ]
+              },
+              "hideHeader": {
+                "type": "boolean"
+              },
+              "when": {
+                "minItems": 1,
+                "maxItems": 13,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
+                  ]
+                }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               }
             },
             "required": [
@@ -4588,18 +5123,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "field": {
                 "type": "string",
@@ -4788,22 +5337,36 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
               },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
+              },
               "entries": {
                 "minItems": 1,
-                "maxItems": 7,
+                "maxItems": 9,
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -4814,7 +5377,9 @@
                     "ping",
                     "fps",
                     "serverFps",
-                    "vram"
+                    "vram",
+                    "playSession",
+                    "playTotal"
                   ]
                 }
               }
@@ -4944,18 +5509,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "fields": {
                 "minItems": 1,
@@ -5108,18 +5687,32 @@
               },
               "when": {
                 "minItems": 1,
-                "maxItems": 5,
+                "maxItems": 13,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "enum": [
-                    "quantum",
-                    "on_foot",
-                    "pilot",
-                    "crew",
-                    "mining"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "quantum",
+                        "on_foot",
+                        "pilot",
+                        "crew",
+                        "mining"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/DataCondition"
+                    }
                   ]
                 }
+              },
+              "whenMode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "any"
+                ]
               },
               "buttons": {
                 "minItems": 1,
@@ -5198,5 +5791,49 @@
     "grid",
     "widgets"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "DataCondition": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "above",
+            "below",
+            "between",
+            "equal",
+            "notEqual",
+            "is",
+            "isNot"
+          ]
+        },
+        "value": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        },
+        "values": {
+          "minItems": 1,
+          "maxItems": 16,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      },
+      "required": [
+        "field",
+        "op"
+      ],
+      "additionalProperties": false
+    }
+  }
 }

@@ -1,0 +1,575 @@
+{
+ "about": "StarDashboard is a dashboard for Star Citizen shown in a browser on a second screen (or a tablet), plus an optional in-game overlay. You can arrange its screens and its overlay. You never see a game value nor what the player is doing now: only these static descriptions.",
+ "views": {
+  "list": [
+   {
+    "id": "on_foot",
+    "name": {
+     "fr": "À pied",
+     "en": "On foot"
+    }
+   },
+   {
+    "id": "pilot",
+    "name": {
+     "fr": "Pilote",
+     "en": "Pilot"
+    }
+   },
+   {
+    "id": "crew",
+    "name": {
+     "fr": "Équipage",
+     "en": "Crew"
+    }
+   },
+   {
+    "id": "mining",
+    "name": {
+     "fr": "Opérateur",
+     "en": "Operator"
+    }
+   }
+  ],
+  "meaning": {
+   "on_foot": "On foot or in EVA: vitals, suit, environment, location, contract.",
+   "pilot": "In the pilot seat: flight, shields, weapons, quantum, fuel, power.",
+   "crew": "In a crew seat or a turret.",
+   "mining": "At the controls of a mining, salvage or scanning tool (operator mode)."
+  },
+  "switching": "The bridge picks the view from the game (locomotion, crew seat, operator mode) and switches by itself, after 1 s without change (3 s between atmosphere and space) so that it does not blink. The player may pin a view; AUTO goes back to the automatic choice."
+ },
+ "screens": {
+  "whichScreen": "Each view shows one screen. A screen's \"view\" field makes it the default screen of that view. set_view_screen chooses the screen of a view instead (null: back to the default). One screen can serve several views through set_view_screen.",
+  "grid": "A screen is a grid of columns x rows cells (1 to 24 each, 12 x 8 usual). x, y, w, h of a widget are cells; widgets must stay inside the grid and should not overlap. At most 64 widgets.",
+  "sizes": "Recommended size (w x h cells on a 12 x 8 grid) of each widget type, as the editor adds it: see recommendedSizes. Smaller works for readouts; text-heavy widgets (journal, contract, biometrics) need their size.",
+  "recommendedSizes": {
+   "readout": {
+    "w": 2,
+    "h": 1
+   },
+   "bar": {
+    "w": 3,
+    "h": 1
+   },
+   "ring": {
+    "w": 2,
+    "h": 2
+   },
+   "curve": {
+    "w": 4,
+    "h": 2
+   },
+   "tape": {
+    "w": 2,
+    "h": 3
+   },
+   "session": {
+    "w": 4,
+    "h": 1
+   },
+   "lamps": {
+    "w": 3,
+    "h": 2
+   },
+   "vitals": {
+    "w": 4,
+    "h": 1
+   },
+   "biometrics": {
+    "w": 3,
+    "h": 3
+   },
+   "conditions": {
+    "w": 3,
+    "h": 2
+   },
+   "helmet": {
+    "w": 3,
+    "h": 2
+   },
+   "pilot": {
+    "w": 3,
+    "h": 2
+   },
+   "location": {
+    "w": 3,
+    "h": 2
+   },
+   "contract": {
+    "w": 3,
+    "h": 2
+   },
+   "journal": {
+    "w": 3,
+    "h": 3
+   },
+   "ship": {
+    "w": 12,
+    "h": 1
+   },
+   "airdata": {
+    "w": 3,
+    "h": 2
+   },
+   "attitude": {
+    "w": 3,
+    "h": 2
+   },
+   "compass": {
+    "w": 3,
+    "h": 1
+   },
+   "vario": {
+    "w": 1,
+    "h": 2
+   },
+   "gmeter": {
+    "w": 2,
+    "h": 1
+   },
+   "defense": {
+    "w": 3,
+    "h": 2
+   },
+   "shields": {
+    "w": 3,
+    "h": 2
+   },
+   "weapons": {
+    "w": 3,
+    "h": 3
+   },
+   "fuel": {
+    "w": 3,
+    "h": 2
+   },
+   "missile": {
+    "w": 3,
+    "h": 1
+   },
+   "quantum": {
+    "w": 3,
+    "h": 2
+   },
+   "power": {
+    "w": 3,
+    "h": 2
+   },
+   "powercontrols": {
+    "w": 6,
+    "h": 2
+   },
+   "flight": {
+    "w": 3,
+    "h": 2
+   },
+   "switches": {
+    "w": 3,
+    "h": 1
+   },
+   "actions": {
+    "w": 4,
+    "h": 1
+   }
+  },
+  "buttons": "Widgets with buttons (actions, switches, powercontrols, flight) send one game action per click of the player, never by themselves. Buttons added through you are flagged to the player."
+ },
+ "overlay": {
+  "what": "Widgets drawn over the game's own screen, read only (no buttons: actions, switches, powercontrols and flight are refused).",
+  "placement": "x, y, w, h in % of the game's screen (w, h at least 2, inside 100). opacity 0.2 to 1, scale 0.5 to 2. The widget inside keeps its own fields; its x, y, w, h are not used.",
+  "show": "item.show lists the views (on_foot, pilot, crew, mining) the item shows in; empty: every view.",
+  "hidden": "The whole overlay hides at the game's main menu and on loading screens, and while the game is not connected when hideWhenDisconnected is true. The player turns the overlay on; save_overlay does not.",
+  "withButtons": [
+   "actions",
+   "flight",
+   "powercontrols",
+   "switches"
+  ]
+ },
+ "when": {
+  "order": "A widget shows when all of these hold: its screen is shown (view, set_view_screen) or, in the overlay, its item.show holds; one of the contexts of \"when\" holds, if it names any; and its conditions on the data hold. The \"missile\" widget also needs the game's missile warning.",
+  "contexts": {
+   "list": [
+    "quantum",
+    "on_foot",
+    "pilot",
+    "crew",
+    "mining"
+   ],
+   "meaning": "quantum: aligning or travelling in quantum; the views as detected. One of those named is enough."
+  },
+  "conditions": {
+   "shape": "{ \"field\": data id, \"op\": operator, \"value\": number, \"to\": number (between only) } or { \"field\", \"op\": \"is\" | \"isNot\", \"values\": [texts] }",
+   "numberOperators": [
+    "above",
+    "below",
+    "between",
+    "equal",
+    "notEqual"
+   ],
+   "stateOperators": [
+    "is",
+    "isNot"
+   ],
+   "numbers": "Compared in the unit shown (list_data unit and range: % for proportions, 0 to 100). between includes both ends.",
+   "states": "For states, texts and yes / no (list_data \"condition\": \"state\"): values are state names from list_data \"states\" (true / false for yes / no). is: one of them; isNot: none of them.",
+   "combine": "\"whenMode\": \"all\" (default) or \"any\" (at least one condition on the data).",
+   "absent": "Absent data meets no condition, isNot included.",
+   "steady": "On the dashboard and the overlay a change must last 0.5 s to show the widget and 1.5 s to hide it.",
+   "limits": "At most 8 conditions on the data per widget, 16 values per condition.",
+   "hidden": "A hidden widget keeps its place, empty, with nothing to click. In the editors it stays visible with a badge.",
+   "never": "A condition only shows or hides a widget: it never triggers a game action. You are never told whether a condition holds now."
+  }
+ },
+ "data": "list_data gives each data item: id, names (fr, en), theme, type, unit, range, states, warning limits (low / high), description, \"unsure\" when its meaning is still to be checked in the game (prefer the others), and \"source\": \"bridge\" for the bridge's own fields (sd.*). Filter it with theme and search.",
+ "models": "list_widget_models gives the ready-made widgets of the editors (alerts with their conditions, common readings), each a widget to place with x, y, w, h (and a title); onOverlay false for those with buttons.",
+ "themes": [
+  {
+   "id": "flight",
+   "name": {
+    "fr": "Vol",
+    "en": "Flight"
+   }
+  },
+  {
+   "id": "assist",
+   "name": {
+    "fr": "Assistances de vol (IFCS)",
+    "en": "Flight assists (IFCS)"
+   }
+  },
+  {
+   "id": "quantum",
+   "name": {
+    "fr": "Voyage quantique",
+    "en": "Quantum travel"
+   }
+  },
+  {
+   "id": "ship",
+   "name": {
+    "fr": "Vaisseau",
+    "en": "Ship"
+   }
+  },
+  {
+   "id": "defense",
+   "name": {
+    "fr": "Coque et boucliers",
+    "en": "Hull and shields"
+   }
+  },
+  {
+   "id": "power",
+   "name": {
+    "fr": "Alimentation",
+    "en": "Power"
+   }
+  },
+  {
+   "id": "annunciators",
+   "name": {
+    "fr": "Voyants d'alerte",
+    "en": "Warning lights"
+   }
+  },
+  {
+   "id": "weapons",
+   "name": {
+    "fr": "Armes",
+    "en": "Weapons"
+   }
+  },
+  {
+   "id": "vision",
+   "name": {
+    "fr": "Affichage et vision",
+    "en": "Display and vision"
+   }
+  },
+  {
+   "id": "health",
+   "name": {
+    "fr": "Santé",
+    "en": "Health"
+   }
+  },
+  {
+   "id": "player",
+   "name": {
+    "fr": "Joueur et poste",
+    "en": "Player and seat"
+   }
+  },
+  {
+   "id": "place",
+   "name": {
+    "fr": "Lieu et loi",
+    "en": "Place and law"
+   }
+  },
+  {
+   "id": "environment",
+   "name": {
+    "fr": "Environnement",
+    "en": "Environment"
+   }
+  },
+  {
+   "id": "forceFeedback",
+   "name": {
+    "fr": "Retour de force",
+    "en": "Force feedback"
+   }
+  },
+  {
+   "id": "performance",
+   "name": {
+    "fr": "Performances et réseau",
+    "en": "Performance and network"
+   }
+  },
+  {
+   "id": "session",
+   "name": {
+    "fr": "Session et heure",
+    "en": "Session and time"
+   }
+  },
+  {
+   "id": "other",
+   "name": {
+    "fr": "Autres",
+    "en": "Other"
+   }
+  }
+ ],
+ "examples": {
+  "screen": {
+   "schemaVersion": 1,
+   "id": "my-pilot",
+   "name": "My pilot screen",
+   "view": "pilot",
+   "grid": {
+    "columns": 12,
+    "rows": 8
+   },
+   "widgets": [
+    {
+     "type": "ship",
+     "x": 0,
+     "y": 0,
+     "w": 12,
+     "h": 1
+    },
+    {
+     "type": "airdata",
+     "x": 0,
+     "y": 1,
+     "w": 3,
+     "h": 2,
+     "title": "Flight"
+    },
+    {
+     "type": "attitude",
+     "x": 3,
+     "y": 1,
+     "w": 3,
+     "h": 2,
+     "title": "Attitude"
+    },
+    {
+     "type": "shields",
+     "x": 6,
+     "y": 1,
+     "w": 3,
+     "h": 2,
+     "title": "Shields"
+    },
+    {
+     "type": "fuel",
+     "x": 9,
+     "y": 1,
+     "w": 3,
+     "h": 2,
+     "title": "Fuel"
+    },
+    {
+     "type": "quantum",
+     "x": 0,
+     "y": 3,
+     "w": 4,
+     "h": 2,
+     "title": "Quantum",
+     "when": [
+      "quantum"
+     ]
+    },
+    {
+     "type": "bar",
+     "x": 4,
+     "y": 3,
+     "w": 4,
+     "h": 1,
+     "field": "h2_fuel",
+     "title": "Low hydrogen",
+     "when": [
+      {
+       "field": "h2_fuel",
+       "op": "below",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "type": "readout",
+     "x": 8,
+     "y": 3,
+     "w": 4,
+     "h": 1,
+     "field": "shields",
+     "title": "Shields under attack",
+     "when": [
+      {
+       "field": "shields",
+       "op": "below",
+       "value": 50
+      },
+      {
+       "field": "is_landed",
+       "op": "is",
+       "values": [
+        "false"
+       ]
+      }
+     ],
+     "whenMode": "all"
+    },
+    {
+     "type": "missile",
+     "x": 4,
+     "y": 4,
+     "w": 4,
+     "h": 1
+    },
+    {
+     "type": "switches",
+     "x": 0,
+     "y": 5,
+     "w": 6,
+     "h": 1,
+     "fields": [
+      "gear",
+      "vtol",
+      "lights"
+     ]
+    },
+    {
+     "type": "curve",
+     "x": 6,
+     "y": 5,
+     "w": 6,
+     "h": 3,
+     "field": "speed",
+     "title": "Speed"
+    }
+   ]
+  },
+  "overlay": {
+   "schemaVersion": 1,
+   "name": "My overlay",
+   "hideWhenDisconnected": true,
+   "items": [
+    {
+     "widget": {
+      "type": "vitals",
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 1,
+      "items": [
+       {
+        "field": "health"
+       },
+       {
+        "field": "oxygen"
+       }
+      ]
+     },
+     "x": 1,
+     "y": 88,
+     "w": 24,
+     "h": 8,
+     "opacity": 0.85,
+     "show": [
+      "on_foot"
+     ]
+    },
+    {
+     "widget": {
+      "type": "readout",
+      "x": 0,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "field": "speed",
+      "title": "Speed"
+     },
+     "x": 40,
+     "y": 2,
+     "w": 10,
+     "h": 6,
+     "opacity": 0.8,
+     "show": [
+      "pilot"
+     ]
+    },
+    {
+     "widget": {
+      "type": "bar",
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "field": "qt_fuel",
+      "title": "Quantum fuel",
+      "when": [
+       "quantum",
+       {
+        "field": "qt_fuel",
+        "op": "below",
+        "value": 30
+       }
+      ]
+     },
+     "x": 75,
+     "y": 2,
+     "w": 20,
+     "h": 6,
+     "opacity": 0.9,
+     "scale": 1.2,
+     "show": []
+    },
+    {
+     "widget": {
+      "type": "missile",
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 1
+     },
+     "x": 38,
+     "y": 40,
+     "w": 24,
+     "h": 8,
+     "opacity": 1,
+     "show": [
+      "pilot",
+      "crew"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -185,6 +185,25 @@ describe('helpers', () => {
   })
 })
 
+describe('play time fields', () => {
+  it('are shown in the language of the page', async () => {
+    const { locale } = await import('./i18n/index.svelte')
+    const before = locale.lang
+    locale.lang = 'en'
+    try {
+      const { client, last } = setup()
+      last().push(hello)
+      last().push({ type: 'snapshot', seq: 1, fields: { 'sd.play_total': { value: 7500, text: '2 h 05' } } })
+      expect(client.field('sd.play_total')?.text).toBe('2h 05')
+      last().push({ type: 'delta', seq: 2, changed: { 'sd.play_session': { value: 60, text: '0 h 01' } }, removed: [] })
+      expect(client.field('sd.play_session')?.text).toBe('0h 01')
+      client.stop()
+    } finally {
+      locale.lang = before
+    }
+  })
+})
+
 describe('fields made in the browser', () => {
   it('keeps them across snapshots', () => {
     const { client, last } = setup()

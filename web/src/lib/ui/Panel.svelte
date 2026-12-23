@@ -25,7 +25,8 @@
   const showHeader = $derived(header && (title.trim() !== '' || actions !== undefined))
 </script>
 
-<section class="panel" data-tone={tone} data-header={showHeader} data-bare={bare}>
+<!-- Without its header line, the panel keeps its name for screen readers. -->
+<section class="panel" data-tone={tone} data-header={showHeader} data-bare={bare} aria-label={!showHeader && title.trim() !== '' ? title : undefined}>
   {#if showHeader}
   <header>
     {#if icon}<span class="icon"><Icon name={icon} size={15} /></span>{:else}<span class="mark" aria-hidden="true"></span>{/if}

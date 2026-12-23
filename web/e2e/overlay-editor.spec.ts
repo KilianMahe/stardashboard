@@ -1,6 +1,16 @@
 // The overlay editor: a whole overlay set up from the interface only, then seen on the overlay page.
 
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+/** Selects an overlay widget and opens its settings window on a tab (« Données », « Apparence » or « Conditions »). */
+async function openSettings(page: Page, widget: Locator, tab = 'Données'): Promise<Locator> {
+  await widget.locator('.frame').click()
+  await widget.getByTestId('widget-edit').click()
+  const dialog = page.getByTestId('widget-dialog')
+  await expect(dialog).toBeVisible()
+  if (tab !== 'Données') await dialog.getByRole('tab', { name: tab }).click()
+  return dialog
+}
 
 test.afterEach(async ({ request, baseURL }) => {
   await request.delete('/api/overlay', { headers: { Origin: baseURL! } })
@@ -28,8 +38,7 @@ test('sets up an overlay from the interface only', async ({ page, context }) => 
   await expect(toggleKey).toHaveText('Ctrl+Alt+O')
 
   // Remove a default widget, add a compass shown only while piloting.
-  await screen.locator('[data-widget="session"] .frame').click()
-  await editor.getByRole('button', { name: 'Supprimer', exact: true }).click()
+  await (await openSettings(page, screen.locator('[data-widget="session"]'))).getByTestId('widget-delete').click()
   await expect(screen.locator('[data-widget="session"]')).toHaveCount(0)
   await page.getByTestId('overlay-context').selectOption('pilot')
   await editor.getByRole('button', { name: 'Compas' }).click()
@@ -49,7 +58,8 @@ test('sets up an overlay from the interface only', async ({ page, context }) => 
   await page.mouse.down()
   await page.mouse.move(corner.x + 5 + area.width * 0.05, corner.y + 5 + area.height * 0.05, { steps: 5 })
   await page.mouse.up()
-  const item = page.getByTestId('overlay-item')
+  const dialog = await openSettings(page, compass, 'Apparence')
+  const item = dialog.getByTestId('overlay-item')
   const left = Number(await item.getByLabel('Gauche (%)').inputValue())
   expect(left).toBeGreaterThan(35)
   await page.getByTestId('overlay-opacity').fill('0.6')
@@ -58,7 +68,10 @@ test('sets up an overlay from the interface only', async ({ page, context }) => 
   // Every context ticked: shown whatever the demo is doing.
   for (const name of ['À pied', 'Équipage', 'Opérateur']) await item.getByRole('checkbox', { name }).check()
   await expect(item.getByText('Affiché seulement dans les contextes cochés.')).toBeVisible()
-  await editor.getByRole('textbox', { name: 'Titre' }).fill('Cap')
+  await dialog.getByRole('textbox', { name: 'Titre' }).fill('Cap')
+  // The preview follows each setting at once: here the scale and the title.
+  await expect(dialog.getByTestId('widget-preview')).toContainText('Cap')
+  await page.getByTestId('widget-dialog-apply').click()
 
   // Save: the overlay page shows the new layout.
   await editor.getByRole('button', { name: 'Enregistrer' }).click()
@@ -139,6 +152,7 @@ test('the Session widget is offered and set up in the overlay editor too', async
   // The default layout already holds one: the new one is the last.
   const session = page.getByTestId('overlay-screen').locator('[data-widget="session"]').last()
   await expect(session.locator('[data-item]')).toHaveCount(5)
+  await openSettings(page, session)
   await page.getByTestId('session-entries').getByLabel('Heure du PC', { exact: true }).uncheck()
   await expect(session.locator('[data-item]')).toHaveCount(4)
   await expect(session.locator('[data-item="localTime"]')).toHaveCount(0)
@@ -147,12 +161,15 @@ test('the Session widget is offered and set up in the overlay editor too', async
 test('an overlay widget can show only during a quantum jump', async ({ page, request }) => {
   await page.goto('/#/editor/overlay')
   const screen = page.getByTestId('overlay-screen')
-  await screen.locator('[data-widget="session"] .frame').click()
-  const when = page.getByTestId('widget-when')
+  const dialog = await openSettings(page, screen.locator('[data-widget="session"]'), 'Conditions')
+  const when = dialog.getByTestId('widget-when')
   // The contexts are chosen above, for the item: here only the quantum jump.
   await expect(when.getByRole('checkbox')).toHaveCount(1)
   await when.getByLabel('En quantum').check()
   await expect(screen.locator('[data-widget="session"]').getByTestId('when-badge')).toBeVisible()
+  // The preview stays drawn and says when the widget shows.
+  await expect(dialog.getByTestId('widget-preview-status')).toContainText('En quantum')
+  await page.getByTestId('widget-dialog-apply').click()
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   await expect(page.getByTestId('overlay-status')).toContainText('Enregistré')
   const saved = await (await request.get('/api/overlay')).json()
@@ -165,13 +182,14 @@ test('the widgets can lose their background, all of them or one by one', async (
   // The default layout has no frames, set widget by widget.
   await expect(screen.locator('.panel[data-bare="false"]')).toHaveCount(0)
   const session = screen.locator('[data-widget="session"]')
-  await session.locator('.frame').click()
   // Like the general setting (shown), then without frames for all, then shown for this one.
-  await page.getByTestId('overlay-item-background').selectOption('inherit')
+  await (await openSettings(page, session, 'Apparence')).getByTestId('overlay-item-background').selectOption('inherit')
+  await page.getByTestId('widget-dialog-apply').click()
   await expect(session.locator('.panel')).toHaveAttribute('data-bare', 'false')
   await page.getByTestId('overlay-background').uncheck()
   await expect(session.locator('.panel')).toHaveAttribute('data-bare', 'true')
-  await page.getByTestId('overlay-item-background').selectOption('shown')
+  await (await openSettings(page, session, 'Apparence')).getByTestId('overlay-item-background').selectOption('shown')
+  await page.getByTestId('widget-dialog-apply').click()
   await expect(session.locator('.panel')).toHaveAttribute('data-bare', 'false')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   await expect(page.getByTestId('overlay-status')).toContainText('Enregistré')
@@ -190,4 +208,20 @@ test('the widgets can lose their background, all of them or one by one', async (
     'rgba(0, 0, 0, 0)',
     expect.stringContaining('rgba(0, 0, 0'),
   ])
+})
+
+test('the incoming missile widget is placed in the editors, with what it waits for', async ({ page }) => {
+  await page.goto('/#/editor')
+  await page.getByRole('button', { name: 'Nouveau' }).click()
+  await page.getByTitle('Ajouter : Missile entrant').click()
+  const cell = page.getByTestId('canvas').locator('.cell[data-widget="missile"]')
+  await expect(cell.getByTestId('missile-warning')).toContainText('Missile entrant')
+  await expect(cell.getByTestId('when-badge')).toContainText('Pendant une alerte missile')
+
+  await page.getByRole('link', { name: 'Overlay en jeu' }).click()
+  const editor = page.getByTestId('overlay-editor')
+  await editor.getByRole('button', { name: 'Missile entrant' }).click()
+  const item = page.getByTestId('overlay-screen').locator('[data-widget="missile"]')
+  await expect(item.getByTestId('missile-warning')).toBeVisible()
+  await expect(item.getByTestId('when-badge')).toContainText('Pendant une alerte missile')
 })

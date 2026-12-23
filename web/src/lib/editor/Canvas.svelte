@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditButton, { type PencilDrag } from './EditButton.svelte'
   import WhenBadge from './WhenBadge.svelte'
   import type { Fields } from '../protocol'
   import type { Screen } from '../screens/schema'
@@ -23,6 +24,8 @@
     onselect: (index: number | null) => void
     /** The screen after a move or a resize. */
     onedit: (screen: Screen) => void
+    /** Opens the settings window of a widget (its pencil). */
+    onopen?: (index: number) => void
   }
 
   interface Box {
@@ -32,7 +35,7 @@
     h: number
   }
 
-  let { screen, fields, selected, onselect, onedit }: Props = $props()
+  let { screen, fields, selected, onselect, onedit, onopen }: Props = $props()
 
   /** The editor never triggers a game action. */
   const port: ActionPort = {
@@ -134,6 +137,19 @@
     if (p?.next) onedit(p.next)
   }
 
+  /** A drag from the pencil moves the widget; a tap on it opens the window. */
+  function pencilDrag(index: number): PencilDrag {
+    return {
+      down: (event) => start(event, index, 'move'),
+      move,
+      up: () => {
+        const moved = preview?.next != null
+        end()
+        return moved
+      },
+    }
+  }
+
   function sameBox(a: Box, b: Box): boolean {
     return a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h
   }
@@ -172,7 +188,7 @@
       style:grid-area={area(boxOf(i))}
       data-widget={widget.type}
     >
-      <WhenBadge when={widget.when} />
+      <WhenBadge when={widget.when} whenMode={widget.whenMode} type={widget.type} />
       <div class="content" inert>
         {#if widget.title}
           <Panel title={widget.title} tone={widget.tone} icon={widget.icon} header={!widget.hideHeader}>
@@ -195,6 +211,11 @@
       >
         <span class="tag">{presetLabel(widget.type)}</span>
       </div>
+      {#if selected === i && onopen}
+        <div class={["pencil", { away: dragging }]}>
+          <EditButton name={presetLabel(widget.type)} onopen={() => onopen(i)} drag={pencilDrag(i)} />
+        </div>
+      {/if}
       {#if selected === i}
         <div
           class="resize"
@@ -259,6 +280,10 @@
     border-radius: 6px;
     cursor: move;
     touch-action: none;
+  }
+
+  .pencil.away {
+    opacity: 0;
   }
 
   .dragging,

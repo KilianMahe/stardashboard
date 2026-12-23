@@ -1,14 +1,20 @@
+<script lang="ts" module>
+  /** The parts of a widget's settings: what it shows, how it looks, when it shows. */
+  export type InspectorSection = 'data' | 'look' | 'when'
+</script>
+
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import type { FieldDef } from '../catalog'
   import { widgetKeys, type Widget } from '../screens/schema'
   import { t, type Key } from '../i18n/index.svelte'
   import { ICON_NAMES } from '../ui/icons'
+  import ActionSelect from './ActionSelect.svelte'
   import FieldSelect from './FieldSelect.svelte'
   import { presetLabel } from './model'
   import { DEFAULT_SESSION_ENTRIES, SESSION_ENTRIES, type SessionEntry } from '../session'
-  import { CONDITIONS, type Condition } from '../screens/when'
-  import { VIEWS } from '../views.svelte'
+  import type { Fields } from '../protocol'
+  import WhenEditor from './WhenEditor.svelte'
 
   /** The settings of the selected widget, by what its type accepts. */
   interface Props {
@@ -22,9 +28,14 @@
     placement?: Snippet
     /** Offer the contexts as conditions (the overlay has its own context choice). */
     viewConditions?: boolean
+    /** Only one part of the settings (the widget's window has a tab for each); all without it. */
+    section?: InspectorSection
+    /** Live data: the conditions say whether they are met now. */
+    fields?: Fields
   }
 
-  let { widget, actions, onchange, onplace, onremove, placement, viewConditions = true }: Props = $props()
+  let { widget, actions, onchange, onplace, onremove, placement, viewConditions = true, section, fields }: Props = $props()
+  const show = (part: InspectorSection) => section === undefined || section === part
 
   const keys = $derived(new Set(widgetKeys(widget.type)))
   // Settings read through a loose view: the inspector only shows what the type accepts.
@@ -169,15 +180,6 @@
   }
   const dataFilter = $derived(widget.type === 'readout' ? () => true : numeric)
 
-  // When the widget shows: none ticked = always.
-  const when = $derived((widget.when ?? []) as Condition[])
-  const conditionRows = $derived(viewConditions ? CONDITIONS : (['quantum'] as const))
-  const conditionName = (c: Condition) => (c === 'quantum' ? t('when.quantum') : (VIEWS.find((v) => v.id === c)?.label ?? c))
-  function setCondition(condition: Condition, on: boolean) {
-    const next = on ? [...when, condition] : when.filter((c) => c !== condition)
-    onchange({ when: next.length > 0 ? CONDITIONS.filter((c) => next.includes(c)) : undefined })
-  }
-
   // The Session widget: what it shows, in its order, then what it could show.
   const ENTRY_LABELS: Record<SessionEntry, Key> = {
     shard: 'fields.shard',
@@ -187,6 +189,8 @@
     fps: 'editor.inspector.session.fps',
     serverFps: 'session.serverFps',
     vram: 'session.vram',
+    playSession: 'fields.playSession',
+    playTotal: 'fields.playTotal',
   }
   const entries = $derived((w.entries as SessionEntry[] | undefined) ?? [...DEFAULT_SESSION_ENTRIES])
   const entryRows = $derived([...entries, ...SESSION_ENTRIES.filter((e) => !entries.includes(e))])
@@ -205,11 +209,12 @@
 </script>
 
 <section class="inspector" aria-label={t('editor.inspector')}>
-  <header>
+  {#if !section}<header>
     <h3>{presetLabel(widget.type)}</h3>
     <button type="button" class="danger" onclick={onremove} title={t('editor.inspector.delete.title')}>{t('editor.delete')}</button>
-  </header>
+  </header>{/if}
 
+  {#if show('look')}
   {#if placement}
     {@render placement()}
   {:else}
@@ -250,6 +255,8 @@
           {#each TONES as [value, label] (value)}<option {value}>{t(label)}</option>{/each}
         </select>
       </label>
+      <!-- The icon sits in the header line: offered only while it shows. -->
+      {#if !widget.hideHeader}
       <label class="row">
         <span>{t('editor.inspector.icon')}</span>
         <select value={widget.icon ?? ''} onchange={(e) => onchange({ icon: e.currentTarget.value })}>
@@ -257,9 +264,12 @@
           {#each ICON_NAMES as name (name)}<option value={name}>{name}</option>{/each}
         </select>
       </label>
+      {/if}
     {/if}
   </fieldset>
+  {/if}
 
+  {#if show('data')}
   {#if keys.has('field') || keys.has('label') || keys.has('symbol') || keys.has('size') || Object.keys(NUMBERS).some((k) => keys.has(k)) || Object.keys(CHOICES).some((k) => keys.has(k))}
     <fieldset>
       <legend>{t('editor.inspector.data')}</legend>
@@ -302,7 +312,8 @@
         </label>
       {/if}
       {#each Object.entries(CHOICES) as [key, choice] (key)}
-        {#if keys.has(key)}
+        <!-- The layout of the data only matters, and shows, with several data. -->
+        {#if keys.has(key) && (key !== 'direction' || ((w.more as Row[] | undefined) ?? []).length > 0)}
           <label class="row">
             <span>{t(choice.label)}</span>
             <select value={(w[key] as string | undefined) ?? ''} onchange={(e) => onchange({ [key]: e.currentTarget.value })}>
@@ -401,15 +412,9 @@
   {#if keys.has('buttons')}
     <fieldset>
       <legend>{t('editor.inspector.buttons')}</legend>
-      <datalist id="sd-actions">
-        {#each actions as action (action)}<option value={action}></option>{/each}
-      </datalist>
       {#each buttons as button, i (i)}
         <div class="item">
-          <label class="row">
-            <span>{t('editor.inspector.action')}</span>
-            <input type="text" list="sd-actions" value={button.action} spellcheck="false" onchange={(e) => setButton(i, { action: e.currentTarget.value.trim() })} />
-          </label>
+          <ActionSelect value={button.action} offered={actions} onchange={(action) => setButton(i, { action })} />
           <label class="row">
             <span>{t('editor.inspector.label')}</span>
             <input type="text" maxlength="40" value={button.label} oninput={(e) => setButton(i, { label: e.currentTarget.value })} />
@@ -432,17 +437,12 @@
     </fieldset>
   {/if}
 
-  <fieldset data-testid="widget-when">
-    <legend>{t('editor.inspector.when')}</legend>
-    <p class="hint">{t(viewConditions ? 'editor.inspector.when.hint' : 'editor.inspector.when.hintOverlay')}</p>
-    {#each conditionRows as condition (condition)}
-      <label class="check">
-        <input type="checkbox" checked={when.includes(condition)} onchange={(e) => setCondition(condition, e.currentTarget.checked)} />
-        {conditionName(condition)}
-      </label>
-    {/each}
-  </fieldset>
+  {/if}
+  {#if show('when')}
+  <WhenEditor when={widget.when} whenMode={widget.whenMode} field={w.field as string | undefined} {viewConditions} {fields} onchange={(changes) => onchange(changes)} />
 
+  {/if}
+  {#if show('data')}
   {#if widget.type === 'session'}
     <fieldset data-testid="session-entries">
       <legend>{t('editor.inspector.session')}</legend>
@@ -479,6 +479,7 @@
       {/each}
       {#if switches.length < 16}<button type="button" class="small" onclick={() => onchange({ fields: [...switches, 'lights'] })}>{t('editor.inspector.addSwitch')}</button>{/if}
     </fieldset>
+  {/if}
   {/if}
 </section>
 

@@ -67,6 +67,11 @@ export function t(key: Key, params?: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (all, name: string) => (name in params ? String(params[name]) : all))
 }
 
+/** The text of `key` in `lang` (French when missing there, the key when missing everywhere). */
+export function textIn(lang: Lang, key: Key): string {
+  return DICTS[lang][key] ?? fr[key] ?? key
+}
+
 /**
  * A text that depends on a count: the key `<key>.one` or `<key>.other` (rules of the language),
  * with `{n}` the count.

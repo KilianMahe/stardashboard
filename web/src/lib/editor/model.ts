@@ -50,6 +50,7 @@ export const PRESETS: readonly WidgetPreset[] = [
   { type: 'shields', label: 'editor.widget.shields', icon: 'shield-half', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.shields' },
   { type: 'weapons', label: 'editor.widget.weapons', icon: 'swords', group: 'editor.group.ship', w: 3, h: 3, settings: {}, title: 'editor.title.weapons' },
   { type: 'fuel', label: 'editor.widget.fuel', icon: 'fuel', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.fuel' },
+  { type: 'missile', label: 'editor.widget.missile', icon: 'siren', group: 'editor.group.ship', w: 3, h: 1, settings: {} },
   { type: 'quantum', label: 'editor.widget.quantum', icon: 'orbit', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.quantum' },
   { type: 'power', label: 'editor.widget.power', icon: 'zap', group: 'editor.group.ship', w: 3, h: 2, settings: {}, title: 'editor.title.power' },
   { type: 'powercontrols', label: 'editor.widget.powercontrols', icon: 'power', group: 'editor.group.controls', w: 6, h: 2, settings: {}, title: 'editor.title.power' },
@@ -106,11 +107,11 @@ function withWidgets(screen: Screen, widgets: Widget[]): Screen {
  * Adds a widget from the palette in the first free place, shrunk to the grid if needed. `null`
  * when no place is left.
  */
-export function addWidget(screen: Screen, type: WidgetType): { screen: Screen; index: number } | null {
+export function addWidget(screen: Screen, type: WidgetType, model?: { w: number; h: number; settings: Record<string, unknown> }): { screen: Screen; index: number } | null {
   const preset = presetOf(type)
   if (!preset) return null
-  const w = Math.min(preset.w, screen.grid.columns)
-  const h = Math.min(preset.h, screen.grid.rows)
+  const w = Math.min(model?.w ?? preset.w, screen.grid.columns)
+  const h = Math.min(model?.h ?? preset.h, screen.grid.rows)
   for (const [cw, ch] of [
     [w, h],
     [Math.min(w, 2), Math.min(h, 1)],
@@ -119,11 +120,20 @@ export function addWidget(screen: Screen, type: WidgetType): { screen: Screen; i
     const spot = freeSpot(screen, cw, ch)
     if (spot) {
       const title = preset.title ? { title: t(preset.title) } : {}
-      const widget = { type, ...spot, w: cw, h: ch, ...structuredClone(preset.settings), ...title } as Widget
+      const settings = model ? structuredClone(model.settings) : { ...structuredClone(preset.settings), ...title }
+      const widget = { ...settings, type, ...spot, w: cw, h: ch } as Widget
       return { screen: withWidgets(screen, [...screen.widgets, widget]), index: screen.widgets.length }
     }
   }
   return null
+}
+
+/** A copy of widget `index` in the first free place, the same size when it fits. */
+export function duplicateWidget(screen: Screen, index: number): { screen: Screen; index: number } | null {
+  const widget = screen.widgets[index]
+  if (!widget) return null
+  const { x: _x, y: _y, ...settings } = structuredClone(widget) as Widget & Record<string, unknown>
+  return addWidget(screen, widget.type, { w: widget.w, h: widget.h, settings })
 }
 
 /** Moves and resizes widget `index` to `box` when it fits; otherwise returns the screen as is. */

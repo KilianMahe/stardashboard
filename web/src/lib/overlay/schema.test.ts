@@ -51,7 +51,8 @@ describe('default layout', () => {
     const lang = locale.lang
     try {
       locale.lang = 'fr'
-      expect(JSON.parse(exportOverlay(defaultOverlay()))).toEqual(KILIAN)
+      // With the mark of the units of now (ticket 510).
+      expect(JSON.parse(exportOverlay(defaultOverlay()))).toEqual({ ...KILIAN, units: 2 })
       // The hidden titles follow the language.
       locale.lang = 'en'
       expect(defaultOverlay().items[3]!.widget.title).toBe('Quantum jump')

@@ -28,12 +28,12 @@
     }),
   )
 
-  /** The boost reserve: the game gives it from 0 to 1. */
+  /** The boost reserve: the game gives it from 0 to 1, the catalog shows it in % (ticket 510). */
   const boost = $derived.by(() => {
-    const r = reading(fields, 'boost_reserves', { min: 0, max: 1 })
+    const r = reading(fields, 'boost_reserves', { min: 0, max: 100 })
     const engaged = fields.boost_engaged?.value === true
     const critical = fields.boost_critical?.value === true
-    const percent = r.value === null ? null : Math.round(r.value * 100)
+    const percent = r.value === null ? null : Math.round(r.value)
     const state = !r.present
       ? null
       : t(critical ? 'widgets.fuel.state.critical' : engaged ? 'widgets.fuel.state.active' : (percent ?? 0) < 100 ? 'widgets.fuel.state.recharging' : 'widgets.fuel.state.ready')

@@ -47,15 +47,21 @@ function withItems(layout: OverlayLayout, items: OverlayItem[]): OverlayLayout {
  * 6 % of the screen), cascaded from the top left so that new widgets do not sit on each other.
  * `null` when the overlay is full or the widget has buttons.
  */
-export function addItem(layout: OverlayLayout, type: WidgetType, show: ViewId[] = []): { layout: OverlayLayout; index: number } | null {
+export function addItem(
+  layout: OverlayLayout,
+  type: WidgetType,
+  show: ViewId[] = [],
+  model?: { w: number; h: number; settings: Record<string, unknown> },
+): { layout: OverlayLayout; index: number } | null {
   const preset = OVERLAY_PRESETS.find((p) => p.type === type)
   if (!preset || layout.items.length >= MAX_ITEMS) return null
-  const w = Math.min(Math.max(preset.w * 6, 8), 40)
-  const h = Math.min(Math.max(preset.h * 8, 6), 40)
+  const w = Math.min(Math.max((model?.w ?? preset.w) * 6, 8), 40)
+  const h = Math.min(Math.max((model?.h ?? preset.h) * 8, 6), 40)
   const step = (layout.items.length % 8) * 3
   const box = clampBox({ x: 4 + step, y: 8 + step, w, h }, 'move')
   const title = preset.title ? { title: t(preset.title) } : {}
-  const widget = { type, x: 0, y: 0, w: 1, h: 1, ...structuredClone(preset.settings), ...title } as Widget
+  const settings = model ? structuredClone(model.settings) : { ...structuredClone(preset.settings), ...title }
+  const widget = { ...settings, type, x: 0, y: 0, w: 1, h: 1 } as Widget
   const item: OverlayItem = { widget, ...box, opacity: 0.9, show }
   return { layout: withItems(layout, [...layout.items, item]), index: layout.items.length }
 }
@@ -104,6 +110,17 @@ export function updateItemWidget(layout: OverlayLayout, index: number, changes: 
 }
 
 /** Brings item `index` to the front (drawn last). */
+/** A copy of item `index`, shifted a little beside it, in front. `null` when the overlay is full. */
+export function duplicateItem(layout: OverlayLayout, index: number): { layout: OverlayLayout; index: number } | null {
+  const item = layout.items[index]
+  if (!item || layout.items.length >= MAX_ITEMS) return null
+  // Beside the original: down and right, or up and left near the edge of the screen.
+  const shift = (at: number, size: number) => (at + 3 + size <= 100 ? at + 3 : at - 3)
+  const box = clampBox({ x: shift(item.x, item.w), y: shift(item.y, item.h), w: item.w, h: item.h }, 'move')
+  const copy: OverlayItem = { ...structuredClone(item), ...box }
+  return { layout: withItems(layout, [...layout.items, copy]), index: layout.items.length }
+}
+
 export function toFront(layout: OverlayLayout, index: number): { layout: OverlayLayout; index: number } {
   const item = layout.items[index]
   if (!item) return { layout, index }

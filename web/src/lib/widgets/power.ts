@@ -32,6 +32,16 @@ export const POWER_GROUPS: PowerGroup[] = [
 const GROUP_FIELDS = POWER_GROUPS.flatMap((g) => (g.field ? [g.field] : []))
 
 /**
+ * Switches whose state is worked out from other fields, not read from their own: the game's « all
+ * power » flag (`pwr_all`) is on only when all nine groups are, so one group off (a gravity
+ * generator, say) keeps it off on a running ship. Its switch shows the whole ship as the Power
+ * widget does: on when any group is powered, `null` when no group is known.
+ */
+export const DERIVED_SWITCHES: Readonly<Partial<Record<string, (fields: Fields) => boolean | null>>> = {
+  pwr_all: (fields) => powerState(fields, POWER_GROUPS[0]!),
+}
+
+/**
  * Whether the group is powered, `null` without data. The whole ship counts as powered when any
  * group is: the game's own "all power" flag needs all nine, and a ship without gravity generator
  * or with its emitters idle never sets it.

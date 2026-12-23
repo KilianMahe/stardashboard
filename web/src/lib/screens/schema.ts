@@ -6,11 +6,12 @@ import * as z from 'zod'
 import { de, en, es, fr, it, pt } from 'zod/locales'
 import { fieldDef, isFieldId } from '../catalog'
 import { SESSION_ENTRIES } from '../session'
-import { CONDITIONS } from './when'
+import { CONDITIONS, MAX_RULES, MAX_RULE_VALUES, NUMBER_OPS, STATE_OPS, isRule, ruleKind, type Condition } from './when'
 import { locale, t, type Lang } from '../i18n/index.svelte'
 import { THEME_VARIABLES, isColor } from '../theme'
 import { ICON_NAMES } from '../ui/icons'
 import { VIEWS, type ViewId } from '../views.svelte'
+import { UNITS_REVISION, migrateScreen } from '../units'
 
 /** Version of the screen format. Bumped on every incompatible change. */
 export const SCHEMA_VERSION = 1
@@ -42,6 +43,31 @@ const themeShape = Object.fromEntries(Object.keys(THEME_VARIABLES).map((name) =>
 >
 const theme = z.strictObject(themeShape)
 
+/** A condition on the game's data: a number above, below, between, equal or not; a state, text or
+ * yes / no among some values or not. */
+const rule = z
+  .strictObject({
+    field: fieldId,
+    op: z.enum([...NUMBER_OPS, ...STATE_OPS]),
+    value: z.number().optional(),
+    to: z.number().optional(),
+    values: z.array(z.string().min(1).max(64)).min(1).max(MAX_RULE_VALUES).optional(),
+  })
+  .superRefine((r, ctx) => {
+    const numberOp = (NUMBER_OPS as readonly string[]).includes(r.op)
+    const kind = ruleKind(fieldDef(r.field))
+    if (numberOp !== (kind === 'number')) ctx.addIssue({ code: 'custom', message: t('screens.ruleOp'), path: ['op'] })
+    if (numberOp && (r.value === undefined || (r.op === 'between') !== (r.to !== undefined) || r.values !== undefined)) {
+      ctx.addIssue({ code: 'custom', message: t('screens.ruleValue'), path: ['value'] })
+    }
+    if (!numberOp && (r.values === undefined || r.value !== undefined || r.to !== undefined)) {
+      ctx.addIssue({ code: 'custom', message: t('screens.ruleValues'), path: ['values'] })
+    }
+  })
+  .meta({ id: 'DataCondition' })
+
+const contextKey = (c: Condition) => (isRule(c) ? null : c)
+
 const place = {
   x: z.int().min(0).max(MAX_GRID - 1),
   y: z.int().min(0).max(MAX_GRID - 1),
@@ -54,13 +80,25 @@ const place = {
   icon: icon.optional(),
   /** The panel without its title line: the content takes its room. */
   hideHeader: z.boolean().optional(),
-  /** Shows only when one of these is met (quantum jump, contexts); always without it. */
+  /**
+   * When it shows; always without it. Contexts (quantum jump, on foot, pilot…): one of them. Then
+   * conditions on the data: all of them, or at least one with `whenMode: "any"`.
+   */
   when: z
-    .array(z.enum(CONDITIONS))
+    .array(z.union([z.enum(CONDITIONS), rule]))
     .min(1)
-    .max(CONDITIONS.length)
-    .refine((list) => new Set(list).size === list.length, { error: () => t('screens.whenTwice') })
+    .max(CONDITIONS.length + MAX_RULES)
+    .refine(
+      (list) => {
+        const contexts = list.map(contextKey).filter((c) => c !== null)
+        return new Set(contexts).size === contexts.length
+      },
+      { error: () => t('screens.whenTwice') },
+    )
+    .refine((list) => list.filter(isRule).length <= MAX_RULES, { error: () => t('screens.tooManyRules', { max: MAX_RULES }) })
     .optional(),
+  /** How the conditions on the data add up: all of them (the default) or at least one. */
+  whenMode: z.enum(['all', 'any']).optional(),
 }
 
 const vitalItem = z.strictObject({ field: fieldId, label: label.optional(), icon: icon.optional(), ...range, ...thresholds })
@@ -99,6 +137,8 @@ export const widgetSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('location'), ...place }),
   z.strictObject({ type: z.literal('contract'), ...place }),
   z.strictObject({ type: z.literal('quantum'), ...place }),
+  // Shows only during the game's incoming missile warning (in the editors: always).
+  z.strictObject({ type: z.literal('missile'), ...place }),
   z.strictObject({ type: z.literal('curve'), ...place, field: fieldId, label: label.optional(), window: z.int().min(5).max(600).optional(), ...range, color: z.enum(['accent', 'ok', 'warn', 'danger']).optional(), more: z.array(curveSeries).max(3).optional() }),
   z.strictObject({
     type: z.literal('session'),
@@ -134,6 +174,8 @@ export const widgetSchema = z.discriminatedUnion('type', [
 export const screenSchema = z
   .strictObject({
     schemaVersion: z.literal(SCHEMA_VERSION),
+    /** Revision of the shown units (ticket 510): left out in older files, converted when read. */
+    units: z.literal(UNITS_REVISION).optional(),
     id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/),
     name: label,
     /** The view this screen shows in AUTO. */
@@ -205,6 +247,7 @@ export function parseScreen(input: unknown): ParseResult {
   }
   const unsafe = markup(data)
   if (unsafe.length > 0) return { ok: false, errors: unsafe.slice(0, 20) }
+  data = migrateScreen(data)
   const result = screenSchema.safeParse(data, { error: zodErrorMap(locale.lang) })
   if (result.success) return { ok: true, screen: result.data }
   return {

@@ -40,6 +40,23 @@ pub struct Settings {
     pub overlay_keys: Option<crate::hotkeys::Keys>,
 }
 
+/// The configuration assistant sees and changes the screen of each view, nothing else.
+impl crate::mcp_config::ViewScreens for SettingsStore {
+    fn get(&self) -> BTreeMap<String, String> {
+        self.public().screens
+    }
+
+    fn set(&self, view: &str, screen: Option<&str>) -> Result<(), Vec<String>> {
+        self.change(|settings| {
+            match screen {
+                Some(id) => settings.screens.insert(view.to_owned(), id.to_owned()),
+                None => settings.screens.remove(view),
+            };
+            Ok(())
+        })
+    }
+}
+
 /// A link to a web site, in the dashboard's settings menu. The bridge never opens it: only the
 /// browser does, when the player clicks it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -314,6 +331,12 @@ impl SettingsStore {
     #[must_use]
     pub fn public(&self) -> Public {
         self.lock().public()
+    }
+
+    /// The settings file.
+    #[must_use]
+    pub fn path(&self) -> &Path {
+        self.file.path()
     }
 
     /// The overlay's shortcuts now.

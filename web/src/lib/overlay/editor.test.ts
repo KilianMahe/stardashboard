@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addItem, clampBox, MAX_ITEMS, OVERLAY_PRESETS, percentDelta, placeItem, removeItem, toFront, updateItem, updateItemWidget } from './editor'
+import { addItem, clampBox, duplicateItem, MAX_ITEMS, OVERLAY_PRESETS, percentDelta, placeItem, removeItem, toFront, updateItem, updateItemWidget } from './editor'
 import { defaultOverlay, parseOverlay, type OverlayLayout } from './schema'
 
 const empty: OverlayLayout = { ...defaultOverlay(), items: [] }
@@ -45,5 +45,9 @@ describe('overlay editor', () => {
     expect(front.index).toBe(4)
     expect(front.layout.items[4].widget.type).toBe('curve')
     expect(removeItem(layout, 0).items.map((i) => i.widget.type)).toEqual(['bar', 'session', 'quantum', 'bar'])
+    const copy = duplicateItem(layout, 0)!
+    expect(copy.index).toBe(5)
+    expect(copy.layout.items[5]).toMatchObject({ widget: layout.items[0].widget, opacity: 0.5 })
+    expect(copy.layout.items[5].y).not.toBe(layout.items[0].y)
   })
 })

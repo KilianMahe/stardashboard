@@ -34,6 +34,11 @@ pub type AppState = Hub;
 
 /// The routes of the bridge.
 pub fn router(state: AppState) -> Router {
+    // The configuration assistant's routes have their own state: never the game's.
+    let assistant = state
+        .mcp
+        .clone()
+        .map_or_else(Router::new, crate::mcp_config::routes);
     Router::new()
         .route("/api/status", get(api_status))
         .route("/status", get(status_page))
@@ -61,6 +66,39 @@ pub fn router(state: AppState) -> Router {
                 .layer(DefaultBodyLimit::max(crate::overlay_store::MAX_BYTES)),
         )
         .route("/api/overlay/bench", get(get_bench).post(start_bench))
+        .route(
+            "/api/playtime",
+            get(get_playtime)
+                .put(put_playtime)
+                .layer(DefaultBodyLimit::max(1024)),
+        )
+        .route(
+            "/api/playtime/import",
+            axum::routing::post(import_playtime).layer(DefaultBodyLimit::max(1024)),
+        )
+        .route(
+            "/api/playtime/reset",
+            axum::routing::post(reset_playtime).layer(DefaultBodyLimit::max(1024)),
+        )
+        .route(
+            "/api/export",
+            axum::routing::post(export_data).layer(DefaultBodyLimit::max(1024)),
+        )
+        .route(
+            "/api/import/preview",
+            axum::routing::post(import_preview)
+                .layer(DefaultBodyLimit::max(crate::importer::MAX_BYTES + 4096)),
+        )
+        .route(
+            "/api/import",
+            axum::routing::post(import_data)
+                .layer(DefaultBodyLimit::max(crate::importer::MAX_BYTES + 4096)),
+        )
+        .route("/api/import/backup", get(import_backup))
+        .route(
+            "/api/import/undo",
+            axum::routing::post(import_undo).layer(DefaultBodyLimit::max(1024)),
+        )
         .route("/api/screens", get(list_screens))
         .route(
             "/api/screens/{id}",
@@ -69,8 +107,9 @@ pub fn router(state: AppState) -> Router {
                 .layer(DefaultBodyLimit::max(screens::MAX_BYTES)),
         )
         .fallback(get(asset))
-        .layer(middleware::from_fn_with_state(state.clone(), guard_host))
-        .with_state(state)
+        .with_state(state.clone())
+        .merge(assistant)
+        .layer(middleware::from_fn_with_state(state, guard_host))
 }
 
 /// Binds the listener. Fails when the port is taken.
@@ -127,7 +166,7 @@ fn host_is_loopback(headers: &HeaderMap) -> bool {
 
 /// A browser always sends `Origin` on a WebSocket handshake: it must be the dashboard itself, so
 /// that another web site open in the browser cannot read the telemetry.
-fn same_origin(headers: &HeaderMap) -> bool {
+pub(crate) fn same_origin(headers: &HeaderMap) -> bool {
     let header = |name| headers.get(name).and_then(|value| value.to_str().ok());
     match (header(header::ORIGIN), header(header::HOST)) {
         (None, _) => true,
@@ -257,6 +296,24 @@ fn settings_answer(
     Json(body).into_response()
 }
 
+/// After the settings changed: the overlay shown or hidden, the shortcuts taken again.
+async fn settings_changed(
+    hub: &Hub,
+    store: &crate::settings::SettingsStore,
+    public: &crate::settings::Public,
+) {
+    if let (Some(overlay), Some(shown)) = (hub.overlay.clone(), public.overlay)
+        && overlay.shown() != shown
+    {
+        // Opening the overlay waits for WebView2.
+        let _ = tokio::task::spawn_blocking(move || overlay.set_shown(shown)).await;
+    }
+    if let (Some(hotkeys), Some(_)) = (hub.hotkeys.clone(), &public.overlay_keys) {
+        let keys = store.keys();
+        let _ = tokio::task::spawn_blocking(move || hotkeys.apply(&keys)).await;
+    }
+}
+
 async fn get_settings(State(hub): State<AppState>, FromThisPc(local): FromThisPc) -> Response {
     match &hub.settings {
         Some(store) => settings_answer(store, &hub, local),
@@ -285,16 +342,7 @@ async fn put_settings(
     };
     match store.change(|settings| settings.update(&public)) {
         Ok(()) => {
-            if let (Some(overlay), Some(shown)) = (hub.overlay.clone(), public.overlay)
-                && overlay.shown() != shown
-            {
-                // Opening the overlay waits for WebView2.
-                let _ = tokio::task::spawn_blocking(move || overlay.set_shown(shown)).await;
-            }
-            if let (Some(hotkeys), Some(_)) = (hub.hotkeys.clone(), &public.overlay_keys) {
-                let keys = store.keys();
-                let _ = tokio::task::spawn_blocking(move || hotkeys.apply(&keys)).await;
-            }
+            settings_changed(&hub, &store, &public).await;
             settings_answer(&store, &hub, true)
         }
         Err(list) => (
@@ -445,6 +493,289 @@ async fn reset_overlay(
             errors(StatusCode::INTERNAL_SERVER_ERROR, "suppression impossible")
         }
     }
+}
+
+/// All the player's data in one file (ticket 489): settings, screens, overlay, play time. Never
+/// the passphrase. A POST from the dashboard itself, on this PC only: with the local network open,
+/// a tablet cannot take the history of the player.
+async fn export_data(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+) -> Response {
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    if !local {
+        return errors(
+            StatusCode::FORBIDDEN,
+            "export possible seulement depuis le PC où tourne StarDashboard",
+        );
+    }
+    let export = crate::export::gather(&hub, crate::playtime::now_ms());
+    tracing::info!(
+        screens = export.screens.len(),
+        sessions = export.play_time.as_ref().map_or(0, |p| p.sessions.len()),
+        "player data exported"
+    );
+    Json(export).into_response()
+}
+
+/// A request of the import: the file, and what to import.
+#[derive(serde::Deserialize)]
+struct ImportBody {
+    file: serde_json::Value,
+    #[serde(default)]
+    choices: Option<crate::importer::Choices>,
+}
+
+/// The checks of every import request: the dashboard itself, on this PC.
+fn import_refused(headers: &HeaderMap, local: bool) -> Option<Response> {
+    if !same_origin(headers) {
+        return Some(errors(StatusCode::FORBIDDEN, "origine refusée"));
+    }
+    if !local {
+        return Some(errors(
+            StatusCode::FORBIDDEN,
+            "import possible seulement depuis le PC où tourne StarDashboard",
+        ));
+    }
+    None
+}
+
+fn import_file(
+    body: &[u8],
+) -> Result<(crate::importer::Parsed, crate::importer::Choices), Response> {
+    let Ok(request) = serde_json::from_slice::<ImportBody>(body) else {
+        return Err(errors(StatusCode::BAD_REQUEST, "requête d'import invalide"));
+    };
+    match crate::importer::parse_value(request.file) {
+        Ok(parsed) => Ok((parsed, request.choices.unwrap_or_default())),
+        Err(list) => Err((
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "errors": list })),
+        )
+            .into_response()),
+    }
+}
+
+fn backups_of(hub: &Hub) -> Option<std::path::PathBuf> {
+    hub.settings
+        .as_ref()
+        .map(|store| crate::importer::backups_dir(store.path()))
+}
+
+/// What importing a file of "Export my data" would do (ticket 492): nothing is written.
+async fn import_preview(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    if let Some(refused) = import_refused(&headers, local) {
+        return refused;
+    }
+    let (parsed, choices) = match import_file(&body) {
+        Ok(file) => file,
+        Err(response) => return response,
+    };
+    let preview =
+        tokio::task::spawn_blocking(move || crate::importer::preview(&hub, &parsed, &choices))
+            .await;
+    match preview {
+        Ok(preview) => Json(preview).into_response(),
+        Err(_) => errors(StatusCode::INTERNAL_SERVER_ERROR, "aperçu impossible"),
+    }
+}
+
+/// Imports a file of "Export my data", after a backup of the state before.
+async fn import_data(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    if let Some(refused) = import_refused(&headers, local) {
+        return refused;
+    }
+    let (parsed, choices) = match import_file(&body) {
+        Ok(file) => file,
+        Err(response) => return response,
+    };
+    let Some(backups) = backups_of(&hub) else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "import indisponible");
+    };
+    let worker = hub.clone();
+    let done = tokio::task::spawn_blocking(move || {
+        crate::importer::apply(
+            &worker,
+            &parsed,
+            &choices,
+            &backups,
+            crate::playtime::now_ms(),
+        )
+    })
+    .await;
+    match done {
+        Ok(Ok(applied)) => {
+            if let (Some(public), Some(store)) = (&applied.settings, &hub.settings) {
+                settings_changed(&hub, store, public).await;
+            }
+            tracing::info!(screens = applied.screens, "player data imported");
+            Json(serde_json::json!({
+                "screens": applied.screens,
+                "playTime": applied.play,
+                "settings": applied.settings.is_some(),
+            }))
+            .into_response()
+        }
+        Ok(Err(list)) => (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "errors": list })),
+        )
+            .into_response(),
+        Err(_) => errors(StatusCode::INTERNAL_SERVER_ERROR, "import impossible"),
+    }
+}
+
+/// The last backup made before an import, that can be put back (`{"atMs": null}`: none).
+async fn import_backup(State(hub): State<AppState>, FromThisPc(local): FromThisPc) -> Response {
+    let at = backups_of(&hub)
+        .filter(|_| local)
+        .and_then(|dir| crate::importer::list_backups(&dir).pop())
+        .map(|(at, _)| at);
+    Json(serde_json::json!({ "atMs": at })).into_response()
+}
+
+/// Goes back to the state before the last import.
+async fn import_undo(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+) -> Response {
+    if let Some(refused) = import_refused(&headers, local) {
+        return refused;
+    }
+    let Some(backups) = backups_of(&hub) else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "import indisponible");
+    };
+    let worker = hub.clone();
+    let done = tokio::task::spawn_blocking(move || crate::importer::undo(&worker, &backups)).await;
+    match done {
+        Ok(Ok(settings)) => {
+            if let (Some(public), Some(store)) = (&settings, &hub.settings) {
+                settings_changed(&hub, store, public).await;
+            }
+            Json(serde_json::json!({ "undone": true })).into_response()
+        }
+        Ok(Err(list)) => (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "errors": list })),
+        )
+            .into_response(),
+        Err(_) => errors(StatusCode::INTERNAL_SERVER_ERROR, "annulation impossible"),
+    }
+}
+
+/// The play time: hours played before, this session, total, history.
+async fn get_playtime(State(hub): State<AppState>) -> Response {
+    match &hub.playtime {
+        Some(store) => Json(store.view()).into_response(),
+        None => errors(StatusCode::SERVICE_UNAVAILABLE, "temps de jeu indisponible"),
+    }
+}
+
+/// The hours played before StarDashboard, as `{"startHours": 120.5}`. From the dashboard on
+/// this PC only.
+async fn put_playtime(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase", deny_unknown_fields)]
+    struct Body {
+        start_hours: f64,
+    }
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    if !local {
+        return errors(StatusCode::FORBIDDEN, ONLY_FROM_THIS_PC);
+    }
+    let Some(store) = hub.playtime.clone() else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "temps de jeu indisponible");
+    };
+    let Ok(Body { start_hours }) = serde_json::from_slice::<Body>(&body) else {
+        return errors(StatusCode::BAD_REQUEST, "heures invalides");
+    };
+    match store.set_start_hours(start_hours) {
+        Ok(()) => Json(store.view()).into_response(),
+        Err(err) => errors(StatusCode::BAD_REQUEST, &err),
+    }
+}
+
+/// Reads the game's logs: what an import would give (`{"apply": false}`), or imports them
+/// (`{"apply": true}`, after the player's confirmation). From the dashboard on this PC only.
+async fn import_playtime(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Body {
+        apply: bool,
+    }
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    if !local {
+        return errors(StatusCode::FORBIDDEN, ONLY_FROM_THIS_PC);
+    }
+    let Some(store) = hub.playtime.clone() else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "temps de jeu indisponible");
+    };
+    let Ok(Body { apply }) = serde_json::from_slice::<Body>(&body) else {
+        return errors(StatusCode::BAD_REQUEST, "demande invalide");
+    };
+    match tokio::task::spawn_blocking(move || store.rebuild_from_logs(apply)).await {
+        Ok(Ok(preview)) => Json(preview).into_response(),
+        Ok(Err(err)) => errors(StatusCode::NOT_FOUND, &err),
+        Err(_) => errors(StatusCode::INTERNAL_SERVER_ERROR, "lecture impossible"),
+    }
+}
+
+/// Resets the total and/or the history, as `{"total": true, "history": false}`. From the
+/// dashboard on this PC only.
+async fn reset_playtime(
+    State(hub): State<AppState>,
+    FromThisPc(local): FromThisPc,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Body {
+        total: bool,
+        history: bool,
+    }
+    if !same_origin(&headers) {
+        return errors(StatusCode::FORBIDDEN, "origine refusée");
+    }
+    if !local {
+        return errors(StatusCode::FORBIDDEN, ONLY_FROM_THIS_PC);
+    }
+    let Some(store) = hub.playtime.clone() else {
+        return errors(StatusCode::SERVICE_UNAVAILABLE, "temps de jeu indisponible");
+    };
+    let Ok(Body { total, history }) = serde_json::from_slice::<Body>(&body) else {
+        return errors(StatusCode::BAD_REQUEST, "remise à zéro invalide");
+    };
+    store.reset(total, history);
+    Json(store.view()).into_response()
 }
 
 /// Where the overlay's frame rate measure is.
@@ -1010,6 +1341,166 @@ mod tests {
         assert!(same_origin(&HeaderMap::new()));
     }
 
+    #[tokio::test]
+    async fn exports_the_data_of_the_player_without_the_passphrase_and_only_here() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut hub = with_screens(&dir.path().join("screens"));
+        let sealed = "SEALED-PASSPHRASE-must-not-leak";
+        let settings = crate::settings::Settings {
+            passphrase: Some(sealed.to_owned()),
+            language: Some("de".to_owned()),
+            ..crate::settings::Settings::default()
+        };
+        hub.settings = Some(std::sync::Arc::new(crate::settings::SettingsStore::new(
+            crate::settings::SettingsFile::new(dir.path().join("settings.json")),
+            settings,
+            (2943, false),
+        )));
+        let overlay = std::sync::Arc::new(crate::overlay_store::OverlayStore::new(
+            dir.path().join("overlay.json"),
+        ));
+        hub.overlay_store = Some(overlay);
+        let play = std::sync::Arc::new(crate::playtime::PlayStore::demo(20_000 * 86_400_000));
+        hub.playtime = Some(play);
+        let me = Some("http://127.0.0.1:2943");
+        let screen = serde_json::json!({
+            "schemaVersion": 1, "id": "mine", "name": "Mine", "view": "pilot",
+            "grid": { "columns": 12, "rows": 8 }, "widgets": []
+        });
+        let (code, body) = call_here(
+            hub.clone(),
+            "PUT",
+            "/api/screens/mine",
+            me,
+            screen.to_string(),
+        )
+        .await;
+        assert!(code.is_success(), "{body}");
+
+        let (code, body) = call_here(hub.clone(), "POST", "/api/export", me, String::new()).await;
+        assert!(code.is_success(), "{body}");
+        assert!(
+            !body.contains(sealed) && !body.contains("passphrase"),
+            "{body}"
+        );
+        assert!(!body.to_lowercase().contains("c:\\users") && !body.contains("/home/"));
+        let file: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(file["format"], "stardashboard-export");
+        assert_eq!(file["schemaVersion"], 1);
+        assert_eq!(file["settings"]["language"], "de");
+        assert_eq!(file["screens"][0]["id"], "mine");
+        assert!(file["overlay"].is_null());
+        assert!(file["playTime"]["sessions"].as_array().unwrap().len() > 100);
+        assert_eq!(file["playTime"]["startSeconds"], 120 * 3600);
+        assert!(file["playTime"].get("logFiles").is_none());
+
+        // Another web site, or a tablet on the local network: refused.
+        let (code, _) = call_here(
+            hub.clone(),
+            "POST",
+            "/api/export",
+            Some("https://evil.example"),
+            String::new(),
+        )
+        .await;
+        assert_eq!(code, StatusCode::FORBIDDEN);
+        let (code, _) = call(hub, "POST", "/api/export", me, String::new()).await;
+        assert_eq!(code, StatusCode::FORBIDDEN);
+    }
+
+    #[tokio::test]
+    async fn imports_after_a_preview_only_here_and_can_go_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut hub = with_screens(&dir.path().join("screens"));
+        hub.settings = Some(std::sync::Arc::new(crate::settings::SettingsStore::new(
+            crate::settings::SettingsFile::new(dir.path().join("settings.json")),
+            crate::settings::Settings::default(),
+            (2943, false),
+        )));
+        hub.overlay_store = Some(std::sync::Arc::new(
+            crate::overlay_store::OverlayStore::new(dir.path().join("overlay.json")),
+        ));
+        hub.playtime = Some(std::sync::Arc::new(crate::playtime::PlayStore::in_memory()));
+        let me = Some("http://127.0.0.1:2943");
+        let file = serde_json::json!({
+            "format": "stardashboard-export", "schemaVersion": 1,
+            "settings": { "port": 2943, "lan": true, "screens": {}, "language": "es" },
+            "screens": [{
+                "schemaVersion": 1, "id": "theirs", "name": "Theirs", "view": "pilot",
+                "grid": { "columns": 12, "rows": 8 }, "widgets": []
+            }],
+            "playTime": { "startSeconds": 3600, "sessions": [] }
+        });
+        let body = serde_json::json!({ "file": file }).to_string();
+
+        // Nothing is written by the preview.
+        let (code, preview) =
+            call_here(hub.clone(), "POST", "/api/import/preview", me, body.clone()).await;
+        assert!(code.is_success(), "{preview}");
+        let preview: serde_json::Value = serde_json::from_str(&preview).unwrap();
+        assert_eq!(preview["screens"]["added"][0]["id"], "theirs");
+        assert_eq!(preview["settings"]["notImported"][0], "lan");
+        assert!(hub.screens.as_ref().unwrap().list().unwrap().is_empty());
+
+        // Another web site, or a tablet on the local network: refused.
+        for path in ["/api/import/preview", "/api/import", "/api/import/undo"] {
+            let (code, _) = call_here(
+                hub.clone(),
+                "POST",
+                path,
+                Some("https://evil.example"),
+                body.clone(),
+            )
+            .await;
+            assert_eq!(code, StatusCode::FORBIDDEN, "{path}");
+            let (code, _) = call(hub.clone(), "POST", path, me, body.clone()).await;
+            assert_eq!(code, StatusCode::FORBIDDEN, "{path}");
+        }
+        let (code, _) = call_here(
+            hub.clone(),
+            "GET",
+            "/api/import/backup",
+            None,
+            String::new(),
+        )
+        .await;
+        assert!(code.is_success());
+
+        let (code, done) = call_here(hub.clone(), "POST", "/api/import", me, body.clone()).await;
+        assert!(code.is_success(), "{done}");
+        let settings = hub.settings.as_ref().unwrap().public();
+        assert_eq!(
+            (settings.language.as_deref(), settings.lan),
+            (Some("es"), false)
+        );
+        assert_eq!(hub.screens.as_ref().unwrap().list().unwrap().len(), 1);
+        let (_, backup) = call_here(
+            hub.clone(),
+            "GET",
+            "/api/import/backup",
+            None,
+            String::new(),
+        )
+        .await;
+        assert!(
+            backup.contains("\"atMs\":") && !backup.contains("null"),
+            "{backup}"
+        );
+
+        let (code, _) = call_here(hub.clone(), "POST", "/api/import/undo", me, String::new()).await;
+        assert!(code.is_success());
+        assert_eq!(hub.settings.as_ref().unwrap().public().language, None);
+        assert!(hub.screens.as_ref().unwrap().list().unwrap().is_empty());
+
+        // A newer file: refused, with why.
+        let newer =
+            serde_json::json!({ "file": { "format": "stardashboard-export", "schemaVersion": 9 } });
+        let (code, why) =
+            call_here(hub, "POST", "/api/import/preview", me, newer.to_string()).await;
+        assert_eq!(code, StatusCode::BAD_REQUEST);
+        assert!(why.contains("plus récente"), "{why}");
+    }
+
     fn with_screens(dir: &std::path::Path) -> AppState {
         let mut hub = state();
         hub.screens = Some(std::sync::Arc::new(screens::ScreenStore::new(
@@ -1119,6 +1610,98 @@ mod tests {
         let (code, _) = call(hub, "PUT", "/api/screens/x", None, big).await;
         assert_eq!(code, StatusCode::PAYLOAD_TOO_LARGE);
         assert!(std::fs::read_dir(dir.path()).map_or(true, |mut d| d.next().is_none()));
+    }
+
+    #[tokio::test]
+    async fn the_play_time_is_changed_only_from_the_dashboard_on_this_pc() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("playtime.json");
+        let store = std::sync::Arc::new(crate::playtime::PlayStore::open(path.clone()));
+        let with_store = |lan: bool| {
+            let mut hub = state_with(lan);
+            hub.playtime = Some(store.clone());
+            hub
+        };
+        let hub = with_store(false);
+        let me = Some("http://127.0.0.1:2943");
+        let hours = |h: f64| serde_json::json!({ "startHours": h }).to_string();
+        let (code, _) = call_here(
+            hub.clone(),
+            "PUT",
+            "/api/playtime",
+            Some("https://evil.example"),
+            hours(10.0),
+        )
+        .await;
+        assert_eq!(code, StatusCode::FORBIDDEN);
+        let (code, _) = call_here(
+            hub.clone(),
+            "POST",
+            "/api/playtime/reset",
+            Some("https://evil.example"),
+            r#"{"total":true,"history":true}"#.into(),
+        )
+        .await;
+        assert_eq!(code, StatusCode::FORBIDDEN);
+        // From another device of the local network (`--lan`).
+        let peer = SocketAddr::new("192.168.1.30".parse().unwrap(), 50000);
+        let (code, _) = send(
+            with_store(true),
+            Request::put("/api/playtime")
+                .header(header::HOST, "127.0.0.1:2943")
+                .extension(axum::extract::ConnectInfo(peer)),
+        )
+        .await;
+        assert_eq!(code, StatusCode::FORBIDDEN);
+        assert!(!path.exists());
+        let (code, _) = call_here(hub.clone(), "PUT", "/api/playtime", me, hours(-3.0)).await;
+        assert_eq!(code, StatusCode::BAD_REQUEST);
+        let (code, body) = call_here(hub.clone(), "PUT", "/api/playtime", me, hours(120.5)).await;
+        assert_eq!(code, StatusCode::OK);
+        assert!(body.contains("\"totalSeconds\":433800"));
+        assert!(path.exists());
+        let (code, body) = call_here(
+            hub.clone(),
+            "POST",
+            "/api/playtime/reset",
+            me,
+            r#"{"total":true,"history":false}"#.into(),
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK);
+        assert!(body.contains("\"totalSeconds\":0"));
+        let (code, body) = call_here(hub, "GET", "/api/playtime", None, String::new()).await;
+        assert_eq!(code, StatusCode::OK);
+        assert!(body.contains("\"sessions\":[]"));
+    }
+
+    /// `call` from this PC (a loopback peer).
+    async fn call_here(
+        state: AppState,
+        method: &str,
+        path: &str,
+        origin: Option<&str>,
+        body: String,
+    ) -> (StatusCode, String) {
+        let peer = SocketAddr::new(std::net::Ipv4Addr::LOCALHOST.into(), 50000);
+        let mut request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::HOST, "127.0.0.1:2943")
+            .header(header::CONTENT_TYPE, "application/json")
+            .extension(axum::extract::ConnectInfo(peer));
+        if let Some(origin) = origin {
+            request = request.header(header::ORIGIN, origin);
+        }
+        let response = router(state)
+            .oneshot(request.body(Body::from(body)).unwrap())
+            .await
+            .unwrap();
+        let status = response.status();
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        (status, String::from_utf8_lossy(&body).into_owned())
     }
 
     #[tokio::test]

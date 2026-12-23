@@ -1,0 +1,707 @@
+[
+ {
+  "id": "shieldsLow",
+  "name": {
+   "fr": "Boucliers faibles",
+   "en": "Low shields"
+  },
+  "description": {
+   "fr": "Le niveau des boucliers, visible seulement sous 30 %.",
+   "en": "Shield level, shown only below 30%."
+  },
+  "theme": "defense",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "readout",
+   "field": "shields",
+   "tone": "danger",
+   "size": "lg",
+   "when": [
+    {
+     "field": "shields",
+     "op": "below",
+     "value": 30
+    }
+   ]
+  }
+ },
+ {
+  "id": "hullLow",
+  "name": {
+   "fr": "Coque endommagée",
+   "en": "Damaged hull"
+  },
+  "description": {
+   "fr": "L'état de la coque, visible seulement sous 50 %.",
+   "en": "Hull health, shown only below 50%."
+  },
+  "theme": "defense",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "bar",
+   "field": "hull",
+   "tone": "danger",
+   "when": [
+    {
+     "field": "hull",
+     "op": "below",
+     "value": 50
+    }
+   ]
+  }
+ },
+ {
+  "id": "fuelLow",
+  "name": {
+   "fr": "Hydrogène bas",
+   "en": "Low hydrogen"
+  },
+  "description": {
+   "fr": "La jauge de carburant hydrogène, visible seulement sous 25 %.",
+   "en": "Hydrogen fuel gauge, shown only below 25%."
+  },
+  "theme": "flight",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "bar",
+   "field": "h2_fuel",
+   "tone": "warn",
+   "when": [
+    {
+     "field": "h2_fuel",
+     "op": "below",
+     "value": 25
+    }
+   ]
+  }
+ },
+ {
+  "id": "quantumFuelLow",
+  "name": {
+   "fr": "Carburant quantique bas",
+   "en": "Low quantum fuel"
+  },
+  "description": {
+   "fr": "La jauge de carburant quantique, visible seulement sous 25 %.",
+   "en": "Quantum fuel gauge, shown only below 25%."
+  },
+  "theme": "quantum",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "bar",
+   "field": "qt_fuel",
+   "tone": "warn",
+   "when": [
+    {
+     "field": "qt_fuel",
+     "op": "below",
+     "value": 25
+    }
+   ]
+  }
+ },
+ {
+  "id": "hungerLow",
+  "name": {
+   "fr": "Faim",
+   "en": "Hungry"
+  },
+  "description": {
+   "fr": "La jauge de faim (100 = rassasié), visible seulement sous 30.",
+   "en": "Hunger gauge (100 = full), shown only below 30."
+  },
+  "theme": "health",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "bar",
+   "field": "hunger",
+   "tone": "warn",
+   "when": [
+    {
+     "field": "hunger",
+     "op": "below",
+     "value": 30
+    }
+   ]
+  }
+ },
+ {
+  "id": "thirstLow",
+  "name": {
+   "fr": "Soif",
+   "en": "Thirsty"
+  },
+  "description": {
+   "fr": "La jauge de soif (100 = désaltéré), visible seulement sous 30.",
+   "en": "Thirst gauge (100 = quenched), shown only below 30."
+  },
+  "theme": "health",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "bar",
+   "field": "thirst",
+   "tone": "warn",
+   "when": [
+    {
+     "field": "thirst",
+     "op": "below",
+     "value": 30
+    }
+   ]
+  }
+ },
+ {
+  "id": "oxygenLow",
+  "name": {
+   "fr": "Oxygène bas",
+   "en": "Low oxygen"
+  },
+  "description": {
+   "fr": "L'oxygène dans le sang, visible seulement sous 50 %.",
+   "en": "Blood oxygen, shown only below 50%."
+  },
+  "theme": "health",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "bar",
+   "field": "oxygen",
+   "tone": "danger",
+   "when": [
+    {
+     "field": "oxygen",
+     "op": "below",
+     "value": 50
+    }
+   ]
+  }
+ },
+ {
+  "id": "healthLow",
+  "name": {
+   "fr": "Santé basse",
+   "en": "Low health"
+  },
+  "description": {
+   "fr": "La santé du personnage, visible seulement sous 50.",
+   "en": "Character health, shown only below 50."
+  },
+  "theme": "health",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "readout",
+   "field": "health",
+   "tone": "danger",
+   "size": "lg",
+   "when": [
+    {
+     "field": "health",
+     "op": "below",
+     "value": 50
+    }
+   ]
+  }
+ },
+ {
+  "id": "shipOverheat",
+  "name": {
+   "fr": "Surchauffe du vaisseau",
+   "en": "Ship overheating"
+  },
+  "description": {
+   "fr": "Le voyant du refroidissement, visible seulement quand il signale un problème.",
+   "en": "Cooling light, shown only while it reports a problem."
+  },
+  "theme": "annunciators",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "lamps",
+   "fields": [
+    "ann_cool"
+   ],
+   "tone": "danger",
+   "when": [
+    {
+     "field": "ann_cool",
+     "op": "is",
+     "values": [
+      "MINOR_FLASHING",
+      "MINOR_ON",
+      "MAJOR_FLASHING",
+      "MAJOR_ON"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "bodyTemperature",
+  "name": {
+   "fr": "Température du corps",
+   "en": "Body temperature"
+  },
+  "description": {
+   "fr": "Visible seulement au-dessus de 38 ° ou sous 35,5 ° (trop chaud ou trop froid).",
+   "en": "Shown only above 38° or below 35.5° (too hot or too cold)."
+  },
+  "theme": "health",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "readout",
+   "field": "body_temp",
+   "tone": "warn",
+   "when": [
+    {
+     "field": "body_temp",
+     "op": "above",
+     "value": 38
+    },
+    {
+     "field": "body_temp",
+     "op": "below",
+     "value": 35.5
+    }
+   ],
+   "whenMode": "any"
+  }
+ },
+ {
+  "id": "missile",
+  "name": {
+   "fr": "Missile entrant",
+   "en": "Incoming missile"
+  },
+  "description": {
+   "fr": "Visible seulement pendant l'alerte de missile du jeu.",
+   "en": "Shown only during the game's missile warning."
+  },
+  "theme": "defense",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "missile"
+  }
+ },
+ {
+  "id": "boostActive",
+  "name": {
+   "fr": "Boost en cours",
+   "en": "Boost in use"
+  },
+  "description": {
+   "fr": "La réserve de boost, visible seulement pendant la postcombustion.",
+   "en": "Boost reserves, shown only while the afterburner is on."
+  },
+  "theme": "flight",
+  "alert": true,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "bar",
+   "field": "boost_reserves",
+   "when": [
+    {
+     "field": "boost_engaged",
+     "op": "is",
+     "values": [
+      "true"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "speedAltitude",
+  "name": {
+   "fr": "Vitesse et altitude",
+   "en": "Speed and altitude"
+  },
+  "description": {
+   "fr": "La vitesse, avec l'altitude à côté.",
+   "en": "Speed, with the altitude beside it."
+  },
+  "theme": "flight",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "readout",
+   "field": "speed",
+   "more": [
+    {
+     "field": "alt"
+    }
+   ]
+  }
+ },
+ {
+  "id": "landing",
+  "name": {
+   "fr": "Approche",
+   "en": "Approach"
+  },
+  "description": {
+   "fr": "Hauteur au-dessus du sol et vitesse verticale, visibles en vol sous 200 m.",
+   "en": "Height above ground and vertical speed, shown in flight below 200 m."
+  },
+  "theme": "flight",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "readout",
+   "field": "radar_alt",
+   "more": [
+    {
+     "field": "vsi"
+    }
+   ],
+   "when": [
+    {
+     "field": "is_landed",
+     "op": "is",
+     "values": [
+      "false"
+     ]
+    },
+    {
+     "field": "radar_alt",
+     "op": "below",
+     "value": 200
+    }
+   ]
+  }
+ },
+ {
+  "id": "gForce",
+  "name": {
+   "fr": "Facteur de charge",
+   "en": "G-force"
+  },
+  "description": {
+   "fr": "Le G-mètre, avec le pic atteint.",
+   "en": "The G-meter, with the peak reached."
+  },
+  "theme": "flight",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 2,
+   "h": 1
+  },
+  "widget": {
+   "type": "gmeter"
+  }
+ },
+ {
+  "id": "quantumJump",
+  "name": {
+   "fr": "Saut quantique",
+   "en": "Quantum jump"
+  },
+  "description": {
+   "fr": "L'état du moteur quantique et son carburant, visibles pendant un saut.",
+   "en": "Quantum drive state and fuel, shown during a jump."
+  },
+  "theme": "quantum",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "readout",
+   "field": "qt_state",
+   "more": [
+    {
+     "field": "qt_fuel"
+    }
+   ],
+   "when": [
+    "quantum"
+   ]
+  }
+ },
+ {
+  "id": "quantumCard",
+  "name": {
+   "fr": "Voyage quantique",
+   "en": "Quantum travel"
+  },
+  "description": {
+   "fr": "La carte quantique (état, distance, temps restant), visible seulement pendant un saut.",
+   "en": "The quantum card (state, distance, time left), shown only during a jump."
+  },
+  "theme": "quantum",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 2
+  },
+  "widget": {
+   "type": "quantum",
+   "when": [
+    "quantum"
+   ]
+  }
+ },
+ {
+  "id": "vitals",
+  "name": {
+   "fr": "Besoins vitaux",
+   "en": "Vital needs"
+  },
+  "description": {
+   "fr": "Santé, oxygène, faim et soif côte à côte.",
+   "en": "Health, oxygen, hunger and thirst side by side."
+  },
+  "theme": "health",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 4,
+   "h": 1
+  },
+  "widget": {
+   "type": "vitals",
+   "items": [
+    {
+     "field": "health"
+    },
+    {
+     "field": "oxygen"
+    },
+    {
+     "field": "hunger"
+    },
+    {
+     "field": "thirst"
+    }
+   ]
+  }
+ },
+ {
+  "id": "surroundings",
+  "name": {
+   "fr": "Environnement",
+   "en": "Surroundings"
+  },
+  "description": {
+   "fr": "La température extérieure et la gravité.",
+   "en": "Outside temperature and gravity."
+  },
+  "theme": "environment",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "readout",
+   "field": "ext_temp",
+   "more": [
+    {
+     "field": "gravity"
+    }
+   ]
+  }
+ },
+ {
+  "id": "playTime",
+  "name": {
+   "fr": "Temps de jeu",
+   "en": "Play time"
+  },
+  "description": {
+   "fr": "Le temps total, avec celui de la session.",
+   "en": "Total play time, with this session's."
+  },
+  "theme": "session",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "readout",
+   "field": "sd.play_total",
+   "more": [
+    {
+     "field": "sd.play_session"
+    }
+   ]
+  }
+ },
+ {
+  "id": "network",
+  "name": {
+   "fr": "Réseau",
+   "en": "Network"
+  },
+  "description": {
+   "fr": "Le ping, avec les images par seconde du serveur.",
+   "en": "Ping, with the server's frames per second."
+  },
+  "theme": "performance",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "readout",
+   "field": "ping",
+   "more": [
+    {
+     "field": "server_fps"
+    }
+   ]
+  }
+ },
+ {
+  "id": "framerate",
+  "name": {
+   "fr": "Images par seconde",
+   "en": "Frame rate"
+  },
+  "description": {
+   "fr": "La courbe des images par seconde du jeu.",
+   "en": "Curve of the game's frames per second."
+  },
+  "theme": "performance",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 4,
+   "h": 2
+  },
+  "widget": {
+   "type": "curve",
+   "field": "fps"
+  }
+ },
+ {
+  "id": "landingSwitches",
+  "name": {
+   "fr": "Train, VTOL et feux",
+   "en": "Gear, VTOL and lights"
+  },
+  "description": {
+   "fr": "Trois interrupteurs ; chaque clic envoie une action au jeu.",
+   "en": "Three switches; each click sends one action to the game."
+  },
+  "theme": "flight",
+  "alert": false,
+  "onOverlay": false,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "switches",
+   "fields": [
+    "gear",
+    "vtol",
+    "lights"
+   ]
+  }
+ },
+ {
+  "id": "atc",
+  "name": {
+   "fr": "Contrôle aérien",
+   "en": "Air traffic control"
+  },
+  "description": {
+   "fr": "Demander l'atterrissage ou une zone de chargement à l'ATC, un clic par demande.",
+   "en": "Ask ATC for landing or a loading area, one click per request."
+  },
+  "theme": "flight",
+  "alert": false,
+  "onOverlay": false,
+  "size": {
+   "w": 4,
+   "h": 1
+  },
+  "widget": {
+   "type": "actions",
+   "buttons": [
+    {
+     "label": "Request landing or takeoff clearance",
+     "action": "v_atc_request"
+    },
+    {
+     "label": "Request a loading area",
+     "action": "v_atc_loading_area_request"
+    }
+   ]
+  }
+ }
+]

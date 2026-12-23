@@ -106,7 +106,30 @@ Cliquer sur une vue la fixe ; **AUTO** revient au choix automatique.
 | `1` à `4` | Choisir la vue |
 | `A` ou `0` | Revenir au mode automatique |
 | `F` | Plein écran |
-| `S` | Panneau Session (shard, heure de l'univers, ping, images par seconde) |
+| `S` | Panneau Session (shard, heure de l'univers, ping, images par seconde, temps de jeu et historique des sessions) |
+
+### Temps de jeu
+
+StarDashboard mesure lui-même votre temps de jeu, car le jeu ne le donne pas. Le temps n'est compté que pendant que StarDashboard est ouvert.
+
+- **Ce qui compte** : le temps en jeu, menu pause compris. Le menu principal et les chargements ne comptent pas.
+- **Une session** va du lancement du jeu à sa fermeture. Si vous jouez deux fois dans la journée, une heure puis deux heures, vous avez deux sessions, d'une heure et de deux heures.
+- **Ce qui ne crée pas de nouvelle session** : une coupure de la télémétrie, une 30k, un retour au menu sans fermer le jeu, ou une relance de StarDashboard pendant que le jeu tourne.
+- **Le temps total** est la somme des heures déjà jouées, saisies dans les Réglages, et du temps mesuré.
+- **À chaque lancement**, StarDashboard lit en arrière-plan les journaux du jeu (`Game.log` et `logbackups` du canal LIVE) et ajoute les parties jouées sans lui. Une partie qu'il a mesurée en partie (lancé en cours de jeu) est complétée, sans double compte. Il ne relit que les fichiers nouveaux ou modifiés, laisse de côté la partie en cours, et n'enlève jamais d'heures, même si des fichiers sont supprimés ou tronqués. C'est une estimation, à quelques minutes près par session. Les parties plus anciennes que ces journaux ne sont pas comptées. Les sessions trouvées dans les journaux sont marquées « journaux du jeu » dans l'historique.
+
+Pour afficher ces compteurs, cochez **Temps de session** ou **Temps total** dans un widget **Session** de l'éditeur. Les widgets déjà faits ne changent pas. Les deux compteurs existent aussi comme données d'un widget **Valeur**, et ils peuvent s'afficher dans l'overlay. L'historique (date, durée, shard) est dans le panneau Session (touche `S`).
+
+### Statistiques
+
+La page **Statistiques** (menu ☰) montre votre temps de jeu à partir de l'historique des sessions, mesurées ou trouvées dans les journaux du jeu. Tout est calculé sur votre PC.
+
+- **Chiffres clés** : temps total, 7 et 30 derniers jours, nombre de sessions, durée moyenne, plus longue session, jours joués et plus longue série de jours joués d'affilée.
+- **Calendrier** : une case par jour, plus foncée quand vous avez joué plus longtemps (moins d'1 h, 1 à 2 h, 2 à 4 h, 4 h et plus). Une case vide entourée d'un trait plein est un jour sans jeu ; un trait pointillé signale un jour sans données, avant le premier journal du jeu. Par défaut les 12 derniers mois, ou une année choisie dans la liste **Période**.
+- **Jour et heure** : quand vous jouez, par jour de la semaine et heure.
+- **Par mois** : le temps de jeu de chaque mois de la période.
+
+Survolez une case, ou donnez le focus au graphique et utilisez les flèches du clavier : la date, la durée et le nombre de sessions s'affichent sous le graphique. Une session qui passe minuit compte sur les deux jours, en heure locale, changements d'heure compris. Les heures saisies à la main comptent dans le total, mais pas dans les graphiques. Le temps trouvé dans les journaux du jeu est marqué « estimation ». La page tient sur l'écran sans défilement, y compris sur une tablette.
 
 Les **boutons d'action** envoient une action au jeu à chaque clic. Un bouton grisé n'est pas proposé
 par le jeu à ce moment (option « Game Telemetry Actions » désactivée, ou fonction absente du
@@ -122,22 +145,79 @@ Menu du bandeau (icône ☰ en haut à droite), **Éditeur** :
 - choisissez un écran à gauche ; un écran par défaut est copié dans vos écrans dès le premier
   changement, l'original reste disponible ;
 - glissez un widget de la palette sur la grille, déplacez-le (lâché sur un autre, ils échangent leur
-  place), réglez-le dans le panneau de droite ;
-- **Masquer l'en-tête** (panneau de droite, sous le titre) garde le cadre du widget sans sa ligne
+  place), réglez-le avec son crayon. La grille prend toute la largeur ; à gauche, sous la liste des
+  écrans, **Couleurs de l'écran** règle le thème de tout l'écran (son nom, sa vue et sa grille sont
+  dans la barre du haut) ;
+
+  ![Éditeur d'écrans](captures/editeur-1920x1080.png)
+
+- **Widgets prêts à l'emploi** : en haut de la palette, **Widgets prêts à l'emploi…** ouvre une
+  fenêtre de modèles déjà réglés, par thème (ou **Alertes**), avec une recherche, un aperçu en
+  direct et une courte description. Les alertes n'apparaissent que quand il le faut : boucliers
+  sous 30 %, coque sous 50 %, hydrogène ou carburant quantique sous 25 %, faim ou soif sous 30,
+  oxygène ou santé basse, surchauffe du vaisseau, température du corps anormale, missile entrant,
+  boost en cours. **Ajouter** place le modèle : c'est ensuite un widget normal, modifiable avec le
+  crayon (titre, données, conditions). Dans l'éditeur de l'overlay, les modèles à boutons ne sont
+  pas proposés.
+- **Crayon et fenêtre de réglages** : un widget sélectionné porte un bouton crayon en haut à
+  gauche (aussi dans l'onglet Overlay en jeu). Touché ou cliqué, il ouvre une fenêtre avec tous les
+  réglages du widget, en trois onglets (**Données**, **Apparence**, **Conditions**), à côté d'un
+  aperçu en direct. **Valider** garde les changements, **Annuler** (ou Échap) remet le widget comme
+  avant l'ouverture. Au clavier : sélectionnez le widget, puis Entrée. Glisser depuis le crayon
+  déplace le widget, comme ailleurs sur lui. Tous les réglages sont dans cette fenêtre, position et
+  taille en chiffres comprises (onglet **Apparence**) ; la fenêtre ne s'ouvre jamais sur le tableau
+  de bord, où un clic déclenche une action.
+  **L'aperçu** montre le widget à ses proportions réelles (sa place sur la grille, ou sa place sur un
+  écran de jeu 1920 × 1080 pour l'overlay, avec son échelle, son opacité et son fond) et suit chaque
+  réglage à l'instant. Il utilise des **valeurs d'exemple** (case sous l'aperçu, à
+  décocher pour voir les valeurs du jeu), pour que les seuils, les bornes et les couleurs se voient.
+  Les conditions ne le masquent jamais : la ligne sous l'aperçu dit quand le widget s'affiche et si
+  c'est le cas maintenant. En bas à gauche : **Dupliquer** (une copie à la première place libre),
+  **Supprimer** (la fenêtre se ferme ; le message « Widget supprimé » propose **Annuler** pour le
+  remettre à l'identique, au même endroit, jusqu'au changement suivant) et, pour l'overlay,
+  **Mettre devant**. Rien n'est enregistré avant **Enregistrer** ;
+- **Messages** : ce qui vient d'être fait (« Écran enregistré », « Widget supprimé »…) s'affiche un
+  instant en bas de la page, par-dessus, sans rien décaler ; une erreur reste jusqu'à ce que vous
+  la fermiez (×) ;
+
+  ![Fenêtre de réglages d'un widget](captures/editeur-widget-1920x1080.png)
+
+- **Choisir une donnée ou une action** : les listes sont rangées par thème (vol, assistances,
+  quantique, armes, santé…), avec les noms dans la langue de l'interface. Le champ **Rechercher**
+  au-dessus filtre sur le nom traduit, le nom anglais, l'identifiant et l'unité, sans tenir compte
+  des accents. Les actions viennent du jeu connecté ; sans le jeu, celles que la documentation
+  connaît restent proposées. Chaque donnée et chaque action est décrite dans
+  [donnees-et-actions.md](donnees-et-actions.md) ;
+- **Masquer l'en-tête** (onglet **Apparence**, sous le titre) garde le cadre du widget sans sa ligne
   de titre : le contenu prend toute la place ;
 - **Plusieurs données** : les widgets Valeur, Jauge barre, Jauge circulaire et Courbe montrent
-  jusqu'à 6 données (4 courbes). Dans le panneau de droite, section **Données** : **Ajouter une
-  donnée**, les flèches pour l'ordre, **Retirer**. **Disposition des données** : côte à côte
-  (horizontale) ou l'une sous l'autre (verticale), aussi pour les tuiles des vitaux. Les courbes
+  jusqu'à 6 données (4 courbes). Onglet **Données** de la fenêtre : **Ajouter une
+  donnée**, les flèches pour l'ordre, **Retirer**. Dès la deuxième donnée, **Disposition des
+  données** : côte à côte (horizontale) ou l'une sous l'autre (verticale), aussi pour les tuiles des vitaux. Les courbes
   se superposent sur le même graphique, chacune de sa couleur ;
-- **Affichage** (panneau de droite) : rien de coché, le widget est toujours là ; cochez **En
-  quantum** pour ne le voir que pendant un saut quantique, ou des contextes (à pied, pilote…).
+- **Affichage** (onglet **Conditions** de la fenêtre du crayon) : rien de
+  coché, le widget est toujours là ; cochez **En quantum** pour ne le voir que pendant un saut
+  quantique, ou des contextes (à pied, pilote…). **Conditions sur les données** : **Ajouter une
+  condition**, choisissez une donnée (celle du widget ou une autre, avec la recherche par thème),
+  un opérateur et une valeur. Nombres : au-dessus, en dessous, entre, égal, différent (dans l'unité
+  affichée, % pour les jauges). États et oui / non : cochez une ou plusieurs valeurs de la liste ;
+  textes : valeurs séparées par « ; ». Avec plusieurs conditions, **Combinaison** : toutes, ou au
+  moins une. Chaque condition dit si elle est remplie maintenant ; une donnée absente ne remplit
+  pas sa condition. Exemple : une jauge de boucliers qui n'apparaît que sous 30 %. Une condition
+  n'affiche ou ne masque que le widget, jamais une action du jeu, et un widget masqué n'a rien à
+  cliquer. Pour éviter le clignotement autour d'une limite, il faut 0,5 s pour apparaître et 1,5 s
+  pour disparaître.
   Masqué, il laisse sa place vide. Dans l'éditeur, il reste visible avec un badge qui rappelle sa
   condition. Dans l'overlay, les contextes se choisissent pour chaque widget plus haut, et
   **En quantum** s'y ajoute ;
+- le widget **Missile entrant** (écrans et overlay) n'apparaît que pendant l'alerte de missile
+  entrant du jeu, en orange (alerte mineure) ou en rouge (majeure), clignotant quand le voyant du
+  jeu clignote. Il ne donne ni nombre de missiles ni distance : le jeu ne les envoie pas. Dans les
+  éditeurs, il reste visible avec le badge « Pendant une alerte missile ». Ce signal reste à
+  confirmer en jeu ;
 - le widget **Session** affiche sur une ligne la shard, l'heure du PC, l'heure de l'univers, le
   ping, les FPS du PC et du serveur, et la VRAM (mémoire vidéo du jeu seul sur le budget que lui
-  donne le pilote graphique, orange à 85 %, rouge à 95 %) : cochez dans le panneau de droite ce qu'il montre, les flèches
+  donne le pilote graphique, orange à 85 %, rouge à 95 %) : cochez dans sa fenêtre ce qu'il montre, les flèches
   changent l'ordre. Il existe aussi pour l'overlay. Le widget **Valeur** peut montrer la shard,
   l'heure du PC ou l'heure de l'univers seule. Shard, ping et FPS demandent « Game Telemetry Debug
   Info » dans le jeu ; sans elle, ils affichent « — » et l'info-bulle le rappelle ;
@@ -157,7 +237,7 @@ L'overlay affiche des widgets du tableau de bord **par-dessus le jeu**, sur l'é
   plan (Microsoft WebView2), compatible avec Easy Anti-Cheat.
 - Il n'apparaît que quand le jeu est ouvert et au premier plan, et disparaît pendant un Alt+Tab.
 - **Fond des widgets** (onglet Overlay en jeu) : décochez-le pour des widgets sans fond ni bordure,
-  posés directement sur le jeu. Chaque widget peut faire autrement, dans son panneau de propriétés
+  posés directement sur le jeu. Chaque widget peut faire autrement, dans sa fenêtre (onglet **Apparence**)
   (« Comme le réglage général », « Affiché », « Sans fond »). Une ombre légère garde le texte lisible.
 - Il ne s'affiche pas au menu principal ni pendant les écrans de chargement : il revient seul une
   fois en jeu. Le mode édition (`Ctrl+Shift+F11`) montre quand même les widgets, pour les placer.
@@ -169,8 +249,10 @@ de l'icône, **Modifier l'overlay…**) :
   démarrage ;
 - **Ajouter un widget** depuis la palette (les widgets à boutons n'y sont pas) ; le placer et le
   redimensionner à la souris sur l'aperçu de l'écran du jeu ;
-- pour chaque widget : position et taille en %, **opacité**, **échelle du contenu**, **contextes**
-  (à pied, pilote, équipage, opérateur ; aucun coché : toujours affiché), titre, données ;
+- pour chaque widget, avec son crayon : position et taille en %, **opacité**, **échelle du
+  contenu**, **contextes** (à pied, pilote, équipage, opérateur ; aucun coché : toujours affiché),
+  titre, données, dans la même fenêtre que pour les écrans. À gauche, **Widgets de l'overlay**
+  liste les widgets pour en choisir un ;
 - **Aperçu** : choisit le contexte montré ; les widgets des autres contextes sont estompés ;
 - **Enregistrer** : l'overlay du jeu se met à jour en quelques secondes ;
 - **Exporter** / **Importer** un overlay en JSON, **Revenir à l'overlay par défaut** : la courbe du
@@ -203,6 +285,7 @@ Menu du bandeau (icône ☰ en haut à droite), **Réglages** :
 - **Écran de chaque vue** : « Automatique » prend l'écran prévu pour la vue, sinon celui choisi ;
 - **Liens** : les sites ouverts dans un nouvel onglet depuis les Paramètres ⚙ (RSI, Spectrum, Erkul,
   UEX, SC Trade Tools par défaut) ; ajoutez, renommez, déplacez ou retirez-les (adresses https://) ;
+- **Temps de jeu** : vos heures déjà jouées, ajoutées au temps total (par exemple 120,5). Ces heures saisies sont celles d'avant le premier journal du jeu : elles s'ajoutent au total et la synchronisation ne les change jamais. Le bouton **Tout relire depuis les journaux du jeu** montre d'abord le total avant et après, puis relit tous les journaux présents après confirmation : un fichier supprimé ne compte plus, le temps mesuré et les heures saisies sont gardés. Deux boutons séparés remettent le **total** à zéro ou effacent l'**historique** des sessions. Après une remise à zéro du total, seules les parties jouées ensuite sont ajoutées depuis les journaux. Chacun dit ce qu'il efface et demande une confirmation, car l'effacement ne peut pas être annulé. En mode démo ou en relecture, rien n'est enregistré ;
 - **Passphrase de télémétrie** : seulement si le pont ne la trouve pas.
 
 Les options de la ligne de commande (`--port`, `--lan`…, voir le README) passent avant ces réglages.
@@ -211,6 +294,40 @@ L'icône ⚙ du bandeau ouvre les **Paramètres** rapides : le réseau local s'y
 (le pont redémarre), avec un lien vers cette page. Les réglages ne se changent que depuis le PC où
 tourne StarDashboard : sur une tablette, ils sont visibles mais grisés, sauf la **langue**, qui se
 choisit aussi depuis la tablette.
+
+**Mes données** : le bouton **Exporter mes données** enregistre un seul fichier
+`stardashboard-data-AAAA-MM-JJ.json` avec vos écrans et leurs widgets, l'overlay, les réglages
+(langue, liens, raccourcis, écran de chaque vue, port et réseau local) et le temps de jeu avec
+l'historique des sessions. La passphrase, les journaux et les chemins de votre PC n'y sont jamais.
+L'export ne se fait que depuis le PC où tourne StarDashboard, pas depuis une tablette. Le choix de
+vue fait à la main est propre à chaque navigateur et n'est pas exporté.
+
+Le bouton **Importer mes données** lit un fichier fait par l'export (sur ce PC ou un autre) et
+montre d'abord ce qui changera, sans rien écrire : écrans ajoutés, remplacés et ceux qui n'existent
+que sur ce PC (gardés), overlay, réglages, sessions et heures. Des cases choisissent ce qu'on
+importe, puis **Importer** confirme.
+
+- Écrans, overlay et réglages : ceux du fichier remplacent ceux du PC. Le port, le réseau local et
+  la passphrase ne sont jamais importés.
+- Temps de jeu : les heures sont seulement ajoutées. Une session déjà connue n'est pas comptée deux
+  fois, et importer deux fois le même fichier ne change rien. Si les heures déjà jouées saisies à la
+  main diffèrent, l'aperçu demande laquelle garder. Après une remise à zéro du total, les sessions
+  plus anciennes du fichier ne sont ajoutées que si vous cochez la case.
+- Un fichier d'une version plus récente de StarDashboard est refusé ; les champs inconnus sont
+  ignorés et signalés.
+
+Avant l'import, l'état actuel est sauvegardé dans `%APPDATA%\StarDashboard\backups`. **Annuler le
+dernier import** le remet. L'import ne se fait que depuis le PC où tourne StarDashboard.
+
+### Assistant IA (MCP)
+
+Un assistant IA (client MCP) peut configurer pour vous les écrans, l'écran de chaque vue et
+l'overlay. Désactivé par défaut : cochez **Activer l'assistant de configuration**, puis copiez la
+configuration affichée dans votre client MCP. L'assistant ne voit aucune donnée du jeu et ne peut
+déclencher aucune action ; les boutons qu'il ajoute sont signalés dans le journal, et **Annuler la
+dernière modification de l'assistant** la défait (avec confirmation si vous avez modifié la même
+chose depuis). Ce qu'il lit part chez le fournisseur de l'IA. Tout est expliqué dans
+[Assistant de configuration](assistant-mcp.md).
 
 ## Tablette ou autre PC
 

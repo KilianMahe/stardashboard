@@ -1,0 +1,2871 @@
+[
+ {
+  "id": "alt",
+  "name": {
+   "fr": "Altitude",
+   "en": "Altitude"
+  },
+  "theme": "flight",
+  "type": "number",
+  "unit": "m",
+  "condition": "number",
+  "description": {
+   "fr": "Altitude au-dessus du niveau de la mer, seulement près d'une planète.",
+   "en": "Altitude above sea level, only near a planet."
+  },
+  "source": "game",
+  "search": "altitude altitude altitude alt alt m"
+ },
+ {
+  "id": "radar_alt",
+  "name": {
+   "fr": "Altitude radar",
+   "en": "Radar Altitude"
+  },
+  "theme": "flight",
+  "type": "number",
+  "unit": "m",
+  "condition": "number",
+  "description": {
+   "fr": "Hauteur au-dessus du sol juste en dessous.",
+   "en": "Height above the ground right below."
+  },
+  "source": "game",
+  "search": "altitude radar radar altitude radar altitude radar_alt r-alt m"
+ },
+ {
+  "id": "vsi",
+  "name": {
+   "fr": "Vitesse verticale",
+   "en": "Vertical Speed"
+  },
+  "theme": "flight",
+  "type": "number",
+  "unit": "m/s",
+  "condition": "number",
+  "description": {
+   "fr": "Vitesse de montée (positive) ou de descente (négative).",
+   "en": "Rate of climb (positive) or descent (negative)."
+  },
+  "source": "game",
+  "search": "vitesse verticale vertical speed vertical speed vsi vsi m/s"
+ },
+ {
+  "id": "speed",
+  "name": {
+   "fr": "Vitesse",
+   "en": "Speed"
+  },
+  "theme": "flight",
+  "type": "number",
+  "unit": "km/h",
+  "condition": "number",
+  "description": {
+   "fr": "Vitesse actuelle (le jeu la donne en m/s, affichée en km/h).",
+   "en": "Current speed (given in m/s by the game, shown in km/h)."
+  },
+  "source": "game",
+  "search": "vitesse speed speed speed speed km/h"
+ },
+ {
+  "id": "atmo_density",
+  "name": {
+   "fr": "Densité atmosphérique",
+   "en": "Atmospheric Density"
+  },
+  "theme": "flight",
+  "type": "number",
+  "unit": "kg/m³",
+  "condition": "number",
+  "description": {
+   "fr": "Densité de l'atmosphère à la position du vaisseau.",
+   "en": "Atmospheric density at the ship's position."
+  },
+  "source": "game",
+  "search": "densite atmospherique atmospheric density atmospheric density atmo_density atmo kg/m³"
+ },
+ {
+  "id": "heading",
+  "name": {
+   "fr": "Cap",
+   "en": "Heading"
+  },
+  "theme": "flight",
+  "type": "number",
+  "unit": "°",
+  "condition": "number",
+  "description": {
+   "fr": "Cap au compas, de 0 à 360°.",
+   "en": "Compass heading, 0 to 360°."
+  },
+  "source": "game",
+  "search": "cap heading heading heading hdg °"
+ },
+ {
+  "id": "h2_fuel",
+  "name": {
+   "fr": "Carburant hydrogène",
+   "en": "Hydrogen Fuel"
+  },
+  "theme": "flight",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "low": {
+   "danger": 20,
+   "warning": 50
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Niveau de carburant hydrogène.",
+   "en": "Hydrogen fuel level."
+  },
+  "source": "game",
+  "search": "carburant hydrogene hydrogen fuel hydrogen fuel h2_fuel h2 fuel %"
+ },
+ {
+  "id": "qt_fuel",
+  "name": {
+   "fr": "Carburant quantique",
+   "en": "Quantum Fuel"
+  },
+  "theme": "quantum",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "low": {
+   "danger": 20,
+   "warning": 50
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Niveau de carburant quantique ; absent quand le véhicule n'en a pas.",
+   "en": "Quantum fuel level; absent when the vehicle has none."
+  },
+  "source": "game",
+  "search": "carburant quantique quantum fuel quantum fuel qt_fuel q fuel %"
+ },
+ {
+  "id": "boost_reserves",
+  "name": {
+   "fr": "Réserve de boost",
+   "en": "Boost Reserves"
+  },
+  "theme": "flight",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Réserve de boost restante, en % (le jeu envoie 0 à 1).",
+   "en": "Remaining boost reserves, in % (the game sends 0 to 1)."
+  },
+  "source": "game",
+  "search": "reserve de boost boost reserves boost reserves boost_reserves boost %"
+ },
+ {
+  "id": "boost_output",
+  "name": {
+   "fr": "Puissance du boost",
+   "en": "Boost Output"
+  },
+  "theme": "flight",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Poussée du boost seul, en % (le jeu envoie 0 à 1).",
+   "en": "Thrust of the boost alone, in % (the game sends 0 to 1)."
+  },
+  "source": "game",
+  "search": "puissance du boost boost output boost output boost_output bst out %"
+ },
+ {
+  "id": "boost_engaged",
+  "name": {
+   "fr": "Boost enclenché",
+   "en": "Boost Engaged"
+  },
+  "theme": "flight",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Le pilote utilise la postcombustion.",
+   "en": "The pilot is using the afterburner."
+  },
+  "source": "game",
+  "search": "boost enclenche boost engaged boost engaged boost_engaged bst on "
+ },
+ {
+  "id": "boost_critical",
+  "name": {
+   "fr": "Réserve de boost critique",
+   "en": "Boost Reserves Critical"
+  },
+  "theme": "flight",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Réserve sous le seuil critique : le boost se coupe et ne repart qu'une fois rechargé.",
+   "en": "Reserves below the critical threshold: the boost stops and restarts only once refilled."
+  },
+  "source": "game",
+  "search": "reserve de boost critique boost reserves critical boost reserves critical boost_critical bst crit "
+ },
+ {
+  "id": "g_current",
+  "name": {
+   "fr": "Facteur de charge (G)",
+   "en": "G-Force"
+  },
+  "theme": "flight",
+  "type": "number",
+  "unit": "G",
+  "condition": "number",
+  "description": {
+   "fr": "Facteur de charge actuel.",
+   "en": "Current G-force."
+  },
+  "source": "game",
+  "search": "facteur de charge (g) g-force g-force g_current g g"
+ },
+ {
+  "id": "g_max",
+  "name": {
+   "fr": "Facteur de charge max atteint",
+   "en": "Peak G-Force"
+  },
+  "theme": "flight",
+  "type": "number",
+  "unit": "G",
+  "condition": "number",
+  "description": {
+   "fr": "Facteur de charge maximal atteint (pic), pas une limite : le G-mètre le marque sur son échelle de −10 à +10 G. Le schéma du SDK parle de « valeur maximale possible », mais le jeu donne le pic atteint.",
+   "en": "Peak G-force reached, not a limit: the G-meter marks it on its −10 to +10 G scale. The SDK schema says \"maximum possible value\", but the game gives the peak reached."
+  },
+  "source": "game",
+  "search": "facteur de charge max atteint peak g-force peak g-force g_max g max g"
+ },
+ {
+  "id": "is_landed",
+  "name": {
+   "fr": "Posé",
+   "en": "Landed"
+  },
+  "theme": "flight",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Le véhicule est posé sur une surface.",
+   "en": "The vehicle rests on a surface."
+  },
+  "source": "game",
+  "search": "pose landed landed is_landed landed "
+ },
+ {
+  "id": "gear",
+  "name": {
+   "fr": "Train d'atterrissage",
+   "en": "Landing Gear"
+  },
+  "theme": "flight",
+  "type": "state",
+  "states": [
+   "RETRACTED",
+   "DEPLOYING",
+   "DEPLOYED",
+   "RETRACTING"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "État du train d'atterrissage (rentré, en sortie, sorti…).",
+   "en": "Landing gear state (retracted, deploying, deployed…)."
+  },
+  "source": "game",
+  "search": "train d'atterrissage landing gear landing gear gear gear "
+ },
+ {
+  "id": "vtol",
+  "name": {
+   "fr": "Propulseurs VTOL",
+   "en": "VTOL Thrusters"
+  },
+  "theme": "flight",
+  "type": "state",
+  "states": [
+   "RETRACTED",
+   "DEPLOYING",
+   "DEPLOYED",
+   "RETRACTING"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Position des propulseurs VTOL.",
+   "en": "VTOL thrusters position."
+  },
+  "source": "game",
+  "search": "propulseurs vtol vtol thrusters vtol thrusters vtol vtol "
+ },
+ {
+  "id": "transformation",
+  "name": {
+   "fr": "Transformation",
+   "en": "Transformation"
+  },
+  "theme": "flight",
+  "type": "state",
+  "states": [
+   "RETRACTED",
+   "DEPLOYING",
+   "DEPLOYED",
+   "RETRACTING"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "État de transformation du véhicule (changement de configuration).",
+   "en": "Vehicle transformation state (configuration change)."
+  },
+  "source": "game",
+  "search": "transformation transformation transformation transformation xform "
+ },
+ {
+  "id": "ifcs_coupled",
+  "name": {
+   "fr": "Vol découplé",
+   "en": "Decoupled Flight Mode"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Vol couplé ou découplé. Couplé : l'IFCS gère la poussée pour tenir la vitesse voulue ; découplé : la poussée suit directement les commandes.",
+   "en": "Coupled or decoupled flight. Coupled: IFCS manages thrust to hold the wanted velocity; decoupled: thrust follows the inputs directly."
+  },
+  "source": "game",
+  "search": "vol decouple decoupled flight mode decoupled flight mode ifcs_coupled decouple "
+ },
+ {
+  "id": "ifcs_esp",
+  "name": {
+   "fr": "Précision du manche (ESP)",
+   "en": "Enhanced Stick Precision"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "L'IFCS aide à rester sur la cible en combat.",
+   "en": "IFCS helps staying on target in a dogfight."
+  },
+  "source": "game",
+  "search": "precision du manche (esp) enhanced stick precision enhanced stick precision ifcs_esp esp "
+ },
+ {
+  "id": "ifcs_gravity_comp",
+  "name": {
+   "fr": "Compensation de gravité",
+   "en": "Gravity Compensation"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Les propulseurs compensent la gravité.",
+   "en": "Thrusters counteract gravity."
+  },
+  "source": "game",
+  "search": "compensation de gravite gravity compensation gravity compensation ifcs_gravity_comp gravcomp "
+ },
+ {
+  "id": "ifcs_g_safe",
+  "name": {
+   "fr": "G-Safe",
+   "en": "G-Safe"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Limite les manœuvres pour éviter le voile noir ou rouge.",
+   "en": "Limits maneuvers to prevent blackout or redout."
+  },
+  "source": "game",
+  "search": "g-safe g-safe g-safe ifcs_g_safe g-safe "
+ },
+ {
+  "id": "ifcs_cruise",
+  "name": {
+   "fr": "Régulateur de vitesse",
+   "en": "Cruise Control"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Garde la vitesse actuelle sans maintenir les gaz.",
+   "en": "Holds the current velocity without sustained throttle."
+  },
+  "source": "game",
+  "search": "regulateur de vitesse cruise control cruise control ifcs_cruise cruise "
+ },
+ {
+  "id": "ifcs_speed_limiter",
+  "name": {
+   "fr": "Limiteur de vitesse",
+   "en": "Speed Limiter"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Plafonne la vitesse à la limite choisie par le pilote.",
+   "en": "Caps velocity to the pilot's limit."
+  },
+  "source": "game",
+  "search": "limiteur de vitesse speed limiter speed limiter ifcs_speed_limiter spd lim "
+ },
+ {
+  "id": "ifcs_prox_assist",
+  "name": {
+   "fr": "Assistance de proximité",
+   "en": "Proximity Assist"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Ralentit le vaisseau quand une collision est possible.",
+   "en": "Slows the ship down when a collision is possible."
+  },
+  "source": "game",
+  "search": "assistance de proximite proximity assist proximity assist ifcs_prox_assist prox "
+ },
+ {
+  "id": "ifcs_prox_assist_landing",
+  "name": {
+   "fr": "Assistance de proximité (atterrissage)",
+   "en": "Proximity Assist (Landing)"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Assistance de proximité réglée pour l'atterrissage ; aucune action du jeu ne la bascule ici.",
+   "en": "Proximity assist tuned for landing; no game action toggles it here."
+  },
+  "source": "game",
+  "search": "assistance de proximite (atterrissage) proximity assist (landing) proximity assist (landing) ifcs_prox_assist_landing prox lnd "
+ },
+ {
+  "id": "ifcs_stability",
+  "name": {
+   "fr": "Assistance de stabilité",
+   "en": "Stability Assist"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "L'IFCS stabilise les vitesses.",
+   "en": "IFCS keeps velocities stable."
+  },
+  "source": "game",
+  "search": "assistance de stabilite stability assist stability assist ifcs_stability stab "
+ },
+ {
+  "id": "ifcs_core",
+  "name": {
+   "fr": "Cœur de l'IFCS",
+   "en": "IFCS Core"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Fonctions de base de l'IFCS (stabilisation en rotation…).",
+   "en": "Core IFCS functions (rotational stabilization…)."
+  },
+  "source": "game",
+  "search": "cœur de l'ifcs ifcs core ifcs core ifcs_core core "
+ },
+ {
+  "id": "ifcs_wind_comp",
+  "name": {
+   "fr": "Compensation du vent",
+   "en": "Wind Compensation"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Les propulseurs compensent le vent.",
+   "en": "Thrusters counteract the wind."
+  },
+  "source": "game",
+  "search": "compensation du vent wind compensation wind compensation ifcs_wind_comp windcomp "
+ },
+ {
+  "id": "ifcs_command_behaviour",
+  "name": {
+   "fr": "Comportement de commande",
+   "en": "Command Behaviour"
+  },
+  "theme": "assist",
+  "type": "absent / inactive / active",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Les gouvernes s'ajustent pour garder l'attitude stable.",
+   "en": "Control surfaces adjust to keep the attitude stable."
+  },
+  "source": "game",
+  "search": "comportement de commande command behaviour command behaviour ifcs_command_behaviour surfaces "
+ },
+ {
+  "id": "ifcs_spacebrake_boost",
+  "name": {
+   "fr": "Frein spatial avec boost",
+   "en": "Spacebrake Engages Boost"
+  },
+  "theme": "assist",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Le frein spatial enclenche aussi la postcombustion.",
+   "en": "The spacebrake also engages the afterburner."
+  },
+  "source": "game",
+  "search": "frein spatial avec boost spacebrake engages boost spacebrake engages boost ifcs_spacebrake_boost brk bst "
+ },
+ {
+  "id": "hud_adv_scm",
+  "name": {
+   "fr": "HUD avancé (SCM)",
+   "en": "Advanced HUD (SCM)"
+  },
+  "theme": "vision",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Éléments du HUD avancé en mode SCM.",
+   "en": "Advanced HUD elements in SCM mode."
+  },
+  "source": "game",
+  "search": "hud avance (scm) advanced hud (scm) advanced hud (scm) hud_adv_scm hud scm "
+ },
+ {
+  "id": "hud_adv_nav",
+  "name": {
+   "fr": "HUD avancé (NAV)",
+   "en": "Advanced HUD (NAV)"
+  },
+  "theme": "vision",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Éléments du HUD avancé en mode NAV.",
+   "en": "Advanced HUD elements in NAV mode."
+  },
+  "source": "game",
+  "search": "hud avance (nav) advanced hud (nav) advanced hud (nav) hud_adv_nav hud nav "
+ },
+ {
+  "id": "hud_labels",
+  "name": {
+   "fr": "Étiquettes du HUD avancé",
+   "en": "Advanced HUD Labels"
+  },
+  "theme": "vision",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Étiquettes de cibles et de points de passage en plus sur le HUD.",
+   "en": "Extra target and waypoint labels on the HUD."
+  },
+  "source": "game",
+  "search": "etiquettes du hud avance advanced hud labels advanced hud labels hud_labels hud lbl "
+ },
+ {
+  "id": "course_prediction",
+  "name": {
+   "fr": "Prédiction de trajectoire",
+   "en": "Course Prediction"
+  },
+  "theme": "vision",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Trajectoire prévue sur le HUD (grands vaisseaux seulement).",
+   "en": "Predicted flight path on the HUD (larger ships only)."
+  },
+  "source": "game",
+  "search": "prediction de trajectoire course prediction course prediction course_prediction crs pred "
+ },
+ {
+  "id": "ifcs_g_safe_boost_off",
+  "name": {
+   "fr": "G-Safe coupé par le boost",
+   "en": "G-Safe Disabled By Boost"
+  },
+  "theme": "assist",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Le G-Safe se coupe pendant le boost.",
+   "en": "G-Safe turns off while boosting."
+  },
+  "source": "game",
+  "search": "g-safe coupe par le boost g-safe disabled by boost g-safe disabled by boost ifcs_g_safe_boost_off gsf bst "
+ },
+ {
+  "id": "flight_light_amp",
+  "name": {
+   "fr": "Amplification de lumière du cockpit",
+   "en": "Cockpit Light Amplification"
+  },
+  "theme": "vision",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Vision nocturne sur la verrière et les vitres du cockpit.",
+   "en": "Night vision on the canopy and cockpit windows."
+  },
+  "source": "game",
+  "search": "amplification de lumiere du cockpit cockpit light amplification cockpit light amplification flight_light_amp flt lamp "
+ },
+ {
+  "id": "hull",
+  "name": {
+   "fr": "État de la coque",
+   "en": "Hull Health"
+  },
+  "theme": "defense",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Santé globale du vaisseau (1 = intact).",
+   "en": "Overall ship health (1 = undamaged)."
+  },
+  "source": "game",
+  "search": "etat de la coque hull health hull health hull hull %"
+ },
+ {
+  "id": "shields",
+  "name": {
+   "fr": "Niveau des boucliers",
+   "en": "Shield Level"
+  },
+  "theme": "defense",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Niveau global des boucliers.",
+   "en": "Overall shield level."
+  },
+  "source": "game",
+  "search": "niveau des boucliers shield level shield level shields shields %"
+ },
+ {
+  "id": "shield_front",
+  "name": {
+   "fr": "Bouclier avant",
+   "en": "Front Shield"
+  },
+  "theme": "defense",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Bouclier avant ; sans donnée si le vaisseau n'a pas cette face.",
+   "en": "Front shield; no data when the ship has no such face."
+  },
+  "source": "game",
+  "search": "bouclier avant front shield front shield shield_front shld f %"
+ },
+ {
+  "id": "shield_back",
+  "name": {
+   "fr": "Bouclier arrière",
+   "en": "Back Shield"
+  },
+  "theme": "defense",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Bouclier arrière ; sans donnée si le vaisseau n'a pas cette face.",
+   "en": "Back shield; no data when the ship has no such face."
+  },
+  "source": "game",
+  "search": "bouclier arriere back shield back shield shield_back shld b %"
+ },
+ {
+  "id": "shield_left",
+  "name": {
+   "fr": "Bouclier gauche",
+   "en": "Left Shield"
+  },
+  "theme": "defense",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Bouclier gauche ; sans donnée si le vaisseau n'a pas cette face.",
+   "en": "Left shield; no data when the ship has no such face."
+  },
+  "source": "game",
+  "search": "bouclier gauche left shield left shield shield_left shld l %"
+ },
+ {
+  "id": "shield_right",
+  "name": {
+   "fr": "Bouclier droit",
+   "en": "Right Shield"
+  },
+  "theme": "defense",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Bouclier droit ; sans donnée si le vaisseau n'a pas cette face.",
+   "en": "Right shield; no data when the ship has no such face."
+  },
+  "source": "game",
+  "search": "bouclier droit right shield right shield shield_right shld r %"
+ },
+ {
+  "id": "master_mode",
+  "name": {
+   "fr": "Mode principal",
+   "en": "Master Mode"
+  },
+  "theme": "ship",
+  "type": "state",
+  "states": [
+   "NAVIGATION",
+   "SCM",
+   "STEALTH"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Mode principal du vaisseau (NAV, SCM…).",
+   "en": "Ship master mode (NAV, SCM…)."
+  },
+  "source": "game",
+  "search": "mode principal master mode master mode master_mode mode "
+ },
+ {
+  "id": "master_spooled",
+  "name": {
+   "fr": "Mode principal prêt",
+   "en": "Master Mode Spooled"
+  },
+  "theme": "ship",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Faux tant que le vaisseau passe encore dans le mode choisi.",
+   "en": "False while the ship is still spooling into the mode."
+  },
+  "source": "game",
+  "search": "mode principal pret master mode spooled master mode spooled master_spooled spooled "
+ },
+ {
+  "id": "qt_state",
+  "name": {
+   "fr": "Voyage quantique",
+   "en": "Quantum Travel"
+  },
+  "theme": "quantum",
+  "type": "state",
+  "states": [
+   "OFF",
+   "IDLE",
+   "ALIGNING",
+   "TRAVELING",
+   "COOLDOWN"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Étape du voyage quantique (au repos, charge, calibrage, en voyage…).",
+   "en": "Quantum travel step (idle, spooling, calibrating, traveling…)."
+  },
+  "source": "game",
+  "search": "voyage quantique quantum travel quantum travel qt_state qt "
+ },
+ {
+  "id": "qt_spool",
+  "name": {
+   "fr": "Charge du moteur quantique",
+   "en": "Quantum Spool"
+  },
+  "theme": "quantum",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Charge du moteur quantique.",
+   "en": "Quantum drive spool progress."
+  },
+  "source": "game",
+  "search": "charge du moteur quantique quantum spool quantum spool qt_spool qt spool %"
+ },
+ {
+  "id": "qt_calib",
+  "name": {
+   "fr": "Calibrage quantique",
+   "en": "Quantum Calibration"
+  },
+  "theme": "quantum",
+  "type": "ratio",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": 100
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Calibrage vers la destination.",
+   "en": "Calibration toward the destination."
+  },
+  "source": "game",
+  "search": "calibrage quantique quantum calibration quantum calibration qt_calib qt cal %"
+ },
+ {
+  "id": "qt_dest",
+  "name": {
+   "fr": "Destination quantique",
+   "en": "Quantum Destination"
+  },
+  "theme": "quantum",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Nom de la destination, tel que le joueur le voit.",
+   "en": "Destination name, as the player sees it."
+  },
+  "source": "game",
+  "search": "destination quantique quantum destination quantum destination qt_dest qt dest "
+ },
+ {
+  "id": "qt_eta",
+  "name": {
+   "fr": "Arrivée quantique dans",
+   "en": "Quantum Arrival In"
+  },
+  "theme": "quantum",
+  "type": "number",
+  "unit": "s",
+  "condition": "number",
+  "description": {
+   "fr": "Temps avant l'arrivée, seulement pendant le voyage.",
+   "en": "Time to arrival, only while traveling."
+  },
+  "source": "game",
+  "search": "arrivee quantique dans quantum arrival in quantum arrival in qt_eta qt eta s"
+ },
+ {
+  "id": "qt_dist",
+  "name": {
+   "fr": "Distance quantique restante",
+   "en": "Quantum Distance Left"
+  },
+  "theme": "quantum",
+  "type": "number",
+  "unit": "m",
+  "condition": "number",
+  "description": {
+   "fr": "Distance restante jusqu'à l'arrivée, seulement pendant le voyage.",
+   "en": "Distance left to arrival, only while traveling."
+  },
+  "source": "game",
+  "search": "distance quantique restante quantum distance left quantum distance left qt_dist qt dist m"
+ },
+ {
+  "id": "pwr_plants",
+  "name": {
+   "fr": "Générateurs",
+   "en": "Powerplants"
+  },
+  "theme": "power",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Générateurs (réacteurs) alimentés.",
+   "en": "Powerplants powered."
+  },
+  "source": "game",
+  "search": "generateurs powerplants powerplants pwr_plants pwrplnt "
+ },
+ {
+  "id": "pwr_engines",
+  "name": {
+   "fr": "Moteurs",
+   "en": "Engines"
+  },
+  "theme": "power",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Moteurs principaux alimentés.",
+   "en": "Main engines powered."
+  },
+  "source": "game",
+  "search": "moteurs engines engines pwr_engines eng "
+ },
+ {
+  "id": "pwr_weapons",
+  "name": {
+   "fr": "Alimentation des armes",
+   "en": "Weapons Power"
+  },
+  "theme": "power",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Armes alimentées.",
+   "en": "Weapons powered."
+  },
+  "source": "game",
+  "search": "alimentation des armes weapons power weapons power pwr_weapons wpn "
+ },
+ {
+  "id": "pwr_coolers",
+  "name": {
+   "fr": "Refroidisseurs",
+   "en": "Coolers"
+  },
+  "theme": "power",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Refroidisseurs alimentés.",
+   "en": "Coolers powered."
+  },
+  "source": "game",
+  "search": "refroidisseurs coolers coolers pwr_coolers coolers "
+ },
+ {
+  "id": "pwr_life_support",
+  "name": {
+   "fr": "Support de vie",
+   "en": "Life Support"
+  },
+  "theme": "power",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Support de vie alimenté.",
+   "en": "Life support powered."
+  },
+  "source": "game",
+  "search": "support de vie life support life support pwr_life_support life sup "
+ },
+ {
+  "id": "pwr_gravity_gen",
+  "name": {
+   "fr": "Générateurs de gravité",
+   "en": "Gravity Generators"
+  },
+  "theme": "power",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Générateurs de gravité alimentés.",
+   "en": "Gravity generators powered."
+  },
+  "source": "game",
+  "search": "generateurs de gravite gravity generators gravity generators pwr_gravity_gen gravgen "
+ },
+ {
+  "id": "pwr_sensors",
+  "name": {
+   "fr": "Capteurs",
+   "en": "Sensors"
+  },
+  "theme": "power",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Radar et capteurs alimentés.",
+   "en": "Radar and sensors powered."
+  },
+  "source": "game",
+  "search": "capteurs sensors sensors pwr_sensors sensors "
+ },
+ {
+  "id": "pwr_shields",
+  "name": {
+   "fr": "Générateurs de boucliers",
+   "en": "Shield Generators"
+  },
+  "theme": "power",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Générateurs de boucliers alimentés.",
+   "en": "Shield generators powered."
+  },
+  "source": "game",
+  "search": "generateurs de boucliers shield generators shield generators pwr_shields shld "
+ },
+ {
+  "id": "pwr_shield_emitters",
+  "name": {
+   "fr": "Émetteurs de boucliers",
+   "en": "Shield Emitters"
+  },
+  "theme": "power",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Émetteurs de boucliers alimentés.",
+   "en": "Shield emitters powered."
+  },
+  "source": "game",
+  "search": "emetteurs de boucliers shield emitters shield emitters pwr_shield_emitters shld emt "
+ },
+ {
+  "id": "veh_name",
+  "name": {
+   "fr": "Nom du véhicule",
+   "en": "Vehicle Name"
+  },
+  "theme": "ship",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Nom affiché du véhicule.",
+   "en": "Display name of the vehicle."
+  },
+  "source": "game",
+  "search": "nom du vehicule vehicle name vehicle name veh_name ship "
+ },
+ {
+  "id": "veh_class",
+  "name": {
+   "fr": "Classe du véhicule",
+   "en": "Vehicle Class"
+  },
+  "theme": "ship",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Nom interne de la classe du véhicule.",
+   "en": "Internal class name of the vehicle."
+  },
+  "source": "game",
+  "search": "classe du vehicule vehicle class vehicle class veh_class class "
+ },
+ {
+  "id": "veh_manufacturer",
+  "name": {
+   "fr": "Constructeur",
+   "en": "Manufacturer"
+  },
+  "theme": "ship",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Constructeur du véhicule ; vide s'il n'y en a pas.",
+   "en": "Vehicle manufacturer; empty when none."
+  },
+  "source": "game",
+  "search": "constructeur manufacturer manufacturer veh_manufacturer mfr "
+ },
+ {
+  "id": "veh_type",
+  "name": {
+   "fr": "Type de véhicule",
+   "en": "Vehicle Type"
+  },
+  "theme": "ship",
+  "type": "state",
+  "states": [
+   "SPACESHIP",
+   "GROUND",
+   "GRAVLEV",
+   "BOAT"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Type : vaisseau, terrestre, gravlev, bateau.",
+   "en": "Type: spaceship, ground, gravlev, boat."
+  },
+  "source": "game",
+  "search": "type de vehicule vehicle type vehicle type veh_type type "
+ },
+ {
+  "id": "lights",
+  "name": {
+   "fr": "Feux extérieurs",
+   "en": "Exterior Lights"
+  },
+  "theme": "ship",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Feux extérieurs allumés.",
+   "en": "External lights on."
+  },
+  "source": "game",
+  "search": "feux exterieurs exterior lights exterior lights lights lights "
+ },
+ {
+  "id": "doors_open",
+  "name": {
+   "fr": "Portes",
+   "en": "Doors"
+  },
+  "theme": "ship",
+  "type": "state",
+  "states": [
+   "OPENED",
+   "CLOSED"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Portes du véhicule ouvertes ou fermées.",
+   "en": "Vehicle doors open or closed."
+  },
+  "source": "game",
+  "search": "portes doors doors doors_open doors "
+ },
+ {
+  "id": "doors_lock",
+  "name": {
+   "fr": "Verrouillage des portes",
+   "en": "Door Locks"
+  },
+  "theme": "ship",
+  "type": "state",
+  "states": [
+   "UNLOCKED",
+   "LOCKED"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Portes du véhicule verrouillées ou non.",
+   "en": "Vehicle doors locked or not."
+  },
+  "source": "game",
+  "search": "verrouillage des portes door locks door locks doors_lock doorlck "
+ },
+ {
+  "id": "ann_pwr",
+  "name": {
+   "fr": "Voyant alimentation",
+   "en": "Power Annunciator"
+  },
+  "theme": "annunciators",
+  "type": "state",
+  "states": [
+   "NOMINAL",
+   "OFF",
+   "MINOR_FLASHING",
+   "MINOR_ON",
+   "MAJOR_FLASHING",
+   "MAJOR_ON"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Voyant du système d'alimentation (normal, éteint, alerte mineure ou majeure, fixe ou clignotante).",
+   "en": "Power system light (nominal, off, minor or major alert, steady or flashing)."
+  },
+  "source": "game",
+  "search": "voyant alimentation power annunciator power annunciator ann_pwr pwr "
+ },
+ {
+  "id": "ann_wpn",
+  "name": {
+   "fr": "Voyant armes",
+   "en": "Weapons Annunciator"
+  },
+  "theme": "annunciators",
+  "type": "state",
+  "states": [
+   "NOMINAL",
+   "OFF",
+   "MINOR_FLASHING",
+   "MINOR_ON",
+   "MAJOR_FLASHING",
+   "MAJOR_ON"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Voyant du système d'armes.",
+   "en": "Weapon system light."
+  },
+  "source": "game",
+  "search": "voyant armes weapons annunciator weapons annunciator ann_wpn wpn "
+ },
+ {
+  "id": "ann_thr",
+  "name": {
+   "fr": "Voyant propulseurs",
+   "en": "Thrusters Annunciator"
+  },
+  "theme": "annunciators",
+  "type": "state",
+  "states": [
+   "NOMINAL",
+   "OFF",
+   "MINOR_FLASHING",
+   "MINOR_ON",
+   "MAJOR_FLASHING",
+   "MAJOR_ON"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Voyant des propulseurs.",
+   "en": "Thrusters light."
+  },
+  "source": "game",
+  "search": "voyant propulseurs thrusters annunciator thrusters annunciator ann_thr thr "
+ },
+ {
+  "id": "ann_shld",
+  "name": {
+   "fr": "Voyant boucliers",
+   "en": "Shields Annunciator"
+  },
+  "theme": "annunciators",
+  "type": "state",
+  "states": [
+   "NOMINAL",
+   "OFF",
+   "MINOR_FLASHING",
+   "MINOR_ON",
+   "MAJOR_FLASHING",
+   "MAJOR_ON"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Voyant des boucliers.",
+   "en": "Shields light."
+  },
+  "source": "game",
+  "search": "voyant boucliers shields annunciator shields annunciator ann_shld shld "
+ },
+ {
+  "id": "ann_cool",
+  "name": {
+   "fr": "Voyant refroidissement",
+   "en": "Cooling Annunciator"
+  },
+  "theme": "annunciators",
+  "type": "state",
+  "states": [
+   "NOMINAL",
+   "OFF",
+   "MINOR_FLASHING",
+   "MINOR_ON",
+   "MAJOR_FLASHING",
+   "MAJOR_ON"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Voyant du refroidissement.",
+   "en": "Cooling light."
+  },
+  "source": "game",
+  "search": "voyant refroidissement cooling annunciator cooling annunciator ann_cool cool "
+ },
+ {
+  "id": "ann_qdrv",
+  "name": {
+   "fr": "Voyant moteur quantique",
+   "en": "Quantum Drive Annunciator"
+  },
+  "theme": "annunciators",
+  "type": "state",
+  "states": [
+   "NOMINAL",
+   "OFF",
+   "MINOR_FLASHING",
+   "MINOR_ON",
+   "MAJOR_FLASHING",
+   "MAJOR_ON"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Voyant du moteur quantique.",
+   "en": "Quantum drive light."
+  },
+  "source": "game",
+  "search": "voyant moteur quantique quantum drive annunciator quantum drive annunciator ann_qdrv qdrv "
+ },
+ {
+  "id": "ann_radr",
+  "name": {
+   "fr": "Voyant radar",
+   "en": "Radar Annunciator"
+  },
+  "theme": "annunciators",
+  "type": "state",
+  "states": [
+   "NOMINAL",
+   "OFF",
+   "MINOR_FLASHING",
+   "MINOR_ON",
+   "MAJOR_FLASHING",
+   "MAJOR_ON"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Voyant radar et capteurs.",
+   "en": "Radar and sensors light."
+  },
+  "source": "game",
+  "search": "voyant radar radar annunciator radar annunciator ann_radr radr "
+ },
+ {
+  "id": "ann_prox",
+  "name": {
+   "fr": "Voyant proximité",
+   "en": "Proximity Annunciator"
+  },
+  "theme": "annunciators",
+  "type": "state",
+  "states": [
+   "NOMINAL",
+   "OFF",
+   "MINOR_FLASHING",
+   "MINOR_ON",
+   "MAJOR_FLASHING",
+   "MAJOR_ON"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Alerte de proximité.",
+   "en": "Proximity alert."
+  },
+  "source": "game",
+  "search": "voyant proximite proximity annunciator proximity annunciator ann_prox prox "
+ },
+ {
+  "id": "ann_hit",
+  "name": {
+   "fr": "Voyant impact",
+   "en": "Hit Annunciator"
+  },
+  "theme": "annunciators",
+  "type": "state",
+  "states": [
+   "NOMINAL",
+   "OFF",
+   "MINOR_FLASHING",
+   "MINOR_ON",
+   "MAJOR_FLASHING",
+   "MAJOR_ON"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Impact de projectile reçu.",
+   "en": "Incoming projectile hit."
+  },
+  "source": "game",
+  "search": "voyant impact hit annunciator hit annunciator ann_hit hit "
+ },
+ {
+  "id": "ann_misl",
+  "name": {
+   "fr": "Voyant missile",
+   "en": "Missile Annunciator"
+  },
+  "theme": "annunciators",
+  "type": "state",
+  "states": [
+   "NOMINAL",
+   "OFF",
+   "MINOR_FLASHING",
+   "MINOR_ON",
+   "MAJOR_FLASHING",
+   "MAJOR_ON"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Alerte de missile entrant. Ni nombre ni distance.",
+   "en": "Incoming missile warning. Neither a count nor a distance."
+  },
+  "source": "game",
+  "search": "voyant missile missile annunciator missile annunciator ann_misl misl "
+ },
+ {
+  "id": "health",
+  "name": {
+   "fr": "Santé",
+   "en": "Health"
+  },
+  "theme": "health",
+  "type": "gauge",
+  "range": {
+   "min": 0,
+   "max": "given by the game with the value"
+  },
+  "low": {
+   "critical": 10,
+   "danger": 25,
+   "warning": 50
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Santé du personnage.",
+   "en": "Character health."
+  },
+  "source": "game",
+  "search": "sante health health health health "
+ },
+ {
+  "id": "oxygen",
+  "name": {
+   "fr": "Oxygène sanguin",
+   "en": "Blood Oxygen"
+  },
+  "theme": "health",
+  "type": "gauge",
+  "unit": "%",
+  "range": {
+   "min": 0,
+   "max": "given by the game with the value"
+  },
+  "low": {
+   "critical": 10,
+   "danger": 25,
+   "warning": 50
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Saturation en oxygène du sang.",
+   "en": "Blood oxygen saturation."
+  },
+  "source": "game",
+  "search": "oxygene sanguin blood oxygen blood oxygen oxygen oxygen %"
+ },
+ {
+  "id": "hunger",
+  "name": {
+   "fr": "Faim",
+   "en": "Hunger"
+  },
+  "theme": "health",
+  "type": "gauge",
+  "range": {
+   "min": 0,
+   "max": "given by the game with the value"
+  },
+  "low": {
+   "warning": 30,
+   "danger": 15,
+   "critical": 5
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Satiété, de 0 à 100 (100 : rassasié). Baisse avec le temps, remonte en mangeant ; alerte quand elle est basse (30, 15, 5).",
+   "en": "Satiety, from 0 to 100 (100: full). Decreases over time, refilled by eating; alert when low (30, 15, 5)."
+  },
+  "source": "game",
+  "search": "faim hunger hunger hunger hunger "
+ },
+ {
+  "id": "thirst",
+  "name": {
+   "fr": "Soif",
+   "en": "Thirst"
+  },
+  "theme": "health",
+  "type": "gauge",
+  "range": {
+   "min": 0,
+   "max": "given by the game with the value"
+  },
+  "low": {
+   "warning": 30,
+   "danger": 15,
+   "critical": 5
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Hydratation, de 0 à 100 (100 : désaltéré). Baisse avec le temps, remonte en buvant ; alerte quand elle est basse (30, 15, 5).",
+   "en": "Hydration, from 0 to 100 (100: quenched). Decreases over time, refilled by drinking; alert when low (30, 15, 5)."
+  },
+  "source": "game",
+  "search": "soif thirst thirst thirst thirst "
+ },
+ {
+  "id": "body_temp",
+  "name": {
+   "fr": "Température corporelle",
+   "en": "Body Temperature"
+  },
+  "theme": "health",
+  "type": "gauge",
+  "unit": "°",
+  "range": {
+   "min": 0,
+   "max": "given by the game with the value"
+  },
+  "low": {
+   "critical": 34,
+   "danger": 35,
+   "warning": 35.5
+  },
+  "high": {
+   "critical": 40,
+   "danger": 39,
+   "warning": 38
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Température du corps, en degrés Celsius.",
+   "en": "Core body temperature, in degrees Celsius."
+  },
+  "source": "game",
+  "search": "temperature corporelle body temperature body temperature body_temp bodytmp °"
+ },
+ {
+  "id": "heart_rate",
+  "name": {
+   "fr": "Fréquence cardiaque",
+   "en": "Heart Rate"
+  },
+  "theme": "health",
+  "type": "number",
+  "unit": "BPM",
+  "condition": "number",
+  "description": {
+   "fr": "Battements par minute.",
+   "en": "Beats per minute."
+  },
+  "source": "game",
+  "search": "frequence cardiaque heart rate heart rate heart_rate hr bpm"
+ },
+ {
+  "id": "gravity",
+  "name": {
+   "fr": "Gravité locale",
+   "en": "Local Gravity"
+  },
+  "theme": "environment",
+  "type": "number",
+  "unit": "G",
+  "condition": "number",
+  "description": {
+   "fr": "Gravité locale (1 = gravité terrestre).",
+   "en": "Local gravity (1 = Earth gravity)."
+  },
+  "source": "game",
+  "search": "gravite locale local gravity local gravity gravity grav g"
+ },
+ {
+  "id": "pressure",
+  "name": {
+   "fr": "Pression atmosphérique",
+   "en": "Atmospheric Pressure"
+  },
+  "theme": "environment",
+  "type": "number",
+  "unit": "hPa",
+  "condition": "number",
+  "description": {
+   "fr": "Pression autour du joueur, en hPa : le jeu envoie des atmosphères (1 au sol) et écrit des hPa (1013), confirmé en jeu.",
+   "en": "Pressure around the player, in hPa: the game sends atmospheres (1 on the ground) and writes hPa (1013), confirmed in game."
+  },
+  "source": "game",
+  "search": "pression atmospherique atmospheric pressure atmospheric pressure pressure press hpa"
+ },
+ {
+  "id": "intoxication",
+  "name": {
+   "fr": "Niveau d'intoxication",
+   "en": "Intoxication Level"
+  },
+  "theme": "health",
+  "type": "whole number",
+  "condition": "number",
+  "description": {
+   "fr": "0 sobre, 1 légèrement intoxiqué, 2 intoxiqué, 3 overdose.",
+   "en": "0 sober, 1 mildly intoxicated, 2 intoxicated, 3 overdosed."
+  },
+  "source": "game",
+  "search": "niveau d'intoxication intoxication level intoxication level intoxication drug "
+ },
+ {
+  "id": "locomotion",
+  "name": {
+   "fr": "Déplacement",
+   "en": "Locomotion State"
+  },
+  "theme": "player",
+  "type": "state",
+  "states": [
+   "ON_FOOT",
+   "EVA",
+   "SEATED"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "À pied, en EVA ou assis.",
+   "en": "On foot, in EVA or seated."
+  },
+  "source": "game",
+  "search": "deplacement locomotion state locomotion state locomotion loco "
+ },
+ {
+  "id": "crew_role",
+  "name": {
+   "fr": "Rôle d'équipage",
+   "en": "Crew Role"
+  },
+  "theme": "player",
+  "type": "state",
+  "states": [
+   "PILOT",
+   "GUNNER",
+   "CREW"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Rôle dans le véhicule (seulement assis).",
+   "en": "Role within the vehicle (only seated)."
+  },
+  "source": "game",
+  "search": "role d'equipage crew role crew role crew_role role "
+ },
+ {
+  "id": "seat_name",
+  "name": {
+   "fr": "Nom du siège",
+   "en": "Seat Name"
+  },
+  "theme": "player",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Nom du siège occupé (seulement assis).",
+   "en": "Name of the seat taken (only seated)."
+  },
+  "source": "game",
+  "search": "nom du siege seat name seat name seat_name seat "
+ },
+ {
+  "id": "operator_mode",
+  "name": {
+   "fr": "Mode opérateur",
+   "en": "Operator Mode"
+  },
+  "theme": "player",
+  "type": "state",
+  "states": [
+   "INACTIVE",
+   "FLIGHT",
+   "COMBAT",
+   "TURRET",
+   "MISSILE",
+   "SCANNING",
+   "MINING",
+   "QUANTUM_NAVIGATION",
+   "REFUEL",
+   "SALVAGE"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Mode opérateur du siège (armes, minage, missiles…, seulement assis).",
+   "en": "Operator mode of the seat (guns, mining, missiles…, only seated)."
+  },
+  "source": "game",
+  "search": "mode operateur operator mode operator mode operator_mode op mode "
+ },
+ {
+  "id": "location",
+  "name": {
+   "fr": "Lieu",
+   "en": "Location"
+  },
+  "theme": "place",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Lieu le plus proche.",
+   "en": "Nearest place."
+  },
+  "source": "game",
+  "search": "lieu location location location location "
+ },
+ {
+  "id": "location_system",
+  "name": {
+   "fr": "Système stellaire",
+   "en": "Star System"
+  },
+  "theme": "place",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Système stellaire.",
+   "en": "Star system."
+  },
+  "source": "game",
+  "search": "systeme stellaire star system star system location_system system "
+ },
+ {
+  "id": "jurisdiction",
+  "name": {
+   "fr": "Juridiction",
+   "en": "Jurisdiction"
+  },
+  "theme": "place",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Juridiction où se trouve le joueur.",
+   "en": "Jurisdiction the player is in."
+  },
+  "source": "game",
+  "search": "juridiction jurisdiction jurisdiction jurisdiction law "
+ },
+ {
+  "id": "armistice_zone",
+  "name": {
+   "fr": "Zone d'armistice",
+   "en": "Armistice Zone"
+  },
+  "theme": "place",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Le joueur est dans une zone d'armistice.",
+   "en": "The player is inside an armistice zone."
+  },
+  "source": "game",
+  "search": "zone d'armistice armistice zone armistice zone armistice_zone arm zone "
+ },
+ {
+  "id": "uec",
+  "name": {
+   "fr": "Solde en UEC",
+   "en": "UEC Balance"
+  },
+  "theme": "player",
+  "type": "whole number",
+  "unit": "aUEC",
+  "condition": "number",
+  "description": {
+   "fr": "Solde en UEC.",
+   "en": "UEC balance."
+  },
+  "source": "game",
+  "search": "solde en uec uec balance uec balance uec uec auec"
+ },
+ {
+  "id": "crime_stat",
+  "name": {
+   "fr": "CrimeStat",
+   "en": "CrimeStat"
+  },
+  "theme": "place",
+  "type": "whole number",
+  "condition": "number",
+  "description": {
+   "fr": "CrimeStat dans la juridiction actuelle, comme sur le HUD ; 0 sans.",
+   "en": "CrimeStat in the current jurisdiction, as on the HUD; 0 when none."
+  },
+  "source": "game",
+  "search": "crimestat crimestat crimestat crime_stat cs "
+ },
+ {
+  "id": "player_name",
+  "name": {
+   "fr": "Pseudo du joueur",
+   "en": "Player Name"
+  },
+  "theme": "player",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Pseudo du joueur ; vide tant que le serveur ne l'a pas envoyé.",
+   "en": "Player handle; empty until the server sends it."
+  },
+  "source": "game",
+  "search": "pseudo du joueur player name player name player_name pilot "
+ },
+ {
+  "id": "ext_temp",
+  "name": {
+   "fr": "Température extérieure",
+   "en": "External Temperature"
+  },
+  "theme": "environment",
+  "type": "number",
+  "unit": "°C",
+  "low": {
+   "warning": -20
+  },
+  "high": {
+   "warning": 40
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Température ressentie hors de la combinaison, en °C.",
+   "en": "Apparent temperature outside the suit, in °C."
+  },
+  "source": "game",
+  "search": "temperature exterieure external temperature external temperature ext_temp ext tmp °c"
+ },
+ {
+  "id": "ambient_radiation",
+  "name": {
+   "fr": "Radiation ambiante",
+   "en": "Ambient Radiation"
+  },
+  "theme": "environment",
+  "type": "number",
+  "high": {
+   "critical": 1.5,
+   "danger": 0.7,
+   "warning": 0.3
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Exposition aux radiations à la position du joueur ; unité non donnée par le schéma ni par le jeu (0 hors zone irradiée).",
+   "en": "Radiation exposure at the player's position; unit given neither by the schema nor by the game (0 outside irradiated areas)."
+  },
+  "unsure": true,
+  "source": "game",
+  "search": "radiation ambiante ambient radiation ambient radiation ambient_radiation rad "
+ },
+ {
+  "id": "breathable",
+  "name": {
+   "fr": "Atmosphère respirable",
+   "en": "Breathable Atmosphere"
+  },
+  "theme": "environment",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "L'air est respirable sans casque.",
+   "en": "The air is breathable without a helmet."
+  },
+  "source": "game",
+  "search": "atmosphere respirable breathable atmosphere breathable atmosphere breathable breath "
+ },
+ {
+  "id": "wpn_gimbal",
+  "name": {
+   "fr": "Cardans des armes",
+   "en": "Weapon Gimbals"
+  },
+  "theme": "weapons",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Cardans bloqués : armes fixes vers l'avant, la visée suit le nez.",
+   "en": "Gimbals locked: weapons fixed forward, aiming follows the nose."
+  },
+  "source": "game",
+  "search": "cardans des armes weapon gimbals weapon gimbals wpn_gimbal gimbal "
+ },
+ {
+  "id": "wpn_stagger",
+  "name": {
+   "fr": "Tir décalé",
+   "en": "Staggered Fire"
+  },
+  "theme": "weapons",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Les armes d'un groupe tirent l'une après l'autre.",
+   "en": "Weapons of a group fire one after the other."
+  },
+  "source": "game",
+  "search": "tir decale staggered fire staggered fire wpn_stagger stagger "
+ },
+ {
+  "id": "wpn_prec_lines",
+  "name": {
+   "fr": "Lignes de visée de précision",
+   "en": "Precision Aiming Lines"
+  },
+  "theme": "weapons",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Lignes de visée de précision sur le HUD.",
+   "en": "Precision aiming lines on the HUD."
+  },
+  "source": "game",
+  "search": "lignes de visee de precision precision aiming lines precision aiming lines wpn_prec_lines prec ln "
+ },
+ {
+  "id": "wpn_single_pip",
+  "name": {
+   "fr": "Mode pip unique",
+   "en": "Single Pip Mode"
+  },
+  "theme": "weapons",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Un seul indicateur de visée pour toutes les armes.",
+   "en": "One combined lead indicator for all weapons."
+  },
+  "source": "game",
+  "search": "mode pip unique single pip mode single pip mode wpn_single_pip pip mode "
+ },
+ {
+  "id": "wpn_lag_pip",
+  "name": {
+   "fr": "Pips de retard",
+   "en": "Lag Pips"
+  },
+  "theme": "weapons",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Indicateurs de visée tenant compte de la vitesse de la cible.",
+   "en": "Lead indicators accounting for the target's velocity."
+  },
+  "source": "game",
+  "search": "pips de retard lag pips lag pips wpn_lag_pip lead/lag "
+ },
+ {
+  "id": "wpn_pip_fade",
+  "name": {
+   "fr": "Pips en fondu",
+   "en": "Fading Pips"
+  },
+  "theme": "weapons",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Indicateurs qui s'estompent selon la probabilité de toucher.",
+   "en": "Indicators fade with the hit probability."
+  },
+  "source": "game",
+  "search": "pips en fondu fading pips fading pips wpn_pip_fade pip fade "
+ },
+ {
+  "id": "wpn_magnified",
+  "name": {
+   "fr": "Interface des armes agrandie",
+   "en": "Magnified Weapon UI"
+  },
+  "theme": "weapons",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Interface des armes agrandie.",
+   "en": "Magnified weapon UI."
+  },
+  "source": "game",
+  "search": "interface des armes agrandie magnified weapon ui magnified weapon ui wpn_magnified magnify "
+ },
+ {
+  "id": "wpn_decoys",
+  "name": {
+   "fr": "Leurres restants",
+   "en": "Decoy Charges"
+  },
+  "theme": "weapons",
+  "type": "whole number",
+  "condition": "number",
+  "description": {
+   "fr": "Charges de leurres (contre les missiles infrarouges).",
+   "en": "Decoy charges (against infrared-guided missiles)."
+  },
+  "source": "game",
+  "search": "leurres restants decoy charges decoy charges wpn_decoys decoy "
+ },
+ {
+  "id": "wpn_noise",
+  "name": {
+   "fr": "Brouilleurs restants",
+   "en": "Noise Charges"
+  },
+  "theme": "weapons",
+  "type": "whole number",
+  "condition": "number",
+  "description": {
+   "fr": "Charges de brouillage (contre les missiles radar).",
+   "en": "Noise charges (against radar-guided missiles)."
+  },
+  "source": "game",
+  "search": "brouilleurs restants noise charges noise charges wpn_noise noise "
+ },
+ {
+  "id": "wpn_ready_count",
+  "name": {
+   "fr": "Armes prêtes à tirer",
+   "en": "Weapons Ready To Fire"
+  },
+  "theme": "weapons",
+  "type": "whole number",
+  "condition": "number",
+  "description": {
+   "fr": "Nombre d'armes prêtes à tirer.",
+   "en": "Number of weapons ready to fire."
+  },
+  "source": "game",
+  "search": "armes pretes a tirer weapons ready to fire weapons ready to fire wpn_ready_count rdy "
+ },
+ {
+  "id": "wpn_total_count",
+  "name": {
+   "fr": "Armes installées",
+   "en": "Weapons Installed"
+  },
+  "theme": "weapons",
+  "type": "whole number",
+  "condition": "number",
+  "description": {
+   "fr": "Nombre d'armes installées.",
+   "en": "Number of weapons installed."
+  },
+  "source": "game",
+  "search": "armes installees weapons installed weapons installed wpn_total_count wpns "
+ },
+ {
+  "id": "wpn_preset_name",
+  "name": {
+   "fr": "Groupe d'armes actif",
+   "en": "Active Weapon Preset"
+  },
+  "theme": "weapons",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Nom du groupe d'armes actif.",
+   "en": "Name of the active weapon group."
+  },
+  "source": "game",
+  "search": "groupe d'armes actif active weapon preset active weapon preset wpn_preset_name preset "
+ },
+ {
+  "id": "pwr_all",
+  "name": {
+   "fr": "Tous les systèmes alimentés",
+   "en": "All Power Systems"
+  },
+  "theme": "power",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Calcul du SDK : à on seulement quand les 9 groupes d'alimentation le sont. Un seul groupe éteint, par exemple le générateur de gravité, suffit à le garder à off, même vaisseau en marche. L'interrupteur « Énergie » affiche donc un état déduit : allumé dès qu'un groupe est alimenté, comme le widget Alimentation.",
+   "en": "Computed by the SDK: on only when all 9 power groups are. A single group off, the gravity generator for instance, keeps it off, even on a running ship. The « Énergie » switch therefore shows a derived state: on as soon as one group is powered, like the Power widget."
+  },
+  "unsure": true,
+  "source": "game",
+  "search": "tous les systemes alimentes all power systems all power systems pwr_all pwr all "
+ },
+ {
+  "id": "light_amp",
+  "name": {
+   "fr": "Amplification de lumière",
+   "en": "Light Amplification"
+  },
+  "theme": "vision",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Amplification de lumière de la tourelle si elle existe, sinon du cockpit.",
+   "en": "Light amplification of the turret when there is one, else of the cockpit."
+  },
+  "source": "game",
+  "search": "amplification de lumiere light amplification light amplification light_amp lamp "
+ },
+ {
+  "id": "ff_ang_x_res",
+  "name": {
+   "fr": "Résistance en tangage",
+   "en": "Pitch Resistance"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Force qui s'oppose au mouvement (0 aucune, 1 maximale).",
+   "en": "Force opposing movement (0 none, 1 maximum)."
+  },
+  "source": "game",
+  "search": "resistance en tangage pitch resistance pitch resistance ff_ang_x_res ax res "
+ },
+ {
+  "id": "ff_ang_x_damp",
+  "name": {
+   "fr": "Amortissement en tangage",
+   "en": "Pitch Damping"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Amortissement proportionnel à la vitesse du mouvement (0 à 1).",
+   "en": "Damping proportional to movement speed (0 to 1)."
+  },
+  "source": "game",
+  "search": "amortissement en tangage pitch damping pitch damping ff_ang_x_damp ax dmp "
+ },
+ {
+  "id": "ff_ang_y_res",
+  "name": {
+   "fr": "Résistance en roulis",
+   "en": "Roll Resistance"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Force qui s'oppose au mouvement (0 aucune, 1 maximale).",
+   "en": "Force opposing movement (0 none, 1 maximum)."
+  },
+  "source": "game",
+  "search": "resistance en roulis roll resistance roll resistance ff_ang_y_res ay res "
+ },
+ {
+  "id": "ff_ang_y_damp",
+  "name": {
+   "fr": "Amortissement en roulis",
+   "en": "Roll Damping"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Amortissement proportionnel à la vitesse du mouvement (0 à 1).",
+   "en": "Damping proportional to movement speed (0 to 1)."
+  },
+  "source": "game",
+  "search": "amortissement en roulis roll damping roll damping ff_ang_y_damp ay dmp "
+ },
+ {
+  "id": "ff_ang_z_res",
+  "name": {
+   "fr": "Résistance en lacet",
+   "en": "Yaw Resistance"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Force qui s'oppose au mouvement (0 aucune, 1 maximale).",
+   "en": "Force opposing movement (0 none, 1 maximum)."
+  },
+  "source": "game",
+  "search": "resistance en lacet yaw resistance yaw resistance ff_ang_z_res az res "
+ },
+ {
+  "id": "ff_ang_z_damp",
+  "name": {
+   "fr": "Amortissement en lacet",
+   "en": "Yaw Damping"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Amortissement proportionnel à la vitesse du mouvement (0 à 1).",
+   "en": "Damping proportional to movement speed (0 to 1)."
+  },
+  "source": "game",
+  "search": "amortissement en lacet yaw damping yaw damping ff_ang_z_damp az dmp "
+ },
+ {
+  "id": "ff_lin_x_res",
+  "name": {
+   "fr": "Résistance latérale",
+   "en": "Lateral Resistance"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Force qui s'oppose au mouvement (0 aucune, 1 maximale).",
+   "en": "Force opposing movement (0 none, 1 maximum)."
+  },
+  "source": "game",
+  "search": "resistance laterale lateral resistance lateral resistance ff_lin_x_res lx res "
+ },
+ {
+  "id": "ff_lin_x_damp",
+  "name": {
+   "fr": "Amortissement latéral",
+   "en": "Lateral Damping"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Amortissement proportionnel à la vitesse du mouvement (0 à 1).",
+   "en": "Damping proportional to movement speed (0 to 1)."
+  },
+  "source": "game",
+  "search": "amortissement lateral lateral damping lateral damping ff_lin_x_damp lx dmp "
+ },
+ {
+  "id": "ff_lin_y_res",
+  "name": {
+   "fr": "Résistance longitudinale",
+   "en": "Longitudinal Resistance"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Force qui s'oppose au mouvement (0 aucune, 1 maximale).",
+   "en": "Force opposing movement (0 none, 1 maximum)."
+  },
+  "source": "game",
+  "search": "resistance longitudinale longitudinal resistance longitudinal resistance ff_lin_y_res ly res "
+ },
+ {
+  "id": "ff_lin_y_damp",
+  "name": {
+   "fr": "Amortissement longitudinal",
+   "en": "Longitudinal Damping"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Amortissement proportionnel à la vitesse du mouvement (0 à 1).",
+   "en": "Damping proportional to movement speed (0 to 1)."
+  },
+  "source": "game",
+  "search": "amortissement longitudinal longitudinal damping longitudinal damping ff_lin_y_damp ly dmp "
+ },
+ {
+  "id": "ff_lin_z_res",
+  "name": {
+   "fr": "Résistance verticale",
+   "en": "Vertical Resistance"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Force qui s'oppose au mouvement (0 aucune, 1 maximale).",
+   "en": "Force opposing movement (0 none, 1 maximum)."
+  },
+  "source": "game",
+  "search": "resistance verticale vertical resistance vertical resistance ff_lin_z_res lz res "
+ },
+ {
+  "id": "ff_lin_z_damp",
+  "name": {
+   "fr": "Amortissement vertical",
+   "en": "Vertical Damping"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Amortissement proportionnel à la vitesse du mouvement (0 à 1).",
+   "en": "Damping proportional to movement speed (0 to 1)."
+  },
+  "source": "game",
+  "search": "amortissement vertical vertical damping vertical damping ff_lin_z_damp lz dmp "
+ },
+ {
+  "id": "ff_gunfire",
+  "name": {
+   "fr": "Recul des armes",
+   "en": "Gunfire Recoil"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Intensité du recul des armes (0 à 1).",
+   "en": "Weapon fire recoil intensity (0 to 1)."
+  },
+  "source": "game",
+  "search": "recul des armes gunfire recoil gunfire recoil ff_gunfire gunfire "
+ },
+ {
+  "id": "ff_stick_shaker",
+  "name": {
+   "fr": "Vibreur de manche",
+   "en": "Stick Shaker"
+  },
+  "theme": "forceFeedback",
+  "type": "ratio",
+  "range": {
+   "min": 0,
+   "max": 1
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Vibration d'alerte (décrochage proche ou vol dangereux, 0 à 1).",
+   "en": "Warning vibration (near stall or dangerous flight, 0 to 1)."
+  },
+  "source": "game",
+  "search": "vibreur de manche stick shaker stick shaker ff_stick_shaker shaker "
+ },
+ {
+  "id": "turret_light_amp",
+  "name": {
+   "fr": "Amplification de lumière de la tourelle",
+   "en": "Turret Light Amplification"
+  },
+  "theme": "vision",
+  "type": "yes / no",
+  "states": [
+   "true",
+   "false"
+  ],
+  "condition": "state",
+  "description": {
+   "fr": "Vision nocturne sur la verrière de la tourelle.",
+   "en": "Night vision on the turret canopy."
+  },
+  "source": "game",
+  "search": "amplification de lumiere de la tourelle turret light amplification turret light amplification turret_light_amp tur lamp "
+ },
+ {
+  "id": "fps",
+  "name": {
+   "fr": "Images par seconde",
+   "en": "Frame Rate"
+  },
+  "theme": "performance",
+  "type": "number",
+  "unit": "fps",
+  "condition": "number",
+  "description": {
+   "fr": "Images par seconde, d'après le temps d'image moyen.",
+   "en": "Frames per second, from the average frame time."
+  },
+  "source": "game",
+  "search": "images par seconde frame rate frame rate fps fps fps"
+ },
+ {
+  "id": "frame_ms",
+  "name": {
+   "fr": "Temps d'image",
+   "en": "Frame Time"
+  },
+  "theme": "performance",
+  "type": "number",
+  "unit": "ms",
+  "condition": "number",
+  "description": {
+   "fr": "Temps d'image réel moyen.",
+   "en": "Average real frame time."
+  },
+  "source": "game",
+  "search": "temps d'image frame time frame time frame_ms frame ms"
+ },
+ {
+  "id": "main_ms",
+  "name": {
+   "fr": "Temps du fil principal",
+   "en": "Main Thread Time"
+  },
+  "theme": "performance",
+  "type": "number",
+  "unit": "ms",
+  "condition": "number",
+  "description": {
+   "fr": "Temps du fil principal, sans l'attente du GPU.",
+   "en": "Main thread time, without waiting for the GPU."
+  },
+  "source": "game",
+  "search": "temps du fil principal main thread time main thread time main_ms main ms"
+ },
+ {
+  "id": "render_ms",
+  "name": {
+   "fr": "Temps du fil de rendu",
+   "en": "Render Thread Time"
+  },
+  "theme": "performance",
+  "type": "number",
+  "unit": "ms",
+  "condition": "number",
+  "description": {
+   "fr": "Temps du fil de rendu.",
+   "en": "Render thread time."
+  },
+  "source": "game",
+  "search": "temps du fil de rendu render thread time render thread time render_ms render ms"
+ },
+ {
+  "id": "gpu_ms",
+  "name": {
+   "fr": "Temps d'image GPU",
+   "en": "GPU Frame Time"
+  },
+  "theme": "performance",
+  "type": "number",
+  "unit": "ms",
+  "condition": "number",
+  "description": {
+   "fr": "Temps d'image du GPU ; absent si le moteur de rendu n'en donne pas.",
+   "en": "GPU frame time; absent when the renderer gives none."
+  },
+  "source": "game",
+  "search": "temps d'image gpu gpu frame time gpu frame time gpu_ms gpu ms"
+ },
+ {
+  "id": "vram",
+  "name": {
+   "fr": "Mémoire vidéo utilisée",
+   "en": "Video Memory Used"
+  },
+  "theme": "performance",
+  "type": "whole number",
+  "unit": "MB",
+  "condition": "number",
+  "description": {
+   "fr": "Mémoire vidéo dédiée utilisée, y compris reléguée en mémoire système, en Mio.",
+   "en": "Dedicated video memory in use, including memory moved to system memory, in MiB."
+  },
+  "source": "game",
+  "search": "memoire video utilisee video memory used video memory used vram vram mb"
+ },
+ {
+  "id": "ping",
+  "name": {
+   "fr": "Ping",
+   "en": "Ping"
+  },
+  "theme": "performance",
+  "type": "number",
+  "unit": "ms",
+  "condition": "number",
+  "description": {
+   "fr": "Aller-retour du dernier ping.",
+   "en": "Round trip of the last ping."
+  },
+  "source": "game",
+  "search": "ping ping ping ping ping ms"
+ },
+ {
+  "id": "packet_loss",
+  "name": {
+   "fr": "Perte de paquets",
+   "en": "Packet Loss"
+  },
+  "theme": "performance",
+  "type": "number",
+  "unit": "%",
+  "condition": "number",
+  "description": {
+   "fr": "Paquets envoyés perdus récemment.",
+   "en": "Sent packets lost recently."
+  },
+  "source": "game",
+  "search": "perte de paquets packet loss packet loss packet_loss loss %"
+ },
+ {
+  "id": "server_fps",
+  "name": {
+   "fr": "Images par seconde du serveur",
+   "en": "Server Frame Rate"
+  },
+  "theme": "performance",
+  "type": "number",
+  "unit": "fps",
+  "condition": "number",
+  "description": {
+   "fr": "Images par seconde moyennes du serveur.",
+   "en": "Mean server frames per second."
+  },
+  "source": "game",
+  "search": "images par seconde du serveur server frame rate server frame rate server_fps srv fps fps"
+ },
+ {
+  "id": "sd.shard",
+  "name": {
+   "fr": "Shard",
+   "en": "Shard"
+  },
+  "theme": "session",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Nom de la shard (ou son identifiant), avec « Game Telemetry Debug Info ».",
+   "en": "Shard name (or identifier), with \"Game Telemetry Debug Info\"."
+  },
+  "source": "bridge",
+  "search": "shard shard  sd.shard shard "
+ },
+ {
+  "id": "sd.universe_time",
+  "name": {
+   "fr": "Heure de l'univers (UTC)",
+   "en": "Universe time (UTC)"
+  },
+  "theme": "session",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Heure de l'univers (UTC), avec « Game Telemetry Debug Info ».",
+   "en": "Universe time (UTC), with \"Game Telemetry Debug Info\"."
+  },
+  "source": "bridge",
+  "search": "heure de l'univers (utc) universe time (utc)  sd.universe_time univ "
+ },
+ {
+  "id": "sd.local_time",
+  "name": {
+   "fr": "Heure du PC",
+   "en": "PC time"
+  },
+  "theme": "session",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Heure du PC, calculée par le navigateur.",
+   "en": "PC time, computed by the browser."
+  },
+  "source": "bridge",
+  "search": "heure du pc pc time  sd.local_time time "
+ },
+ {
+  "id": "sd.vram",
+  "name": {
+   "fr": "Mémoire vidéo du jeu (Go)",
+   "en": "Game video memory (GB)"
+  },
+  "theme": "performance",
+  "type": "gauge",
+  "unit": "GB",
+  "range": {
+   "min": 0,
+   "max": "given by the game with the value"
+  },
+  "condition": "number",
+  "description": {
+   "fr": "Mémoire vidéo du jeu seul, en Go, sur le budget du pilote graphique.",
+   "en": "Video memory of the game alone, in GB, out of the driver's budget."
+  },
+  "source": "bridge",
+  "search": "memoire video du jeu (go) game video memory (gb)  sd.vram vram gb"
+ },
+ {
+  "id": "sd.vram_percent",
+  "name": {
+   "fr": "Mémoire vidéo du jeu (% du budget)",
+   "en": "Game video memory (% of budget)"
+  },
+  "theme": "performance",
+  "type": "number",
+  "unit": "%",
+  "high": {
+   "warning": 85,
+   "danger": 95
+  },
+  "condition": "number",
+  "description": {
+   "fr": "La même en % du budget (alerte à 85 et 95 %).",
+   "en": "The same in % of the budget (alerts at 85 and 95%)."
+  },
+  "source": "bridge",
+  "search": "memoire video du jeu (% du budget) game video memory (% of budget)  sd.vram_percent vram% %"
+ },
+ {
+  "id": "sd.play_session",
+  "name": {
+   "fr": "Temps de session",
+   "en": "Session time"
+  },
+  "theme": "session",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Temps en jeu de ce lancement du jeu.",
+   "en": "Time in game of this launch of the game."
+  },
+  "source": "bridge",
+  "search": "temps de session session time  sd.play_session sess "
+ },
+ {
+  "id": "sd.play_total",
+  "name": {
+   "fr": "Temps total",
+   "en": "Total time"
+  },
+  "theme": "session",
+  "type": "text",
+  "condition": "state",
+  "description": {
+   "fr": "Heures déjà jouées plus le temps mesuré.",
+   "en": "Hours played before plus the time measured."
+  },
+  "source": "bridge",
+  "search": "temps total total time  sd.play_total total "
+ }
+]

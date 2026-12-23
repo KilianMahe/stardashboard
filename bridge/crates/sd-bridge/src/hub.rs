@@ -80,6 +80,10 @@ pub struct Hub {
     pub hotkeys: Option<Arc<crate::hotkeys::Hotkeys>>,
     /// The overlay's frame rate measure (`/api/overlay/bench`).
     pub bench: Arc<crate::overlay::Bench>,
+    /// The play time (`/api/playtime`). `None`: the API answers 503.
+    pub playtime: Option<Arc<crate::playtime::PlayStore>>,
+    /// The configuration assistant (`/api/mcp/*`), with its own state. `None`: no such routes.
+    pub mcp: Option<Arc<crate::mcp_config::McpConfig>>,
 }
 
 /// What the web server needs to trigger a game action.
@@ -94,6 +98,8 @@ pub struct HubWriter {
     status: watch::Sender<BridgeStatus>,
     snapshot: watch::Sender<Snapshot>,
     events: broadcast::Sender<Event>,
+    /// The play time, added to the fields (`sd.play_session`, `sd.play_total`).
+    pub playtime: std::sync::OnceLock<Arc<crate::playtime::PlayStore>>,
 }
 
 /// Creates a hub with this initial status and no field.
@@ -107,6 +113,7 @@ pub fn hub(status: BridgeStatus) -> (HubWriter, Hub) {
             status: status_tx,
             snapshot: snapshot_tx,
             events: events.clone(),
+            playtime: std::sync::OnceLock::new(),
         },
         Hub {
             status: status_rx,
@@ -121,6 +128,8 @@ pub fn hub(status: BridgeStatus) -> (HubWriter, Hub) {
             overlay_store: None,
             hotkeys: None,
             bench: Arc::default(),
+            playtime: None,
+            mcp: None,
         },
     )
 }
@@ -485,8 +494,25 @@ pub async fn run_fields(
             read_contract_fields(&contract.borrow_and_update(), &mut fields);
             let now_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
             insert_context(&mut context, now_ms, &mut fields);
+            if let Some(playtime) = writer.playtime.get() {
+                insert_playtime(playtime, &mut fields);
+            }
         }
         writer.publish_fields(fields);
+    }
+}
+
+/// The play time of this launch and in total, in seconds (`2 h 05`).
+fn insert_playtime(playtime: &crate::playtime::PlayStore, fields: &mut Fields) {
+    let (session, total) = playtime.seconds();
+    for (id, seconds) in [("sd.play_session", session), ("sd.play_total", total)] {
+        fields.insert(
+            id.to_owned(),
+            FieldValue {
+                value: json!(seconds),
+                text: crate::playtime::text(seconds),
+            },
+        );
     }
 }
 

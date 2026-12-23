@@ -61,5 +61,7 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     environment: 'node',
     setupFiles: ['src/test-setup.ts'],
+    // Local days and changes of time: the same on every machine and in the CI.
+    env: { TZ: 'Europe/Paris' },
   },
 })

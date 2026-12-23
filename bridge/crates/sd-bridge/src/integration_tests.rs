@@ -420,3 +420,132 @@ async fn the_recorder_writes_the_game_frames() {
             .all(|frame| sample_frames(20).contains(frame))
     );
 }
+
+/// The configuration assistant against a demo bridge, through the relay as an AI client uses it:
+/// every tool answers, none gives a value of the game, none acts on the game.
+#[tokio::test]
+async fn the_assistant_sees_and_triggers_nothing_of_the_game() {
+    use crate::mcp::{Target, answer};
+    use std::sync::Arc;
+
+    let dir = tempfile::tempdir().unwrap();
+    // The demo's game, kept here to count the actions it receives.
+    let demo = demo::start().await;
+    let passphrase = demo.passphrase.clone();
+    let listen = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
+    let mut app = App::start(real_game(&demo.server, &passphrase), listen, false)
+        .await
+        .unwrap();
+    app.set_screens(crate::screens::ScreenStore::new(dir.path().join("screens")));
+    app.set_overlay_store(crate::overlay_store::OverlayStore::new(
+        dir.path().join("overlay.json"),
+    ));
+    let file = crate::settings::SettingsFile::new(dir.path().join("settings.json"));
+    let settings = Arc::new(crate::settings::SettingsStore::new(
+        file,
+        crate::settings::Settings::default(),
+        (0, false),
+    ));
+    let mcp = app.set_mcp(settings, dir.path().to_owned()).unwrap();
+    mcp.set_enabled(true).unwrap();
+    let addr = app.addr;
+    let mut status = app.status();
+    let (stop, stopped) = oneshot::channel::<()>();
+    tokio::spawn(app.serve(async {
+        let _ = stopped.await;
+    }));
+    // The game data flows: the demo is connected.
+    timeout(WAIT, async {
+        while status.borrow_and_update().game != sd_core::protocol::GameStatus::Connected {
+            status.changed().await.unwrap();
+        }
+    })
+    .await
+    .expect("demo connected");
+    tokio::time::sleep(Duration::from_millis(500)).await;
+
+    let target = Arc::new(Target {
+        port: addr.port(),
+        dir: dir.path().to_owned(),
+    });
+    let ask = |id: u32, name: &str, arguments: Value| {
+        let target = target.clone();
+        let line = serde_json::json!({ "jsonrpc": "2.0", "id": id, "method": "tools/call",
+            "params": { "name": name, "arguments": arguments } })
+        .to_string();
+        async move {
+            tokio::task::spawn_blocking(move || answer(&line, &target).unwrap())
+                .await
+                .unwrap()
+        }
+    };
+    let mut answers = Vec::new();
+    let list = ask(1, "list_screens", serde_json::json!({})).await;
+    answers.push(list.to_string());
+    let pilot = ask(2, "get_screen", serde_json::json!({ "id": "pilot" })).await;
+    let text = pilot["result"]["content"][0]["text"].as_str().unwrap();
+    let mut screen: Value = serde_json::from_str::<Value>(text).unwrap()["screen"].clone();
+    answers.push(pilot.to_string());
+    screen["name"] = "Pilote IA".into();
+    let saved = ask(
+        3,
+        "save_screen",
+        serde_json::json!({ "screen": screen, "baseRevision": "none" }),
+    )
+    .await;
+    assert_eq!(saved["result"]["isError"], false, "{saved}");
+    answers.push(saved.to_string());
+    for (id, name, arguments) in [
+        (4, "get_overlay", serde_json::json!({})),
+        (5, "list_widget_types", serde_json::json!({})),
+        (6, "list_data", serde_json::json!({})),
+        (7, "list_actions", serde_json::json!({})),
+        (
+            8,
+            "set_view_screen",
+            serde_json::json!({ "view": "pilot", "screenId": "pilot" }),
+        ),
+        (
+            9,
+            "save_screen",
+            serde_json::json!({ "screen": { "id": "x" }, "baseRevision": "none" }),
+        ),
+        (
+            10,
+            "delete_screen",
+            serde_json::json!({ "id": "crew", "baseRevision": "none" }),
+        ),
+        (11, "trigger", serde_json::json!({ "action": "v_lights" })),
+        (12, "get_fields", serde_json::json!({})),
+        (13, "undo_last_change", serde_json::json!({})),
+    ] {
+        answers.push(ask(id, name, arguments).await.to_string());
+    }
+    let unknown = ask(14, "trigger", serde_json::json!({})).await;
+    assert_eq!(unknown["result"]["isError"], true);
+    // Straight to the route: a web page (Origin) and a wrong token are refused.
+    let body = r#"{"tool":"list_screens","arguments":{}}"#;
+    let wrong = tokio::task::spawn_blocking(move || {
+        crate::mcp::post(addr, &"00".repeat(32), body).unwrap()
+    })
+    .await
+    .unwrap();
+    assert_eq!(wrong.0, 401);
+    answers.push(String::from_utf8_lossy(&wrong.1).into_owned());
+
+    let everything = answers.join("\n");
+    for secret in [
+        passphrase.as_str(),
+        "Pilote Démo",
+        "Vaisseau Démo",
+        "Chantier Démo",
+        "demo_eu_042",
+        "pub_euw1b",
+    ] {
+        assert!(!everything.contains(secret), "an answer holds « {secret} »");
+    }
+    // The game's actions are on offer (the demo accepts them), and none was triggered.
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(demo.server.counters().trigger_calls.is_empty());
+    drop(stop);
+}

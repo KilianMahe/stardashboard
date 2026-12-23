@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte'
+  import { onDestroy, onMount, untrack } from 'svelte'
   import uPlot from 'uplot'
   import 'uplot/dist/uPlot.min.css'
   import { t } from '../i18n/index.svelte'
@@ -62,7 +62,9 @@
     return getComputedStyle(box).getPropertyValue(name).trim() || '#39b6ff'
   }
 
-  onMount(() => {
+  /** Draws the plot with the current colours and range; again when they change, keeping the samples. */
+  function build(): void {
+    plot?.destroy()
     const stroke = cssVar(color)
     const grid = cssVar('--sd-track')
     const text = cssVar('--sd-dim')
@@ -87,13 +89,27 @@
           ...extra.map((item) => ({ stroke: cssVar(item.colorVar), width: 2, spanGaps: false, points: { show: false } })),
         ],
       },
-      [[], [], ...others.map(() => [])],
+      [series.times, series.values, ...others.map((other) => other.values)],
       box,
     )
+    if (series.times.length > 0) plot.setScale('x', { min: series.times[series.times.length - 1]! - seconds, max: series.times[series.times.length - 1]! })
+  }
+
+  onMount(() => {
+    build()
     // The plot fills what its cell leaves; `height` is only the size before the first layout.
     resize = new ResizeObserver(() => plot?.setSize({ width: box.clientWidth, height: Math.max(40, box.clientHeight) }))
     resize.observe(box)
     timer = setInterval(sample, 1000 / rate)
+    sample()
+  })
+
+  // A new colour or range from the settings shows at once, on the dashboard and in the preview.
+  $effect(() => {
+    void [color, min, max, extra.map((item) => item.colorVar).join()]
+    untrack(() => {
+      if (plot !== undefined) build()
+    })
   })
 
   function sample(): void {

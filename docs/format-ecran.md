@@ -36,6 +36,7 @@ chose.
 | Clé | Contenu |
 | --- | --- |
 | `schemaVersion` | Version du format : `1`. Un fichier d'une version plus ancienne est mis à jour à l'import ; une version plus récente que l'application est refusée. |
+| `units` | Révision des unités affichées : `2` (facultatif). Un fichier sans `units` date d'avant l'affichage du boost en % : à la lecture, les conditions, bornes et seuils de `boost_reserves` et `boost_output` sont multipliés par 100 (0,3 devient 30), pour garder le même effet ; le fichier lui-même n'est pas modifié avant le prochain enregistrement, qui ajoute `units: 2` : il n'est donc jamais converti deux fois. L'assistant MCP lit les écrans déjà convertis et écrit directement dans les unités affichées. Même règle pour l'overlay. |
 | `id` | Identifiant : minuscules, chiffres et tirets, 48 caractères au plus. Un écran importé avec l'`id` d'un écran existant le remplace, après confirmation. |
 | `name` | Nom affiché, 40 caractères au plus. |
 | `view` | Vue où l'écran s'affiche en mode automatique : `on_foot` (à pied), `pilot`, `crew` (équipage / tourelle) ou `mining` (opérateur). Facultatif. La page Réglages peut choisir un autre écran pour chaque vue. |
@@ -54,9 +55,21 @@ communes, toutes facultatives :
 - `tone` : couleur du panneau, `accent`, `ok`, `warn` ou `danger` ;
 - `hideHeader` : `true` pour garder le cadre du panneau sans sa ligne de titre (le contenu prend sa
   place) ;
-- `when` : conditions d'affichage, parmi `quantum` (saut quantique : alignement et voyage),
-  `on_foot`, `pilot`, `crew`, `mining` (contexte détecté). Le widget s'affiche quand l'une est
-  remplie ; sans `when`, toujours. Masqué, il laisse sa place vide.
+- `when` : conditions d'affichage ; sans `when`, toujours. Masqué, le widget laisse sa place vide.
+  - Contextes : `quantum` (saut quantique : alignement et voyage), `on_foot`, `pilot`, `crew`,
+    `mining` (contexte détecté), chacun une fois. Il suffit que l'un soit rempli.
+  - Conditions sur les données (8 au plus), des objets
+    `{ "field": "shields", "op": "below", "value": 30 }` :
+    - nombres, dans l'unité affichée (% pour les proportions) : `above`, `below`, `equal`,
+      `notEqual` avec `value`, `between` avec `value` et `to` (bornes comprises) ;
+    - états, textes et oui / non : `is` (l'une des valeurs) ou `isNot` (aucune) avec `values`
+      (1 à 16 textes : nom d'état du jeu comme `DEPLOYED`, `true` / `false` pour oui / non).
+    Une donnée absente ne remplit jamais sa condition, `isNot` compris. Contextes et conditions
+    s'ajoutent : il faut un contexte rempli (s'il y en a) **et** les conditions sur les données.
+    Une condition ne fait qu'afficher ou masquer le widget : elle ne déclenche jamais d'action.
+- `whenMode` : `all` (par défaut, toutes les conditions sur les données) ou `any` (au moins une).
+  Sur le tableau de bord et l'overlay, un changement doit durer 0,5 s pour afficher le widget et
+  1,5 s pour le masquer : une valeur qui oscille autour d'une limite ne le fait pas clignoter.
 
 ### Données
 
@@ -97,7 +110,9 @@ pilote), `location` (lieu), `contract` (contrat suivi), `journal`.
 `ship` (en-tête vaisseau), `airdata` (vitesse et altitude), `attitude` (cap et facteur G),
 `compass` (compas, `field` facultatif), `vario` (`field` et `range` facultatifs), `gmeter` (G-mètre,
 `range` facultatif), `defense`, `shields` (boucliers), `weapons` (armement), `fuel` (carburant),
-`quantum` (saut quantique), `power` (puissance par groupe).
+`quantum` (saut quantique), `power` (puissance par groupe), `missile` (« Missile entrant » : visible
+seulement pendant l'alerte de missile entrant du jeu, voyant `ann_misl`, en plus de ses conditions
+`when` ; ni nombre ni distance, le jeu ne les donne pas).
 
 Sans option propre : ils lisent eux-mêmes leurs champs.
 

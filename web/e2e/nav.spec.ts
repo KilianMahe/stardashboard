@@ -8,6 +8,7 @@ test('the top bar menu leads to every page', async ({ page }) => {
   for (const [label, hash, marker] of [
     ['Éditeur', '#/editor', page.getByTestId('screen-list')],
     ['Réglages', '#/settings', page.getByRole('heading', { name: 'Réglages' })],
+    ['Statistiques', '#/stats', page.getByRole('heading', { name: 'Statistiques du temps de jeu' })],
     ['Champs', '#/debug', page.getByRole('heading', { name: 'Champs de télémétrie' })],
     ['Tableau de bord', '#/', page.getByRole('navigation', { name: 'Vues' })],
   ] as const) {

@@ -395,6 +395,14 @@ fn vehicle(phase: Phase, local: f32, t: f32, wobble: f32) -> VehicleFrame {
     } else {
         0.0
     };
+    // An incoming missile now and then in the turret phase, for the "Incoming missile" widget.
+    let missile = if phase == Phase::Turret && wobble < -0.6 {
+        AnnunciatorState::MajorFlashing
+    } else if powered {
+        AnnunciatorState::Nominal
+    } else {
+        AnnunciatorState::Off
+    };
     let hit = if phase == Phase::Turret && wobble > 0.6 {
         AnnunciatorState::MajorFlashing
     } else if powered {
@@ -440,7 +448,7 @@ fn vehicle(phase: Phase, local: f32, t: f32, wobble: f32) -> VehicleFrame {
                 }
                 .into(),
                 hit: hit.into(),
-                misl: nominal.into(),
+                misl: missile.into(),
             }),
             flight: Some(VehicleFlight {
                 state: Some(VehicleFlightState {
@@ -584,6 +592,24 @@ fn now_ms() -> i64 {
 mod tests {
     use super::*;
     use sc_field_catalog::{FIELDS, Value};
+
+    #[test]
+    fn warns_of_an_incoming_missile_now_and_then() {
+        let warned = scenario()
+            .iter()
+            .filter_map(|frame| {
+                frame
+                    .vehicle
+                    .as_ref()?
+                    .state
+                    .as_ref()?
+                    .annunciators
+                    .as_ref()
+            })
+            .filter(|lights| lights.misl == i32::from(AnnunciatorState::MajorFlashing))
+            .count();
+        assert!(warned > 0 && warned < scenario().len() / 10, "{warned}");
+    }
 
     #[test]
     fn offers_the_standalone_actions() {

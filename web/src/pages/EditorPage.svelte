@@ -1,9 +1,14 @@
 <script lang="ts">
+  import { onDestroy, onMount } from 'svelte'
+  import { ChangeWatch } from '../lib/assistant'
   import { leaveGuard } from '../lib/leave.svelte'
   import type { BridgeClient } from '../lib/bridge.svelte'
   import Canvas from '../lib/editor/Canvas.svelte'
   import Inspector from '../lib/editor/Inspector.svelte'
+  import WidgetDialog from '../lib/editor/WidgetDialog.svelte'
+  import type { ActionPort } from '../lib/widgets/action'
   import { t, tn, type Key } from '../lib/i18n/index.svelte'
+  import { dismiss, toast } from '../lib/ui/toast.svelte'
   import {
     PRESETS,
     PRESET_GROUPS,
@@ -12,15 +17,20 @@
     duplicate,
     moveTo,
     place,
+    presetLabel,
     removeWidget,
+    duplicateWidget,
     resizeGrid,
     updateWidget,
   } from '../lib/editor/model'
   import type { ScreenLibrary } from '../lib/screens/library.svelte'
   import { parseScreen, type Screen } from '../lib/screens/schema'
   import { MAX_FILE_BYTES, exportName, exportScreen, importScreen } from '../lib/screens/transfer'
-  import { DEFAULT_THEME, THEME_VARIABLES, type ThemeColor } from '../lib/theme'
+  import { DEFAULT_THEME, THEME_VARIABLES, themeStyle, type ThemeColor } from '../lib/theme'
   import Icon from '../lib/ui/Icon.svelte'
+  import Gallery from '../lib/editor/Gallery.svelte'
+  import WidgetPreview from '../lib/editor/WidgetPreview.svelte'
+  import { MODELS, modelSettings, type WidgetModel } from '../lib/editor/gallery'
   import { VIEWS, type ViewId } from '../lib/views.svelte'
 
   /**
@@ -35,7 +45,6 @@
   let saved = $state(JSON.stringify(first()))
   let selected = $state<number | null>(null)
   let messages = $state<string[]>([])
-  let notice = $state<string | null>(null)
 
   const readOnly = $derived(library.isDefault(draft.id))
   const dirty = $derived(JSON.stringify(draft) !== saved)
@@ -55,7 +64,21 @@
     saved = JSON.stringify(screen)
     selected = null
     messages = []
-    notice = null
+  }
+
+  // The configuration assistant changed something: offered to reload (unsaved changes asked first).
+  let assistantChanged = $state(false)
+  const watch = new ChangeWatch(() => (assistantChanged = true))
+  onMount(() => watch.start())
+  onDestroy(() => watch.stop())
+
+  async function reloadFromAssistant() {
+    await library.load()
+    const fresh = library.screens.find((s) => s.id === draft.id) ?? library.screens[0]
+    if (dirty && !confirm(t('editor.confirm.discard'))) return
+    saved = JSON.stringify(draft) // already asked
+    open(fresh)
+    assistantChanged = false
   }
 
   /** Applies a change. On a default screen, the change goes to a personal copy, made there and then. */
@@ -64,11 +87,23 @@
     if (readOnly) {
       draft = duplicate(next, takenIds)
       saved = ''
-      notice = t('editor.notice.autoCopy')
+      toast(t('editor.notice.autoCopy'))
       return
     }
     draft = next
-    notice = null
+    // Another change: the deleted widget can no longer be put back as it was.
+    if (removed) dismiss(removed.toast)
+    removed = null
+  }
+
+  /** The screen before a widget was deleted from its window: « Annuler » puts it back, until the next change. */
+  let removed = $state<{ before: Screen; index: number; toast: number } | null>(null)
+
+  function undoRemove() {
+    if (!removed) return
+    draft = removed.before
+    selected = removed.index
+    removed = null
   }
 
   async function save() {
@@ -76,7 +111,7 @@
     messages = await library.save(draft)
     if (messages.length === 0) {
       saved = JSON.stringify(draft)
-      notice = t('editor.notice.saved')
+      toast(t('editor.notice.saved'))
     }
   }
 
@@ -90,14 +125,14 @@
       const next = library.screens.find((s) => s.id === draft.id) ?? library.screens[0]
       saved = JSON.stringify(draft) // no prompt for the screen just deleted
       open(next)
-      notice = t(restores ? 'editor.notice.restored' : 'editor.notice.deleted')
+      toast(t(restores ? 'editor.notice.restored' : 'editor.notice.deleted'))
     }
   }
 
   function customise() {
     open(duplicate(draft, takenIds))
     saved = ''
-    notice = t('editor.notice.copy')
+    toast(t('editor.notice.copy'))
   }
 
   function create() {
@@ -114,7 +149,7 @@
     link.download = exportName(draft)
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-    notice = t('editor.notice.exported', { file: exportName(draft) })
+    toast(t('editor.notice.exported', { file: exportName(draft) }))
   }
 
   /** Reads a `.json` file into the editor, unsaved: it never replaces a screen by itself. */
@@ -130,24 +165,38 @@
     const result = importScreen(await file.text(), takenIds)
     if (!result.ok) {
       messages = [t('editor.import.invalid', { file: file.name }), ...result.errors]
-      notice = null
       return
     }
     open(result.screen)
     saved = ''
-    notice = [
-      t('editor.import.done', { name: result.screen.name }),
-      result.renamed ? t('editor.import.renamed', { id: result.screen.id }) : '',
-      result.migrated ? t('editor.import.migrated') : '',
-    ]
-      .filter(Boolean)
-      .join(' ')
+    toast(
+      [
+        t('editor.import.done', { name: result.screen.name }),
+        result.renamed ? t('editor.import.renamed', { id: result.screen.id }) : '',
+        result.migrated ? t('editor.import.migrated') : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    )
   }
 
   function add(type: Screen['widgets'][number]['type']) {
     const result = addWidget(draft, type)
     if (!result) {
-      notice = t('editor.notice.noRoom')
+      toast(t('editor.notice.noRoom'))
+      return
+    }
+    edit(result.screen)
+    selected = result.index
+  }
+
+  let gallery = $state(false)
+
+  /** Adds a ready-made widget, a normal widget from then on. */
+  function addModel(model: WidgetModel) {
+    const result = addWidget(draft, model.widget.type, { w: model.w, h: model.h, settings: modelSettings(model) })
+    if (!result) {
+      toast(t('editor.notice.noRoom'))
       return
     }
     edit(result.screen)
@@ -170,8 +219,52 @@
     return color.slice(0, 7)
   }
 
+  /** The settings window of a widget: what the editor was before it, given back by « Annuler ». */
+  let dialog = $state<{ index: number; draft: Screen; saved: string } | null>(null)
+  /** The preview never triggers a game action. */
+  const noAction: ActionPort = { canTrigger: () => false, trigger: () => Promise.resolve('not_allowed') }
+
+  function openDialog(index: number) {
+    if (!draft.widgets[index]) return
+    selected = index
+    dialog = { index, draft: structuredClone($state.snapshot(draft)), saved }
+  }
+
+  /** From the window: a copy of the widget, selected; the window closes and keeps the changes. */
+  function duplicateFromDialog(index: number) {
+    dialog = null
+    const result = duplicateWidget(draft, index)
+    if (!result) {
+      toast(t('editor.notice.noRoom'))
+      return
+    }
+    edit(result.screen)
+    selected = result.index
+  }
+
+  function removeFromDialog(index: number) {
+    dialog = null
+    const before = $state.snapshot(draft) as Screen
+    edit(removeWidget(draft, index))
+    selected = null
+    if (!readOnly) removed = {
+      before,
+      index,
+      toast: toast(t('editor.removed'), { action: { label: t('editor.undo'), run: undoRemove } }),
+    }
+  }
+
+  function cancelDialog() {
+    if (!dialog) return
+    draft = dialog.draft
+    saved = dialog.saved
+    selected = dialog.index
+    dialog = null
+  }
+
   function onkeydown(event: KeyboardEvent) {
-    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select')) return
+    if (dialog || gallery) return
+    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, button, dialog')) return
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
       event.preventDefault()
       void save()
@@ -187,6 +280,8 @@
       selected = null
     } else if (event.key === 'Escape') {
       selected = null
+    } else if (event.key === 'Enter') {
+      openDialog(selected)
     } else if (event.key in step) {
       const [dx, dy] = step[event.key]
       edit(event.shiftKey ? place(draft, selected, { ...box, w: box.w + dx, h: box.h + dy }) : moveTo(draft, selected, { ...box, x: box.x + dx, y: box.y + dy }))
@@ -237,7 +332,36 @@
       </label>
     </div>
 
+    <!-- The whole screen's settings: its colours (its name, view and grid are in the toolbar). -->
+    <details class="screen-settings" data-testid="screen-theme">
+      <summary>{t('editor.theme')}</summary>
+      <p class="hint">{t('editor.theme.hint')}</p>
+      <div class="colors">
+        {#each Object.keys(THEME_VARIABLES) as ThemeColor[] as color (color)}
+          <label>
+            <input
+              type="color"
+              disabled={readOnly}
+              value={sixDigits(draft.theme?.[color] ?? DEFAULT_THEME[color])}
+              oninput={(e) => setTheme(color, e.currentTarget.value)}
+            />
+            <span>{colorName(color)}</span>
+            {#if draft.theme?.[color]}
+              <button type="button" class="reset" disabled={readOnly} title={t('editor.theme.defaultColor')} onclick={() => setTheme(color, undefined)}>×</button>
+            {/if}
+          </label>
+        {/each}
+      </div>
+      {#if draft.theme && !readOnly}
+        <button type="button" onclick={() => edit({ ...draft, theme: undefined })}>{t('editor.theme.default')}</button>
+      {/if}
+    </details>
+
     <h3>{t('editor.addWidget')}</h3>
+    <button type="button" class="gallery-open" data-testid="gallery-open" onclick={() => (gallery = true)}>
+      <Icon name="sparkles" size={14} />
+      {t('gallery.open')}
+    </button>
     {#each PRESET_GROUPS as group (group)}
       <p class="group">{t(group)}</p>
       <div class="palette">
@@ -291,66 +415,75 @@
         <button type="button" class="primary" disabled={!dirty || errors.length > 0} onclick={save}>{t('editor.save')}</button>
       {/if}
     </div>
-    {#if library.error || notice || messages.length > 0 || errors.length > 0}
-      <div class="messages" role="alert">
-        {#if library.error}<p class="error">{library.error}</p>{/if}
-        {#if notice}<p class="notice">{notice}</p>{/if}
-        {#each [...messages, ...errors] as message (message)}<p class="error">{message}</p>{/each}
-      </div>
-    {/if}
     <div class="stage">
+      <!-- Over the top of the grid (ticket 511): a message never moves the grid nor the buttons. -->
+      <div class="banners">
+        {#if assistantChanged}
+          <div class="messages" role="alert" data-testid="assistant-changed">
+            <p class="notice">{t('assistant.changed')} <button type="button" onclick={reloadFromAssistant}>{t('assistant.reload')}</button></p>
+          </div>
+        {/if}
+        {#if library.error || messages.length > 0 || errors.length > 0}
+          <div class="messages" role="alert">
+            {#if library.error}<p class="error">{library.error}</p>{/if}
+            {#each [...messages, ...errors] as message (message)}<p class="error">{message}</p>{/each}
+          </div>
+        {/if}
+      </div>
       <Canvas
         screen={draft}
         fields={bridge.fields}
         {selected}
         onselect={(i) => (selected = i)}
         onedit={edit}
+        onopen={openDialog}
       />
     </div>
   </section>
 
-  <aside class="right">
-    {#if selected !== null && draft.widgets[selected]}
-      <Inspector
-        widget={draft.widgets[selected]}
-        {actions}
-        onchange={(changes) => selected !== null && edit(updateWidget(draft, selected, changes))}
-        onplace={(box) => selected !== null && edit(place(draft, selected, box))}
-        onremove={() => {
-          if (selected !== null) edit(removeWidget(draft, selected))
-          selected = null
-        }}
-      />
-    {:else}
-      <h3>{t('editor.theme')}</h3>
-      <p class="hint">{t('editor.theme.hint')}</p>
-      <div class="colors">
-        {#each Object.keys(THEME_VARIABLES) as ThemeColor[] as color (color)}
-          <label>
-            <input
-              type="color"
-              disabled={readOnly}
-              value={sixDigits(draft.theme?.[color] ?? DEFAULT_THEME[color])}
-              oninput={(e) => setTheme(color, e.currentTarget.value)}
-            />
-            <span>{colorName(color)}</span>
-            {#if draft.theme?.[color]}
-              <button type="button" class="reset" disabled={readOnly} title={t('editor.theme.defaultColor')} onclick={() => setTheme(color, undefined)}>×</button>
-            {/if}
-          </label>
-        {/each}
-      </div>
-      {#if draft.theme && !readOnly}
-        <button type="button" onclick={() => edit({ ...draft, theme: undefined })}>{t('editor.theme.default')}</button>
-      {/if}
-    {/if}
-  </aside>
 </div>
+
+{#if gallery}
+  <Gallery models={MODELS} fields={bridge.fields} onadd={addModel} onclose={() => (gallery = false)} />
+{/if}
+
+{#if dialog && draft.widgets[dialog.index]}
+  {const index = $derived(dialog.index)}
+  {const widget = $derived(draft.widgets[index])}
+  <WidgetDialog title={presetLabel(widget.type)} conditions={widget.when?.length ?? 0} onapply={() => (dialog = null)} oncancel={cancelDialog}>
+    {#snippet preview()}
+      <!-- At its size on the dashboard: its cells of the screen's grid, on the page's room. -->
+      <WidgetPreview
+        {widget}
+        fields={bridge.fields}
+        port={noAction}
+        width={(widget.w * (globalThis.innerWidth || 1600)) / draft.grid.columns}
+        height={(widget.h * Math.max(200, (globalThis.innerHeight || 900) - 48)) / draft.grid.rows}
+        style={themeStyle(draft.theme)}
+      />
+    {/snippet}
+    {#snippet tools()}
+      <button type="button" data-testid="widget-duplicate" disabled={readOnly} onclick={() => duplicateFromDialog(index)}>{t('editor.duplicateWidget')}</button>
+      <button type="button" class="danger" data-testid="widget-delete" disabled={readOnly} onclick={() => removeFromDialog(index)}>{t('editor.delete')}</button>
+    {/snippet}
+    {#snippet settings(section)}
+      <Inspector
+        {widget}
+        {actions}
+        fields={bridge.fields}
+        {section}
+        onchange={(changes) => edit(updateWidget(draft, index, changes))}
+        onplace={(box) => edit(place(draft, index, box))}
+        onremove={() => {}}
+      />
+    {/snippet}
+  </WidgetDialog>
+{/if}
 
 <style>
   .editor {
     display: grid;
-    grid-template-columns: 230px minmax(0, 1fr) 300px;
+    grid-template-columns: 230px minmax(0, 1fr);
     height: 100%;
     min-height: 0;
   }
@@ -372,8 +505,11 @@
     border-right-width: 1px;
   }
 
-  .right {
-    border-left-width: 1px;
+  .screen-settings summary {
+    min-height: 32px;
+    padding: 6px 0;
+    color: var(--sd-label);
+    cursor: pointer;
   }
 
   .tabs {
@@ -522,10 +658,28 @@
     color: var(--sd-warn);
   }
 
+  .banners {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    right: 12px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+  }
+
   .messages {
+    max-height: 40vh;
+    overflow: auto;
     padding: 6px 14px;
-    border-bottom: 1px solid var(--sd-line);
+    border: 1px solid var(--sd-line);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--sd-bg, #050b14) 94%, var(--sd-danger));
     font-size: 0.8rem;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+    pointer-events: auto;
   }
 
   .messages p {
@@ -541,6 +695,7 @@
   }
 
   .stage {
+    position: relative;
     flex: 1;
     min-height: 0;
   }
@@ -622,5 +777,14 @@
     width: 24px;
     height: 24px;
     padding: 0;
+  }
+
+  .gallery-open {
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 36px;
+    margin-bottom: 6px;
+    border-color: var(--sd-accent);
   }
 </style>

@@ -29,7 +29,11 @@ allow = [
 ]
 confidence-threshold = 0.9
 # MPL-2.0 (copyleft per file, used unmodified) only where needed: option-ext, through dirs-sys.
-exceptions = [{ allow = ["MPL-2.0"], crate = "option-ext" }]
+# MIT-0 (MIT without the notice to keep) for borrow-or-share, through jsonschema (ticket 494).
+exceptions = [
+    { allow = ["MPL-2.0"], crate = "option-ext" },
+    { allow = ["MIT-0"], crate = "borrow-or-share" },
+]
 
 # The vendored Star Citizen SDK crates (path dependencies, never published) are under the CIG
 # developer licence, kept with its NOTICE in vendor/starcitizen-sdk.

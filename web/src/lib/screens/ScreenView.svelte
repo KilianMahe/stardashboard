@@ -5,11 +5,19 @@
   import type { ActionPort } from '../widgets/action'
   import type { Screen } from './schema'
   import WidgetHost from './WidgetHost.svelte'
-  import { conditionMet, situation } from './when'
+  import { onDestroy } from 'svelte'
+  import { RuleHold, situation, widgetShown } from './when'
 
   /** A screen: its widgets on its grid, in its theme. */
   let { screen, fields, port }: { screen: Screen; fields: Fields; port: ActionPort } = $props()
   const now = $derived(situation(fields))
+  // Conditions on the data, steadied around their limits; looked at again while one waits.
+  const hold = new RuleHold()
+  let at = $state(Date.now())
+  const clock = setInterval(() => {
+    if (hold.waiting()) at = Date.now()
+  }, 250)
+  onDestroy(() => clearInterval(clock))
 </script>
 
 <div
@@ -18,7 +26,7 @@
   style="{themeStyle(screen.theme)}; --columns: {screen.grid.columns}; --rows: {screen.grid.rows}"
 >
   {#each screen.widgets as widget, i (i)}
-    {const shown = $derived(conditionMet(widget.when, now))}
+    {const shown = $derived(widgetShown(widget, now, { fields, hold, key: `${screen.id}:${i}`, at: Math.max(at, Date.now()) }))}
     <div class="cell" style:grid-area="{widget.y + 1} / {widget.x + 1} / span {widget.h} / span {widget.w}" data-widget={widget.type} data-hidden={!shown || undefined}>
       {#if !shown}
         <!-- Not now: the place stays empty, the other widgets do not move. -->

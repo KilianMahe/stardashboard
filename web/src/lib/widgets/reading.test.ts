@@ -18,6 +18,17 @@ describe('reading', () => {
     expect(r.severity).toBe('danger')
   })
 
+  it('reads hunger and thirst from 0 to 100, 100 being full: low is the alert', () => {
+    for (const id of ['hunger', 'thirst']) {
+      const full = reading({ [id]: { value: { current: 100, max: 100 }, text: '100' } }, id)
+      expect(full.ratio).toBe(1)
+      expect(full.severity).toBe('normal')
+      expect(reading({ [id]: { value: { current: 25, max: 100 }, text: '25' } }, id).severity).toBe('warning')
+      expect(reading({ [id]: { value: { current: 10, max: 100 }, text: '10' } }, id).severity).toBe('danger')
+      expect(reading({ [id]: { value: { current: 3, max: 100 }, text: '3' } }, id).severity).toBe('critical')
+    }
+  })
+
   it('lets the widget override range, precision and thresholds', () => {
     const r = reading({ alt: { value: 150, text: '150' } }, 'alt', {
       max: 300,

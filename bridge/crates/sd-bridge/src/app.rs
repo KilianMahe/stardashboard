@@ -73,6 +73,7 @@ pub struct App {
     game_task: Option<Arc<GameTask>>,
     demo: Option<demo::DemoGame>,
     frames: Option<stream::FrameReceiver>,
+    writer: Arc<hub::HubWriter>,
 }
 
 impl App {
@@ -146,6 +147,7 @@ impl App {
             game_task,
             demo,
             frames,
+            writer,
         })
     }
 
@@ -186,6 +188,26 @@ impl App {
         self.hub.overlay_store = Some(Arc::new(store));
     }
 
+    /// Measures the play time into `store` (`/api/playtime`, `sd.play_*`). `look_for_process`:
+    /// the game's process is looked for (not in demo nor replay).
+    pub fn set_playtime(
+        &mut self,
+        store: crate::playtime::PlayStore,
+        look_for_process: bool,
+    ) -> Arc<crate::playtime::PlayStore> {
+        let store = Arc::new(store);
+        self.hub.playtime = Some(store.clone());
+        let _ = self.writer.playtime.set(store.clone());
+        if let Some(frames) = self.frames.clone() {
+            tokio::spawn(crate::playtime::run(
+                store.clone(),
+                frames,
+                look_for_process,
+            ));
+        }
+        store
+    }
+
     /// The bridge's status, as it changes.
     #[must_use]
     pub fn status(&self) -> tokio::sync::watch::Receiver<sd_core::protocol::BridgeStatus> {
@@ -205,6 +227,21 @@ impl App {
     /// Accepts a passphrase typed in the dashboard (`POST /api/passphrase`).
     pub fn on_passphrase(&mut self, take: impl Fn(String) + Send + Sync + 'static) {
         self.hub.on_passphrase = Some(Arc::new(take));
+    }
+
+    /// The configuration assistant: the screens, the overlay layout and the screens of the views,
+    /// nothing else. Needs the screens and the overlay layout set before.
+    pub fn set_mcp(
+        &mut self,
+        views: Arc<dyn crate::mcp_config::ViewScreens>,
+        dir: std::path::PathBuf,
+    ) -> Option<Arc<crate::mcp_config::McpConfig>> {
+        let (screens, overlay) = (self.hub.screens.clone()?, self.hub.overlay_store.clone()?);
+        let mcp = Arc::new(crate::mcp_config::McpConfig::new(
+            screens, overlay, views, dir,
+        ));
+        self.hub.mcp = Some(mcp.clone());
+        Some(mcp)
     }
 
     /// Where the player's screens are kept (`/api/screens`).

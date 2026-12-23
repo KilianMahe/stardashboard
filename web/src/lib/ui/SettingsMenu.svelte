@@ -4,6 +4,7 @@
   import { LANGUAGES, langOf, locale, setLanguage, t } from '../i18n/index.svelte'
   import { loadSettings, restartBridge, saveLanguage, saveSettings, type Settings } from '../settings'
   import TabletAddress from './TabletAddress.svelte'
+  import { toast } from './toast.svelte'
 
   /**
    * Quick settings, from the top bar: the local network (applied by restarting the bridge) and a
@@ -17,13 +18,11 @@
   /** The local network setting asked, waiting for the player to confirm. */
   let asked = $state<boolean | null>(null)
   let busy = $state(false)
-  let done = $state<string | null>(null)
 
   async function toggle(): Promise<void> {
     open = !open
     if (!open) return
     asked = null
-    done = null
     error = null
     const answer = await loadSettings()
     if (answer.ok) take(answer.value)
@@ -67,7 +66,7 @@
       error = t('settings.restartFailed', { error: restarted.error })
       return
     }
-    done = lan ? t('settings.lanOpened') : t('settings.lanShut')
+    toast(lan ? t('settings.lanOpened') : t('settings.lanShut'))
   }
 
   function onkey(event: KeyboardEvent): void {
@@ -116,7 +115,6 @@
             <p class="hint">{t('settings.lanClosed')}</p>
           {/if}
           {#if settings.lan && asked === null}<TabletAddress addresses={settings.addresses ?? []} />{/if}
-          {#if done}<p class="hint ok" role="status">{done}</p>{/if}
         </section>
         <section aria-label={t('language.label')}>
           <label class="language">
@@ -219,10 +217,6 @@
 
   .warn {
     color: var(--sd-warn);
-  }
-
-  .ok {
-    color: var(--sd-ok);
   }
 
   .error {

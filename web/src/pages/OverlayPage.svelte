@@ -7,7 +7,7 @@
   import { LiveOverlay, overlayZoom } from '../lib/overlay/live.svelte'
   import { hasBackground } from '../lib/overlay/schema'
   import { InGameGate, gamePhase, overlayContext, visibleItems } from '../lib/overlay/rules'
-  import { situation } from '../lib/screens/when'
+  import { RuleHold, situation } from '../lib/screens/when'
   import { fade } from 'svelte/transition'
   import { saveOverlay } from '../lib/overlay/api'
   import { percentDelta, placeItem, type Box } from '../lib/overlay/editor'
@@ -35,8 +35,10 @@
   const clock = setInterval(() => (now = Date.now()), 250)
   onDestroy(() => clearInterval(clock))
   const inGame = $derived(gate.update(gamePhase(fields['sd.game_state']?.value), now))
-  const context = $derived(overlayContext(fields['sd.view']?.value, game, { inGame, quantum: situation(fields).quantum }))
-  const items = $derived(visibleItems(live.layout, editing ? { ...context, inGame: true } : context))
+  const context = $derived(overlayContext(fields['sd.view']?.value, game, { inGame, quantum: situation(fields).quantum, missile: situation(fields).missile }))
+  // Conditions on the data: checked out of the edit mode only, steadied around their limits.
+  const hold = new RuleHold()
+  const items = $derived(editing ? visibleItems(live.layout, { ...context, inGame: true }) : visibleItems(live.layout, context, { fields, hold, at: now }))
   let width = $state(globalThis.innerWidth ?? 1920)
   let height = $state(globalThis.innerHeight ?? 1080)
   const zoom = $derived(overlayZoom(width, height))

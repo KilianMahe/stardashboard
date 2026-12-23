@@ -64,7 +64,8 @@ fn field(def: &FieldDef) -> Value {
         "longLabel".into(),
         json!(def.long_label.unwrap_or(def.label)),
     );
-    if let Some(unit) = def.unit {
+    let percent = PERCENT.contains(&def.id);
+    if let Some(unit) = def.unit.or(percent.then_some("%")) {
         entry.insert("unit".into(), json!(unit));
     }
     entry.insert("kind".into(), json!(kind(def.kind)));
@@ -77,11 +78,16 @@ fn field(def: &FieldDef) -> Value {
         entry.insert("states".into(), Value::Array(states));
     }
     entry.insert("access".into(), access(def.access));
-    if let Some(precision) = def.precision {
-        entry.insert("precision".into(), json!(precision));
-    }
-    if let Some(transform) = def.transform {
-        entry.insert("multiply".into(), json!(transform.multiply));
+    if percent {
+        entry.insert("precision".into(), json!(0));
+        entry.insert("multiply".into(), json!(100.0));
+    } else {
+        if let Some(precision) = def.precision {
+            entry.insert("precision".into(), json!(precision));
+        }
+        if let Some(transform) = def.transform {
+            entry.insert("multiply".into(), json!(transform.multiply));
+        }
     }
     if let Some(limits) = limits(&def.low) {
         entry.insert("low".into(), limits);
@@ -91,6 +97,10 @@ fn field(def: &FieldDef) -> Value {
     }
     Value::Object(entry)
 }
+
+/// Proportions from 0 to 1 that the SDK's catalog leaves without a unit, shown in % like the fuel
+/// and the shields (ticket 510). Saved screens convert their limits once (`web/src/lib/units.ts`).
+const PERCENT: [&str; 2] = ["boost_reserves", "boost_output"];
 
 fn kind(kind: Kind) -> &'static str {
     match kind {

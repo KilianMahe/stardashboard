@@ -4,6 +4,7 @@
   import type { Fields } from '../protocol'
   import { type ActionPort, switchState } from './action'
   import ActionButton from './ActionButton.svelte'
+  import { DERIVED_SWITCHES } from './power'
 
   /**
    * A switch for a field the game can toggle (gear, lights, decoupled…): it shows the field's
@@ -20,12 +21,21 @@
   let { fields, port, field, label }: Props = $props()
 
   const def = $derived(fieldDef(field))
-  const state = $derived(switchState(def, fields[field]?.value))
+  const deduce = $derived(DERIVED_SWITCHES[field])
+  const state = $derived(deduce ? { on: deduce(fields), available: true } : switchState(def, fields[field]?.value))
   const text = $derived(fields[field]?.text)
 </script>
 
 {#if def?.access.kind === 'toggle'}
-  <ActionButton {port} action={def.access.action} label={label ?? def.label} active={state.on} unavailable={!state.available} />
+  <ActionButton
+    {port}
+    action={def.access.action}
+    label={label ?? def.label}
+    active={state.on}
+    unavailable={!state.available}
+    note={deduce ? t('widgets.fieldSwitch.derived') : undefined}
+    unknown={deduce !== undefined && state.on === null}
+  />
 {:else if def?.access.kind === 'cycle'}
   <div class="cycle">
     <ActionButton {port} action={def.access.back} label="‹" />

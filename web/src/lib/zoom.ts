@@ -13,6 +13,15 @@ const GRID_PADDING = 26
 /** Never smaller than this: text would be too small to read. */
 export const MIN_ZOOM = 0.5
 
+/** Layout height the statistics page needs, chrome included: it shows whole, without scrolling. */
+export const STATS_HEIGHT = 760
+
+/** Zoom (at most 1) for a page that needs `needed` layout pixels in height and 1280 in width. */
+export function fitZoomTo(width: number, height: number, needed: number): number {
+  const zoom = Math.min(1, width / LAYOUT_WIDTH, height / needed)
+  return Math.max(MIN_ZOOM, Math.floor(zoom * 1000) / 1000)
+}
+
 /** Layout height the dashboard needs for `rows` grid rows. */
 export function dashboardHeight(rows: number): number {
   return CHROME_HEIGHT + rows * ROW_MIN + (rows - 1) * GAP + GRID_PADDING

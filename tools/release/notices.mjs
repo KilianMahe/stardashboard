@@ -5,7 +5,7 @@
 //   node tools/release/notices.mjs <output.md>
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -19,13 +19,21 @@ if (!out) {
 const run = (cmd, args, cwd) =>
   execFileSync(process.platform === 'win32' && cmd === 'pnpm' ? 'pnpm.cmd' : cmd, args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32' && cmd === 'pnpm' })
 
-/** Licence and notice files of a package folder. */
+/** Licence and notice files of a package folder; a LICENSES/ folder (REUSE layout) gives all its files. */
 function licenceTexts(dir) {
   if (!existsSync(dir)) return []
+  const read = (path, name) => ({ name, text: readFileSync(path, 'utf8').trim() })
   return readdirSync(dir)
     .filter((name) => /^(licen[cs]e|copying|notice)/i.test(name))
     .sort()
-    .map((name) => ({ name, text: readFileSync(join(dir, name), 'utf8').trim() }))
+    .flatMap((name) => {
+      const path = join(dir, name)
+      if (!statSync(path).isDirectory()) return [read(path, name)]
+      return readdirSync(path)
+        .filter((file) => statSync(join(path, file)).isFile())
+        .sort()
+        .map((file) => read(join(path, file), `${name}/${file}`))
+    })
 }
 
 // Rust: the normal (not dev, not build) dependency graph of sd-bridge for Windows.

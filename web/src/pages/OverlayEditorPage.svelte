@@ -2,9 +2,16 @@
   import { leaveGuard } from '../lib/leave.svelte'
   import { onDestroy, onMount } from 'svelte'
   import type { BridgeClient } from '../lib/bridge.svelte'
+  import EditButton, { type PencilDrag } from '../lib/editor/EditButton.svelte'
   import Inspector from '../lib/editor/Inspector.svelte'
-  import { PRESET_GROUPS } from '../lib/editor/model'
+  import WidgetDialog from '../lib/editor/WidgetDialog.svelte'
+  import { PRESET_GROUPS, presetLabel } from '../lib/editor/model'
+  import Gallery from '../lib/editor/Gallery.svelte'
+  import WidgetPreview from '../lib/editor/WidgetPreview.svelte'
+  import { OVERLAY_MODELS, modelSettings, type WidgetModel } from '../lib/editor/gallery'
   import { t } from '../lib/i18n/index.svelte'
+  import { dismiss, toast } from '../lib/ui/toast.svelte'
+  import { ChangeWatch } from '../lib/assistant'
   import { benchChange, loadBench, loadOverlay, resetOverlay, saveOverlay, startBench, type BenchState } from '../lib/overlay/api'
   import {
     OVERLAY_PRESETS,
@@ -13,6 +20,7 @@
     placeItem,
     removeItem,
     toFront,
+    duplicateItem,
     updateItem,
     updateItemWidget,
     type Box,
@@ -47,7 +55,6 @@
   let loaded = $state(false)
   let selected = $state<number | null>(null)
   let messages = $state<string[]>([])
-  let notice = $state<string | null>(null)
   let settings = $state<Settings | null>(null)
   let switching = $state(false)
   /** The context the preview shows: the widgets of other contexts are drawn faint. */
@@ -100,6 +107,23 @@
 
   onDestroy(() => clearTimeout(benchTimer))
 
+  // The configuration assistant changed something: offered to reload (unsaved changes asked first).
+  let assistantChanged = $state(false)
+  const watch = new ChangeWatch(() => (assistantChanged = true))
+  onMount(() => watch.start())
+  onDestroy(() => watch.stop())
+
+  async function reloadFromAssistant() {
+    if (dirty && !confirm(t('editor.confirm.discard'))) return
+    try {
+      take((await loadOverlay()).layout)
+      selected = null
+      assistantChanged = false
+    } catch (error) {
+      messages = [String(error)]
+    }
+  }
+
   onMount(async () => {
     void followBench()
     const answer = await loadSettings()
@@ -117,7 +141,19 @@
 
   function edit(next: OverlayLayout) {
     draft = next
-    notice = null
+    // Another change: the deleted widget can no longer be put back as it was.
+    if (removed) dismiss(removed.toast)
+    removed = null
+  }
+
+  /** The overlay before a widget was deleted from its window: « Annuler » puts it back, until the next change. */
+  let removed = $state<{ before: OverlayLayout; index: number; toast: number } | null>(null)
+
+  function undoRemove() {
+    if (!removed) return
+    draft = removed.before
+    selected = removed.index
+    removed = null
   }
 
   async function setShown(shown: boolean) {
@@ -135,7 +171,7 @@
       const answer = await saveOverlay($state.snapshot(draft))
       take(answer.layout)
       messages = []
-      notice = t('overlayEditor.saved')
+      toast(t('overlayEditor.saved'))
     } catch (error) {
       messages = [String(error)]
     }
@@ -153,7 +189,7 @@
       take((await resetOverlay()).layout)
       selected = null
       messages = []
-      notice = t('overlayEditor.resetDone')
+      toast(t('overlayEditor.resetDone'))
     } catch (error) {
       messages = [String(error)]
     }
@@ -199,7 +235,20 @@
   function add(type: (typeof OVERLAY_PRESETS)[number]['type']) {
     const result = addItem(draft, type, context === 'all' ? [] : [context])
     if (!result) {
-      notice = t('overlayEditor.full')
+      toast(t('overlayEditor.full'))
+      return
+    }
+    edit(result.layout)
+    selected = result.index
+  }
+
+  let gallery = $state(false)
+
+  /** Adds a ready-made widget without buttons, a normal widget from then on. */
+  function addModel(model: WidgetModel) {
+    const result = addItem(draft, model.widget.type, context === 'all' ? [] : [context], { w: model.w, h: model.h, settings: modelSettings(model) })
+    if (!result) {
+      toast(t('overlayEditor.full'))
       return
     }
     edit(result.layout)
@@ -219,7 +268,7 @@
     link.download = 'stardashboard-overlay.json'
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-    notice = t('editor.notice.exported', { file: link.download })
+    toast(t('editor.notice.exported', { file: link.download }))
   }
 
   /** Reads a `.json` layout into the editor, unsaved. */
@@ -235,13 +284,12 @@
     const result = parseOverlay(await file.text())
     if (!result.ok) {
       messages = [t('overlayEditor.importInvalid', { file: file.name }), ...result.errors]
-      notice = null
       return
     }
     edit(result.overlay)
     selected = null
     messages = []
-    notice = t('overlayEditor.imported', { name: result.overlay.name })
+    toast(t('overlayEditor.imported', { name: result.overlay.name }))
   }
 
   function toggleContext(index: number, view: ViewId, on: boolean) {
@@ -258,6 +306,7 @@
   /** The data shown while dragging: frozen, so live updates do not redraw the widgets meanwhile. */
   let frozen = $state.raw<Fields | null>(null)
   const shown = $derived(frozen ?? bridge.fields)
+  let dragging = $state(false)
 
   function start(event: PointerEvent, index: number, mode: 'move' | 'resize') {
     if (event.button !== 0) return
@@ -266,6 +315,7 @@
     selected = index
     const { x, y, w, h } = draft.items[index]
     drag = { index, mode, x: event.clientX, y: event.clientY, from: { x, y, w, h }, base: draft }
+    dragging = true
     frozen = $state.snapshot(bridge.fields) as Fields
     ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
   }
@@ -280,11 +330,54 @@
 
   function end() {
     drag = null
+    dragging = false
     frozen = null
   }
 
+  /** A drag from the pencil moves the item; a tap on it opens the window. */
+  function pencilDrag(index: number): PencilDrag {
+    return {
+      down: (event) => start(event, index, 'move'),
+      move,
+      up: () => {
+        const moved = drag !== null && JSON.stringify(drag.base.items[index]) !== JSON.stringify(draft.items[index])
+        end()
+        return moved
+      },
+    }
+  }
+
+  /** The settings window of an item: what the editor was before it, given back by « Annuler ». */
+  let dialog = $state<{ index: number; draft: OverlayLayout } | null>(null)
+
+  function openDialog(index: number) {
+    if (!draft.items[index]) return
+    selected = index
+    dialog = { index, draft: structuredClone($state.snapshot(draft)) }
+  }
+
+  /** From the window: a copy of the item, selected; the window closes and keeps the changes. */
+  function duplicateFromDialog(index: number) {
+    dialog = null
+    const result = duplicateItem(draft, index)
+    if (!result) {
+      toast(t('overlayEditor.full'))
+      return
+    }
+    edit(result.layout)
+    selected = result.index
+  }
+
+  function cancelDialog() {
+    if (!dialog) return
+    draft = dialog.draft
+    selected = dialog.index
+    dialog = null
+  }
+
   function onkeydown(event: KeyboardEvent) {
-    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select')) return
+    if (dialog || gallery) return
+    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, button, dialog')) return
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
       event.preventDefault()
       void save()
@@ -297,6 +390,7 @@
     const step: Record<string, [number, number]> = { ArrowLeft: [-0.5, 0], ArrowRight: [0.5, 0], ArrowUp: [0, -0.5], ArrowDown: [0, 0.5] }
     if (event.key === 'Delete' || event.key === 'Backspace') remove(selected)
     else if (event.key === 'Escape') selected = null
+    else if (event.key === 'Enter') openDialog(selected)
     else if (event.key in step) {
       const [dx, dy] = step[event.key]
       edit(
@@ -315,6 +409,81 @@
 </script>
 
 <svelte:window {onkeydown} />
+
+<!-- An item's box, opacity, scale, frame and contexts: in the side panel and in its window. -->
+{#snippet itemBox(index: number)}
+  {const item = $derived(draft.items[index])}
+  <fieldset class="overlay-item" data-testid="overlay-item">
+    <legend>{t('overlayEditor.item')}</legend>
+    <div class="box">
+      {#each ['x', 'y', 'w', 'h'] as const as key (key)}
+        <label>
+          <span>{t(`overlayEditor.box.${key}`)}</span>
+          <input
+            type="number"
+            step="0.5"
+            min="0"
+            max="100"
+            value={item[key]}
+            onchange={(e) => {
+              const n = number(e.currentTarget.value)
+              if (n !== undefined) edit(placeItem(draft, index, { x: item.x, y: item.y, w: item.w, h: item.h, [key]: n }, key === 'w' || key === 'h' ? 'resize' : 'move'))
+            }}
+          />
+        </label>
+      {/each}
+    </div>
+    <label class="range">
+      <span>{t('overlayEditor.opacity')} <output>{Math.round(item.opacity * 100)} %</output></span>
+      <input
+        type="range"
+        min="0.2"
+        max="1"
+        step="0.05"
+        value={item.opacity}
+        data-testid="overlay-opacity"
+        oninput={(e) => edit(updateItem(draft, index, { opacity: Number(e.currentTarget.value) }))}
+      />
+    </label>
+    <label class="range">
+      <span>{t('overlayEditor.scale')} <output>{Math.round((item.scale ?? 1) * 100)} %</output></span>
+      <input
+        type="range"
+        min="0.5"
+        max="2"
+        step="0.05"
+        value={item.scale ?? 1}
+        data-testid="overlay-scale"
+        oninput={(e) => edit(updateItem(draft, index, { scale: Number(e.currentTarget.value) }))}
+      />
+    </label>
+    <label class="field">
+      <span>{t('overlayEditor.background')}</span>
+      <select
+        data-testid="overlay-item-background"
+        value={item.background === undefined ? 'inherit' : item.background ? 'shown' : 'none'}
+        onchange={(e) => {
+          const v = e.currentTarget.value
+          edit(updateItem(draft, index, { background: v === 'inherit' ? undefined : v === 'shown' }))
+        }}
+      >
+        <option value="inherit">{t('overlayEditor.background.inherit', { value: t((draft.background ?? true) ? 'overlayEditor.background.shown' : 'overlayEditor.background.none') })}</option>
+        <option value="shown">{t('overlayEditor.background.shown')}</option>
+        <option value="none">{t('overlayEditor.background.none')}</option>
+      </select>
+    </label>
+    <div class="contexts" role="group" aria-label={t('overlayEditor.show')}>
+      <span>{t('overlayEditor.show')}</span>
+      {#each VIEWS as view (view.id)}
+        <label class="check">
+          <input type="checkbox" checked={item.show.includes(view.id)} onchange={(e) => toggleContext(index, view.id, e.currentTarget.checked)} />
+          <span>{view.label}</span>
+        </label>
+      {/each}
+      <p class="hint">{t(item.show.length === 0 ? 'overlayEditor.show.always' : 'overlayEditor.show.only')}</p>
+    </div>
+  </fieldset>
+{/snippet}
 
 <div class="editor" data-testid="overlay-editor">
   <aside class="left">
@@ -420,8 +589,30 @@
     {/if}
     {#if benchError}<p class="error" role="alert">{benchError}</p>{/if}
 
+    <!-- The overlay's widgets, to pick one (its settings are in its window, from its pencil). -->
+    <details class="items" data-testid="overlay-items-list">
+      <summary>{t('overlayEditor.help.title')} ({draft.items.length})</summary>
+      <p class="hint">{t('overlayEditor.help')}</p>
+      <ul class="list" data-testid="overlay-items">
+        {#each draft.items as item, i (i)}
+          <li>
+            <button type="button" onclick={() => (selected = i)}>
+              <span>{item.widget.title || item.widget.type}</span>
+              <span class="meta">{item.show.length === 0 ? t('overlayEditor.show.alwaysShort') : item.show.map((v) => VIEWS.find((x) => x.id === v)?.label).join(', ')}</span>
+            </button>
+          </li>
+        {:else}
+          <li class="hint">{t('overlayEditor.empty')}</li>
+        {/each}
+      </ul>
+    </details>
+
     <h3>{t('editor.addWidget')}</h3>
     <p class="hint">{t('overlayEditor.addHint')}</p>
+    <button type="button" class="gallery-open" data-testid="gallery-open" onclick={() => (gallery = true)}>
+      <Icon name="sparkles" size={14} />
+      {t('gallery.open')}
+    </button>
     {#each PRESET_GROUPS as group (group)}
       {const presets = $derived(OVERLAY_PRESETS.filter((p) => p.group === group))}
       {#if presets.length > 0}
@@ -458,13 +649,20 @@
       <button type="button" disabled={!dirty} onclick={cancel}>{t('editor.cancel')}</button>
       <button type="button" class="primary" disabled={!canChange || !dirty || errors.length > 0} onclick={save}>{t('editor.save')}</button>
     </div>
-    {#if notice || messages.length > 0 || errors.length > 0}
-      <div class="messages" role="alert">
-        {#if notice}<p class="notice">{notice}</p>{/if}
-        {#each [...messages, ...errors] as message (message)}<p class="error">{message}</p>{/each}
-      </div>
-    {/if}
     <div class="stage">
+      <!-- Over the top of the grid (ticket 511): a message never moves the grid nor the buttons. -->
+      <div class="banners">
+        {#if assistantChanged}
+          <div class="messages" role="alert" data-testid="assistant-changed">
+            <p class="notice">{t('assistant.changed')} <button type="button" onclick={reloadFromAssistant}>{t('assistant.reload')}</button></p>
+          </div>
+        {/if}
+        {#if messages.length > 0 || errors.length > 0}
+          <div class="messages" role="alert">
+            {#each [...messages, ...errors] as message (message)}<p class="error">{message}</p>{/each}
+          </div>
+        {/if}
+      </div>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="screen" bind:this={screenEl} bind:clientWidth={screenWidth} onclick={() => (selected = null)} data-testid="overlay-screen">
         <span class="backdrop">{t('overlayEditor.screen')}</span>
@@ -478,7 +676,7 @@
             style:width="{item.w}%"
             style:height="{item.h}%"
           >
-            <WhenBadge when={item.widget.when} />
+            <WhenBadge when={item.widget.when} whenMode={item.widget.whenMode} type={item.widget.type} />
             <div class="content" inert style:opacity={item.opacity}>
               <div class="zoom" style:zoom={zoom * (item.scale ?? 1)}>
                 <Panel title={item.widget.title ?? ''} tone={item.widget.tone} icon={item.widget.icon} header={!item.widget.hideHeader} bare={!hasBackground(draft, item)}>
@@ -497,6 +695,11 @@
               onpointercancel={end}
               onclick={(e) => e.stopPropagation()}
             ></div>
+            {#if selected === i}
+              <div class={["pencil", { away: dragging }]}>
+                <EditButton name={presetLabel(item.widget.type)} onopen={() => openDialog(i)} drag={pencilDrag(i)} />
+              </div>
+            {/if}
             {#if selected === i}
               <div
                 class="resize"
@@ -517,123 +720,86 @@
     </div>
   </section>
 
-  <aside class="right">
-    {#if selected !== null && draft.items[selected]}
-      {const index = $derived(selected)}
-      {const item = $derived(draft.items[index])}
+</div>
+
+{#if gallery}
+  <Gallery models={OVERLAY_MODELS} fields={bridge.fields} onadd={addModel} onclose={() => (gallery = false)} />
+{/if}
+
+{#if dialog && draft.items[dialog.index]}
+  {const index = $derived(dialog.index)}
+  {const item = $derived(draft.items[index])}
+  <WidgetDialog title={presetLabel(item.widget.type)} conditions={item.widget.when?.length ?? 0} onapply={() => (dialog = null)} oncancel={cancelDialog}>
+    {#snippet preview()}
+      <!-- At its size on a 1920 × 1080 game screen, with its scale, opacity and frame. -->
+      <WidgetPreview
+        widget={{ ...item.widget, title: item.widget.title ?? '' }}
+        fields={bridge.fields}
+        {port}
+        width={(item.w / 100) * 1920}
+        height={(item.h / 100) * 1080}
+        zoom={item.scale ?? 1}
+        opacity={item.opacity}
+        bare={!hasBackground(draft, item)}
+        shownIn={item.show.length === 0 ? t('overlayEditor.show.always') : t('editor.preview.shownIn', { views: item.show.map((v) => VIEWS.find((x) => x.id === v)?.label).join(', ') })}
+      />
+    {/snippet}
+    {#snippet tools()}
+      <button type="button" data-testid="widget-duplicate" onclick={() => duplicateFromDialog(index)}>{t('editor.duplicateWidget')}</button>
+      <button
+        type="button"
+        data-testid="widget-front"
+        disabled={index === draft.items.length - 1}
+        onclick={() => {
+          const front = toFront(draft, index)
+          edit(front.layout)
+          selected = front.index
+          if (dialog) dialog = { ...dialog, index: front.index }
+        }}>{t('overlayEditor.front')}</button
+      >
+      <button
+        type="button"
+        class="danger"
+        data-testid="widget-delete"
+        onclick={() => {
+          // Read before the window closes: `index` comes from it.
+          const at = index
+          const before = $state.snapshot(draft) as OverlayLayout
+          dialog = null
+          remove(at)
+          removed = {
+      before,
+      index: at,
+      toast: toast(t('editor.removed'), { action: { label: t('editor.undo'), run: undoRemove } }),
+    }
+        }}>{t('editor.delete')}</button
+      >
+    {/snippet}
+    {#snippet settings(section)}
       <Inspector
         widget={item.widget}
         {actions}
+        fields={bridge.fields}
+        {section}
         onchange={(changes) => edit(updateItemWidget(draft, index, changes))}
         onplace={() => {}}
-        onremove={() => remove(index)}
+        onremove={() => {}}
         viewConditions={false}
       >
-        {#snippet placement()}
-          <fieldset class="overlay-item" data-testid="overlay-item">
-            <legend>{t('overlayEditor.item')}</legend>
-            <div class="box">
-              {#each ['x', 'y', 'w', 'h'] as const as key (key)}
-                <label>
-                  <span>{t(`overlayEditor.box.${key}`)}</span>
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    max="100"
-                    value={item[key]}
-                    onchange={(e) => {
-                      const n = number(e.currentTarget.value)
-                      if (n !== undefined) edit(placeItem(draft, index, { x: item.x, y: item.y, w: item.w, h: item.h, [key]: n }, key === 'w' || key === 'h' ? 'resize' : 'move'))
-                    }}
-                  />
-                </label>
-              {/each}
-            </div>
-            <label class="range">
-              <span>{t('overlayEditor.opacity')} <output>{Math.round(item.opacity * 100)} %</output></span>
-              <input
-                type="range"
-                min="0.2"
-                max="1"
-                step="0.05"
-                value={item.opacity}
-                data-testid="overlay-opacity"
-                oninput={(e) => edit(updateItem(draft, index, { opacity: Number(e.currentTarget.value) }))}
-              />
-            </label>
-            <label class="range">
-              <span>{t('overlayEditor.scale')} <output>{Math.round((item.scale ?? 1) * 100)} %</output></span>
-              <input
-                type="range"
-                min="0.5"
-                max="2"
-                step="0.05"
-                value={item.scale ?? 1}
-                data-testid="overlay-scale"
-                oninput={(e) => edit(updateItem(draft, index, { scale: Number(e.currentTarget.value) }))}
-              />
-            </label>
-            <label class="field">
-              <span>{t('overlayEditor.background')}</span>
-              <select
-                data-testid="overlay-item-background"
-                value={item.background === undefined ? 'inherit' : item.background ? 'shown' : 'none'}
-                onchange={(e) => {
-                  const v = e.currentTarget.value
-                  edit(updateItem(draft, index, { background: v === 'inherit' ? undefined : v === 'shown' }))
-                }}
-              >
-                <option value="inherit">{t('overlayEditor.background.inherit', { value: t((draft.background ?? true) ? 'overlayEditor.background.shown' : 'overlayEditor.background.none') })}</option>
-                <option value="shown">{t('overlayEditor.background.shown')}</option>
-                <option value="none">{t('overlayEditor.background.none')}</option>
-              </select>
-            </label>
-            <div class="contexts" role="group" aria-label={t('overlayEditor.show')}>
-              <span>{t('overlayEditor.show')}</span>
-              {#each VIEWS as view (view.id)}
-                <label class="check">
-                  <input type="checkbox" checked={item.show.includes(view.id)} onchange={(e) => toggleContext(index, view.id, e.currentTarget.checked)} />
-                  <span>{view.label}</span>
-                </label>
-              {/each}
-              <p class="hint">{t(item.show.length === 0 ? 'overlayEditor.show.always' : 'overlayEditor.show.only')}</p>
-            </div>
-            <button
-              type="button"
-              disabled={index === draft.items.length - 1}
-              onclick={() => {
-                const front = toFront(draft, index)
-                edit(front.layout)
-                selected = front.index
-              }}>{t('overlayEditor.front')}</button
-            >
-          </fieldset>
-        {/snippet}
+        {#snippet placement()}{@render itemBox(index)}{/snippet}
       </Inspector>
-    {:else}
-      <h3>{t('overlayEditor.help.title')}</h3>
-      <p class="hint">{t('overlayEditor.help')}</p>
-      <ul class="list" data-testid="overlay-items">
-        {#each draft.items as item, i (i)}
-          <li>
-            <button type="button" onclick={() => (selected = i)}>
-              <span>{item.widget.title || item.widget.type}</span>
-              <span class="meta">{item.show.length === 0 ? t('overlayEditor.show.alwaysShort') : item.show.map((v) => VIEWS.find((x) => x.id === v)?.label).join(', ')}</span>
-            </button>
-          </li>
-        {:else}
-          <li class="hint">{t('overlayEditor.empty')}</li>
-        {/each}
-      </ul>
-    {/if}
-  </aside>
-</div>
+    {/snippet}
+  </WidgetDialog>
+{/if}
 
 <style>
+  .pencil.away {
+    opacity: 0;
+  }
+
   .editor {
     display: grid;
-    grid-template-columns: 230px minmax(0, 1fr) 300px;
+    grid-template-columns: 230px minmax(0, 1fr);
     height: 100%;
     min-height: 0;
   }
@@ -655,8 +821,11 @@
     border-right-width: 1px;
   }
 
-  .right {
-    border-left-width: 1px;
+  .items summary {
+    min-height: 32px;
+    padding: 6px 0;
+    color: var(--sd-label);
+    cursor: pointer;
   }
 
   .tabs {
@@ -807,10 +976,28 @@
     color: var(--sd-warn);
   }
 
+  .banners {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    right: 12px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+  }
+
   .messages {
+    max-height: 40vh;
+    overflow: auto;
     padding: 6px 14px;
-    border-bottom: 1px solid var(--sd-line);
+    border: 1px solid var(--sd-line);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--sd-bg, #050b14) 94%, var(--sd-danger));
     font-size: 0.8rem;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+    pointer-events: auto;
   }
 
   .messages p {
@@ -829,6 +1016,7 @@
 
   /* The game's screen, 16:9, as large as the room allows. */
   .stage {
+    position: relative;
     flex: 1;
     min-height: 0;
     padding: 14px;
@@ -1048,5 +1236,14 @@
     border-color: var(--sd-accent);
     color: var(--sd-fg);
     background: color-mix(in srgb, var(--sd-accent) 18%, var(--sd-control, #0a1626));
+  }
+
+  .gallery-open {
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 36px;
+    margin-bottom: 6px;
+    border-color: var(--sd-accent);
   }
 </style>

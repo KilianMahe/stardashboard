@@ -39,6 +39,34 @@ machine, et adapte son affichage à ce que vous faites.
   PC, chacune au choix et dans l'ordre voulu) ; plusieurs données dans un widget (valeurs, jauges,
   courbes), côte à côte ou les unes sous les autres ; un en-tête masquable ; et des widgets affichés
   seulement pendant un saut quantique ou dans certains contextes.
+- **Des widgets faciles à régler** : sélectionnez un widget et cliquez sur son crayon. Une seule
+  fenêtre réunit tous ses réglages (données, apparence, conditions) avec un aperçu à la taille réelle
+  qui suit chaque changement, des valeurs d'exemple pour voir seuils et couleurs même sans le jeu, et
+  les boutons **Dupliquer** et **Supprimer** (avec **Annuler**).
+- **Conditions d'affichage** sur les données du jeu : un widget visible seulement quand les
+  boucliers passent sous 30 %, quand le train est sorti… Une ou plusieurs conditions, toutes ou au
+  moins une. Une condition ne fait qu'afficher ou masquer un widget : elle ne déclenche jamais
+  d'action du jeu.
+- **Widgets prêts à l'emploi** : 24 modèles dans l'éditeur d'écrans et celui de l'overlay, par
+  thème et avec une recherche : des alertes visibles seulement si besoin (boucliers, coque,
+  carburants, faim, soif, oxygène, santé, surchauffe, missile entrant, boost) et des lectures
+  courantes (vitesse et altitude, voyage quantique, besoins vitaux, environnement, temps de jeu,
+  réseau, images par seconde…).
+- **Temps de jeu et statistiques** : StarDashboard compte le temps passé en jeu (menu pause compris,
+  sans le menu principal ni les chargements), par session, et ajoute à chaque lancement les parties
+  jouées sans lui, lues dans les journaux du jeu sur votre PC (une estimation). Une page
+  **Statistiques** montre les chiffres clés, un calendrier des jours joués (heatmap), le temps par
+  jour de la semaine et par heure, et par mois. Vous pouvez saisir les heures déjà jouées.
+- **Export et import de vos données** : un fichier avec vos écrans, l'overlay, vos réglages et votre
+  temps de jeu, à garder ou à reprendre sur un autre PC. L'import montre d'abord ce qui va changer,
+  sauvegarde l'état actuel et peut être annulé.
+- **Assistant de configuration (MCP)**, désactivé par défaut : un assistant IA de votre choix,
+  installé sur votre PC, peut régler vos écrans et l'overlay quand vous le lui demandez. Il ne voit
+  jamais une valeur du jeu et ne peut jamais déclencher d'action du jeu. Ce qu'il lit (vos
+  dispositions et les noms des données) part chez le fournisseur de l'IA que vous utilisez. Voir
+  [Assistant de configuration](docs/assistant-mcp.md).
+- **Widget « Missile entrant »** : affiché seulement pendant l'alerte de missile entrant du jeu. Pas
+  encore vérifié en jeu.
 - **Overlay en jeu** (Windows, jeu en mode **fenêtré sans bordure**) : des widgets de votre choix
   par-dessus le jeu, chacun affiché à pied, en pilote, en tourelle ou en minage, comme vous le
   décidez. Lecture seule, transparent aux clics : c'est une fenêtre transparente à part, rien n'est
@@ -53,6 +81,10 @@ machine, et adapte son affichage à ce que vous faites.
   Session, carte de saut quantique).
 - **Vos données restent chez vous** : le pont n'écoute que sur `127.0.0.1` et n'envoie rien vers
   aucun serveur ([confidentialité](docs/confidentialite.md)).
+- **Chaque donnée et chaque action documentées**, par thème, avec une recherche partout où on les
+  choisit dans les éditeurs : [données et actions](docs/donnees-et-actions.md)
+  ([English](docs/data-and-actions.md)). Les pourcentages (carburants, coque, boucliers, boost)
+  s'affichent de 0 à 100 %, la pression en hPa.
 
 ## Aperçus
 
@@ -64,9 +96,16 @@ Captures prises en mode démo (données simulées).
 | **Opérateur / minage**                         | **Pilote**                                        |
 | ![Vue Opérateur](docs/captures/operateur-1920x1080.png) | ![Vue Pilote](docs/captures/pilote-1920x1080.png) |
 
-Éditeur d'écrans : palette de widgets à gauche, grille au centre, réglages du widget choisi à droite.
+Éditeur d'écrans : écrans et palette de widgets à gauche, grille au centre ; le crayon d'un widget
+ouvre sa fenêtre de réglages avec un aperçu.
 
-![Éditeur d'écrans](docs/captures/editeur-widget-1920x1080.png)
+![Éditeur d'écrans et fenêtre de réglages d'un widget](docs/captures/editeur-widget-1920x1080.png)
+
+Les widgets prêts à l'emploi, et les statistiques du temps de jeu (historique simulé de la démo).
+
+![Widgets prêts à l'emploi](docs/captures/galerie-1920x1080.png)
+
+![Statistiques du temps de jeu](docs/captures/statistiques-1920x1080.png)
 
 ## Installation
 

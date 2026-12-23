@@ -16,9 +16,13 @@
     tone?: 'accent' | 'warn' | 'danger'
     /** The game reports the setting missing on this vehicle. */
     unavailable?: boolean
+    /** Added to the tooltip: how the state shown is known (« état déduit »). */
+    note?: string
+    /** The state is not known: « — » under the label. */
+    unknown?: boolean
   }
 
-  let { port, action, label, active = null, tone = 'accent', unavailable = false }: Props = $props()
+  let { port, action, label, active = null, tone = 'accent', unavailable = false, note, unknown = false }: Props = $props()
 
   let busy = $state(false)
   let outcome: ActionStatus | null = $state(null)
@@ -48,7 +52,7 @@
   aria-pressed={active ?? undefined}
   disabled={!enabled}
   aria-busy={busy}
-  title={outcome
+  title={(outcome
     ? t('widgets.colon', { label: action, value: `${actionMessage(outcome)}${hint ? ` (${hint})` : ''}` })
     : !listed
       ? t('widgets.colon', { label: action, value: t('widgets.action.title.unlisted') })
@@ -56,7 +60,7 @@
         ? t('widgets.colon', { label: action, value: t('widgets.action.title.absent') })
         : hint
           ? t('widgets.colon', { label: action, value: hint })
-          : action}
+          : action) + (note ? ` · ${note}` : '')}
   onclick={click}
 >
   <span class="led" aria-hidden="true" data-shown={active !== null}></span>
@@ -65,6 +69,8 @@
     <span class="outcome" role="status">{actionMessage(outcome)}</span>
   {:else if reason}
     <span class="outcome reason">{reason}</span>
+  {:else if unknown}
+    <span class="outcome reason" data-testid="state-unknown">—</span>
   {:else}
     <span class="outcome" aria-hidden="true"></span>
   {/if}

@@ -1,0 +1,408 @@
+[
+ {
+  "action": "toggleEquipHelmet",
+  "name": {
+   "fr": "Mettre ou enlever le casque",
+   "en": "Put on or take off the helmet"
+  },
+  "theme": "player",
+  "description": {
+   "fr": "Met ou enlève le casque du personnage.",
+   "en": "Puts on or takes off the character's helmet."
+  },
+  "search": "mettre ou enlever le casque put on or take off the helmet toggleequiphelmet"
+ },
+ {
+  "action": "v_atc_loading_area_request",
+  "name": {
+   "fr": "Demander une zone de chargement",
+   "en": "Request a loading area"
+  },
+  "theme": "ship",
+  "description": {
+   "fr": "Demande à l'ATC une zone de chargement : un emplacement où charger et décharger le vaisseau.",
+   "en": "Asks ATC for a loading area: a spot where the ship can be loaded and unloaded."
+  },
+  "search": "demander une zone de chargement request a loading area v_atc_loading_area_request"
+ },
+ {
+  "action": "v_atc_request",
+  "name": {
+   "fr": "Demander l'autorisation d'atterrir ou de décoller",
+   "en": "Request landing or takeoff clearance"
+  },
+  "theme": "ship",
+  "description": {
+   "fr": "Le jeu accepte la demande mais n'agit que près d'une zone d'atterrissage contrôlée.",
+   "en": "The game accepts the request but acts only near a controlled landing zone."
+  },
+  "search": "demander l'autorisation d'atterrir ou de decoller request landing or takeoff clearance v_atc_request"
+ },
+ {
+  "action": "v_close_all_doors",
+  "name": {
+   "fr": "Fermer toutes les portes",
+   "en": "Close all doors"
+  },
+  "theme": "ship",
+  "search": "fermer toutes les portes close all doors v_close_all_doors"
+ },
+ {
+  "action": "v_ifcs_command_toggle",
+  "name": {
+   "fr": "Basculer le comportement de commande",
+   "en": "Toggle command behaviour"
+  },
+  "theme": "assist",
+  "field": "ifcs_command_behaviour",
+  "search": "basculer le comportement de commande toggle command behaviour v_ifcs_command_toggle"
+ },
+ {
+  "action": "v_ifcs_core_toggle",
+  "name": {
+   "fr": "Basculer le cœur de l'IFCS",
+   "en": "Toggle IFCS core"
+  },
+  "theme": "assist",
+  "field": "ifcs_core",
+  "search": "basculer le cœur de l'ifcs toggle ifcs core v_ifcs_core_toggle"
+ },
+ {
+  "action": "v_ifcs_gravity_compensation_toggle",
+  "name": {
+   "fr": "Basculer la compensation de gravité",
+   "en": "Toggle gravity compensation"
+  },
+  "theme": "assist",
+  "field": "ifcs_gravity_comp",
+  "search": "basculer la compensation de gravite toggle gravity compensation v_ifcs_gravity_compensation_toggle"
+ },
+ {
+  "action": "v_ifcs_proximity_assist_toggle",
+  "name": {
+   "fr": "Basculer l'assistance de proximité",
+   "en": "Toggle proximity assist"
+  },
+  "theme": "assist",
+  "field": "ifcs_prox_assist",
+  "search": "basculer l'assistance de proximite toggle proximity assist v_ifcs_proximity_assist_toggle"
+ },
+ {
+  "action": "v_ifcs_speed_limiter_toggle",
+  "name": {
+   "fr": "Basculer le limiteur de vitesse",
+   "en": "Toggle speed limiter"
+  },
+  "theme": "assist",
+  "field": "ifcs_speed_limiter",
+  "search": "basculer le limiteur de vitesse toggle speed limiter v_ifcs_speed_limiter_toggle"
+ },
+ {
+  "action": "v_ifcs_stability_toggle",
+  "name": {
+   "fr": "Basculer l'assistance de stabilité",
+   "en": "Toggle stability assist"
+  },
+  "theme": "assist",
+  "field": "ifcs_stability",
+  "search": "basculer l'assistance de stabilite toggle stability assist v_ifcs_stability_toggle"
+ },
+ {
+  "action": "v_ifcs_throttle_swap_mode",
+  "name": {
+   "fr": "Basculer le régulateur de vitesse",
+   "en": "Toggle cruise control"
+  },
+  "theme": "assist",
+  "field": "ifcs_cruise",
+  "search": "basculer le regulateur de vitesse toggle cruise control v_ifcs_throttle_swap_mode"
+ },
+ {
+  "action": "v_ifcs_toggle_esp",
+  "name": {
+   "fr": "Basculer la précision du manche (ESP)",
+   "en": "Toggle enhanced stick precision (ESP)"
+  },
+  "theme": "assist",
+  "field": "ifcs_esp",
+  "search": "basculer la precision du manche (esp) toggle enhanced stick precision (esp) v_ifcs_toggle_esp"
+ },
+ {
+  "action": "v_ifcs_toggle_gforce_safety",
+  "name": {
+   "fr": "Basculer le G-Safe",
+   "en": "Toggle G-Safe"
+  },
+  "theme": "assist",
+  "field": "ifcs_g_safe",
+  "search": "basculer le g-safe toggle g-safe v_ifcs_toggle_gforce_safety"
+ },
+ {
+  "action": "v_ifcs_vector_decoupling_toggle",
+  "name": {
+   "fr": "Basculer le vol découplé",
+   "en": "Toggle decoupled flight"
+  },
+  "theme": "assist",
+  "field": "ifcs_coupled",
+  "search": "basculer le vol decouple toggle decoupled flight v_ifcs_vector_decoupling_toggle"
+ },
+ {
+  "action": "v_ifcs_wind_compensation_toggle",
+  "name": {
+   "fr": "Basculer la compensation du vent",
+   "en": "Toggle wind compensation"
+  },
+  "theme": "assist",
+  "field": "ifcs_wind_comp",
+  "search": "basculer la compensation du vent toggle wind compensation v_ifcs_wind_compensation_toggle"
+ },
+ {
+  "action": "v_light_amplification_toggle",
+  "name": {
+   "fr": "Basculer l'amplification de lumière",
+   "en": "Toggle light amplification"
+  },
+  "theme": "vision",
+  "field": "light_amp",
+  "search": "basculer l'amplification de lumiere toggle light amplification v_light_amplification_toggle"
+ },
+ {
+  "action": "v_lights",
+  "name": {
+   "fr": "Allumer ou éteindre les feux",
+   "en": "Turn the lights on or off"
+  },
+  "theme": "ship",
+  "field": "lights",
+  "search": "allumer ou eteindre les feux turn the lights on or off v_lights"
+ },
+ {
+  "action": "v_lock_all_doors",
+  "name": {
+   "fr": "Verrouiller toutes les portes",
+   "en": "Lock all doors"
+  },
+  "theme": "ship",
+  "search": "verrouiller toutes les portes lock all doors v_lock_all_doors"
+ },
+ {
+  "action": "v_master_mode_set_nav",
+  "name": {
+   "fr": "Passer en mode NAV",
+   "en": "Switch to NAV mode"
+  },
+  "theme": "ship",
+  "search": "passer en mode nav switch to nav mode v_master_mode_set_nav"
+ },
+ {
+  "action": "v_master_mode_set_scm",
+  "name": {
+   "fr": "Passer en mode SCM",
+   "en": "Switch to SCM mode"
+  },
+  "theme": "ship",
+  "search": "passer en mode scm switch to scm mode v_master_mode_set_scm"
+ },
+ {
+  "action": "v_open_all_doors",
+  "name": {
+   "fr": "Ouvrir toutes les portes",
+   "en": "Open all doors"
+  },
+  "theme": "ship",
+  "search": "ouvrir toutes les portes open all doors v_open_all_doors"
+ },
+ {
+  "action": "v_power_toggle",
+  "name": {
+   "fr": "Basculer l'alimentation de tous les systèmes",
+   "en": "Toggle power to all systems"
+  },
+  "theme": "power",
+  "field": "pwr_all",
+  "search": "basculer l'alimentation de tous les systemes toggle power to all systems v_power_toggle"
+ },
+ {
+  "action": "v_power_toggle_shields",
+  "name": {
+   "fr": "Basculer l'alimentation des boucliers",
+   "en": "Toggle shield power"
+  },
+  "theme": "power",
+  "field": "pwr_shields",
+  "search": "basculer l'alimentation des boucliers toggle shield power v_power_toggle_shields"
+ },
+ {
+  "action": "v_power_toggle_thrusters",
+  "name": {
+   "fr": "Basculer l'alimentation des moteurs",
+   "en": "Toggle engine power"
+  },
+  "theme": "power",
+  "field": "pwr_engines",
+  "search": "basculer l'alimentation des moteurs toggle engine power v_power_toggle_thrusters"
+ },
+ {
+  "action": "v_power_toggle_weapons",
+  "name": {
+   "fr": "Basculer l'alimentation des armes",
+   "en": "Toggle weapon power"
+  },
+  "theme": "power",
+  "field": "pwr_weapons",
+  "search": "basculer l'alimentation des armes toggle weapon power v_power_toggle_weapons"
+ },
+ {
+  "action": "v_set_quantum_mode",
+  "name": {
+   "fr": "Passer en mode quantique",
+   "en": "Switch to quantum mode"
+  },
+  "theme": "quantum",
+  "description": {
+   "fr": "Passe en mode de vol quantique, pour les voyages quantiques : pas de bouclier ni d'armes, vitesse bien plus élevée. L'autre mode est SCM (vol normal : boucliers, armes, vitesse limitée).",
+   "en": "Switches to quantum flight mode, for quantum travel: no shields nor weapons, much higher speed. The other mode is SCM (normal flight: shields, weapons, limited speed)."
+  },
+  "search": "passer en mode quantique switch to quantum mode v_set_quantum_mode"
+ },
+ {
+  "action": "v_toggle_all_doorlocks",
+  "name": {
+   "fr": "Verrouiller ou déverrouiller les portes",
+   "en": "Lock or unlock the doors"
+  },
+  "theme": "ship",
+  "field": "doors_lock",
+  "search": "verrouiller ou deverrouiller les portes lock or unlock the doors v_toggle_all_doorlocks"
+ },
+ {
+  "action": "v_toggle_all_doors",
+  "name": {
+   "fr": "Ouvrir ou fermer les portes",
+   "en": "Open or close the doors"
+  },
+  "theme": "ship",
+  "field": "doors_open",
+  "search": "ouvrir ou fermer les portes open or close the doors v_toggle_all_doors"
+ },
+ {
+  "action": "v_toggle_landing_system",
+  "name": {
+   "fr": "Sortir ou rentrer le train",
+   "en": "Deploy or retract the landing gear"
+  },
+  "theme": "flight",
+  "field": "gear",
+  "search": "sortir ou rentrer le train deploy or retract the landing gear v_toggle_landing_system"
+ },
+ {
+  "action": "v_transform_deploy",
+  "name": {
+   "fr": "Déployer la transformation",
+   "en": "Deploy the transformation"
+  },
+  "theme": "flight",
+  "field": "transformation",
+  "search": "deployer la transformation deploy the transformation v_transform_deploy"
+ },
+ {
+  "action": "v_transform_retract",
+  "name": {
+   "fr": "Rentrer la transformation",
+   "en": "Retract the transformation"
+  },
+  "theme": "flight",
+  "field": "transformation",
+  "search": "rentrer la transformation retract the transformation v_transform_retract"
+ },
+ {
+  "action": "v_unlock_all_doors",
+  "name": {
+   "fr": "Déverrouiller toutes les portes",
+   "en": "Unlock all doors"
+  },
+  "theme": "ship",
+  "search": "deverrouiller toutes les portes unlock all doors v_unlock_all_doors"
+ },
+ {
+  "action": "v_vtol_toggle",
+  "name": {
+   "fr": "Basculer les propulseurs VTOL",
+   "en": "Toggle VTOL thrusters"
+  },
+  "theme": "flight",
+  "field": "vtol",
+  "search": "basculer les propulseurs vtol toggle vtol thrusters v_vtol_toggle"
+ },
+ {
+  "action": "v_weapon_gimbals_state_toggle",
+  "name": {
+   "fr": "Bloquer ou libérer les cardans",
+   "en": "Lock or free the gimbals"
+  },
+  "theme": "weapons",
+  "field": "wpn_gimbal",
+  "search": "bloquer ou liberer les cardans lock or free the gimbals v_weapon_gimbals_state_toggle"
+ },
+ {
+  "action": "v_weapon_pip_combination_type_toggle",
+  "name": {
+   "fr": "Basculer le pip unique",
+   "en": "Toggle the single pip"
+  },
+  "theme": "weapons",
+  "field": "wpn_single_pip",
+  "search": "basculer le pip unique toggle the single pip v_weapon_pip_combination_type_toggle"
+ },
+ {
+  "action": "v_weapon_pip_fade_toggle",
+  "name": {
+   "fr": "Basculer les pips en fondu",
+   "en": "Toggle fading pips"
+  },
+  "theme": "weapons",
+  "field": "wpn_pip_fade",
+  "search": "basculer les pips en fondu toggle fading pips v_weapon_pip_fade_toggle"
+ },
+ {
+  "action": "v_weapon_pip_prec_line_toggle",
+  "name": {
+   "fr": "Basculer les lignes de visée de précision",
+   "en": "Toggle precision aiming lines"
+  },
+  "theme": "weapons",
+  "field": "wpn_prec_lines",
+  "search": "basculer les lignes de visee de precision toggle precision aiming lines v_weapon_pip_prec_line_toggle"
+ },
+ {
+  "action": "v_weapon_pip_toggle_lead_lag",
+  "name": {
+   "fr": "Basculer les pips d'avance ou de retard",
+   "en": "Toggle lead or lag pips"
+  },
+  "theme": "weapons",
+  "field": "wpn_lag_pip",
+  "search": "basculer les pips d'avance ou de retard toggle lead or lag pips v_weapon_pip_toggle_lead_lag"
+ },
+ {
+  "action": "v_weapon_staggered_fire_toggle",
+  "name": {
+   "fr": "Basculer le tir décalé",
+   "en": "Toggle staggered fire"
+  },
+  "theme": "weapons",
+  "field": "wpn_stagger",
+  "search": "basculer le tir decale toggle staggered fire v_weapon_staggered_fire_toggle"
+ },
+ {
+  "action": "v_weapon_ui_scale_toggle",
+  "name": {
+   "fr": "Basculer l'interface des armes agrandie",
+   "en": "Toggle the magnified weapon UI"
+  },
+  "theme": "weapons",
+  "field": "wpn_magnified",
+  "search": "basculer l'interface des armes agrandie toggle the magnified weapon ui v_weapon_ui_scale_toggle"
+ }
+]

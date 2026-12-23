@@ -7,6 +7,64 @@ Projet indépendant et non officiel, ni approuvé ni soutenu par Roberts Space I
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23
+
+Le temps de jeu et ses statistiques, l'export et l'import de vos données, des widgets plus faciles à
+régler (crayon, aperçu, conditions d'affichage, galerie de modèles) et un assistant de configuration
+par MCP. Restent à confirmer : l'alerte missile n'a pas encore été vue en jeu ; l'assistant MCP n'a
+pas été essayé avec une vraie IA ; les heures tirées des journaux du jeu sont une estimation ; l'effet
+de l'overlay sur les FPS du jeu n'est pas mesuré ; le correctif de l'overlay lent à démarrer est
+vérifié par des tests automatiques, pas encore en jeu.
+
+### Ajouts
+
+- Fenêtre de réglages d'un widget, aperçu fidèle et éditeurs simplifiés (ticket 509) : l'aperçu montre le widget à ses proportions réelles (sa place sur la grille, ou sur un écran de jeu 1920 × 1080 pour l'overlay, avec échelle, opacité et fond) et suit chaque réglage ; valeurs d'exemple par défaut (une case montre celles du jeu), pour voir seuils, bornes et couleurs même à pied ou sans le jeu ; état des conditions sous l'aperçu, sans jamais le masquer. Boutons **Dupliquer**, **Supprimer** (avec **Annuler** pour remettre le widget au même endroit) et **Mettre devant** (overlay) dans la fenêtre. Le panneau de droite des deux éditeurs disparaît, la grille prend sa place : couleurs de l'écran et liste des widgets de l'overlay à gauche, tout le reste dans la fenêtre. Un test vérifie que chaque réglage de chaque widget change l'aperçu.
+
+- Widgets prêts à l'emploi (ticket 506) : 24 modèles dans une fenêtre de l'éditeur d'écrans et de l'éditeur d'overlay (sans les modèles à boutons), par thème, avec recherche, aperçu en direct et description. Alertes (boucliers, coque, hydrogène, carburant quantique, faim, soif, oxygène, santé, surchauffe, température du corps, missile, boost) et lectures courantes (vitesse et altitude, approche, facteur de charge, saut quantique, voyage quantique, besoins vitaux, environnement, temps de jeu, réseau, images par seconde, train / VTOL / feux, contrôle aérien). Seulement des données confirmées, aucune connue pour rester vide. Un modèle ajouté est un widget normal. Lisibles par l'assistant MCP (`list_widget_models`).
+- Assistant IA (MCP), contexte (ticket 508) : `list_data` et `list_actions` donnent noms français et anglais, thème, description, type, unité, plage, états, seuils et « à confirmer », champs du pont (`sd.*`) compris, filtrables par thème et recherche ; nouvel outil `get_guide` (vues et bascule, quantum, overlay, `view` / `set_view_screen` / `show` / `when` et conditions, grille, tailles conseillées, exemple d'écran et d'overlay validés). Faits depuis la même source que la documentation et l'éditeur, vérifiés par test. Toujours aucune valeur ni vue en cours.
+- Conditions d'affichage sur les données du jeu (ticket 505), pour les écrans et l'overlay : une donnée (celle du widget ou une autre), un opérateur (au-dessus, en dessous, entre, égal, différent ; pour les états, textes et oui / non : l'une des valeurs ou aucune), une valeur ; plusieurs conditions : toutes ou au moins une. Extension du `when` existant (les écrans existants restent valides et inchangés), `whenMode` en plus. Donnée absente : condition non remplie, et l'éditeur l'indique en direct. 0,5 s pour apparaître, 1,5 s pour disparaître, contre le clignotement. Un widget masqué garde sa place sans rien de cliquable ; une condition ne déclenche jamais d'action. Validées dans le navigateur (Zod) et par le pont (serde), dans l'export, l'import et l'assistant MCP, qui écrit des conditions sans jamais savoir si elles sont remplies.
+- Fenêtre de réglages d'un widget (ticket 504), dans l'éditeur d'écrans et l'éditeur d'overlay : le widget sélectionné porte un crayon (40 px, au doigt ou au clavier avec Entrée) qui ouvre tous ses réglages en trois onglets (Données, Apparence, Conditions) avec un aperçu en direct. « Annuler » ou Échap remet l'état d'avant, « Valider » le garde. Un glisser depuis le crayon déplace le widget.
+- Interrupteur « Énergie » (écran Minage) en état déduit (ticket 507) : allumé dès qu'un groupe d'alimentation l'est, comme le widget Alimentation, avec « état déduit » dans l'info-bulle et « — » quand aucun groupe n'est connu. Le clic garde la même action du jeu. La donnée brute pwr_all, à on seulement quand les 9 groupes le sont, reste « à confirmer » dans la documentation.
+- Temps de jeu (ticket 483). StarDashboard compte le temps en jeu, menu pause compris, sans le menu principal ni les chargements. Une session correspond à un lancement du jeu ; une coupure, une 30k ou une relance de StarDashboard ne créent pas de nouvelle session.
+- Cases « Temps de session » et « Temps total » dans le widget Session, non cochées dans les widgets existants. Les deux compteurs sont aussi disponibles dans Valeur et dans l'overlay.
+- Historique des sessions (date, durée, shard) dans le panneau Session.
+- Dans les Réglages : saisie des heures déjà jouées, et remise à zéro du total ou de l'historique, chacune avec confirmation.
+- Les données restent dans `%APPDATA%\StarDashboard\playtime.json`. Rien n'est écrit en mode démo ni en relecture.
+- Temps de jeu synchronisé à chaque lancement avec les journaux du jeu (`Game.log` et `logbackups` du canal LIVE), lus en arrière-plan et en lecture seule : les parties jouées sans StarDashboard sont ajoutées, une partie mesurée en partie est complétée, sans double compte. Ajout seulement : un fichier supprimé ou tronqué n'enlève jamais d'heures. Seuls les fichiers nouveaux ou modifiés sont relus. Après une remise à zéro du total, seules les parties jouées ensuite sont ajoutées. Les heures saisies à la main s'ajoutent et ne sont jamais modifiées. Un bouton des Réglages relit tous les journaux, avec un aperçu et une confirmation. Les périodes en jeu de chaque session sont gardées pour les statistiques (ticket 487).
+- Bouton « Exporter mes données » dans les Réglages (ticket 489) : un fichier JSON versionné (`stardashboard-export`, version 1) avec les écrans personnels, l'overlay, les réglages et le temps de jeu avec l'historique, prévu pour un import. Jamais la passphrase, les journaux ni un chemin du PC. Depuis le PC où tourne StarDashboard seulement.
+- Page Statistiques (menu ☰, ticket 488) : chiffres clés (total, 7 et 30 derniers jours, sessions, durée moyenne, plus longue session, jours joués, plus longue série), calendrier des jours joués avec choix de l'année, temps par jour de la semaine et heure, et barres par mois. Détail au survol ou au clavier, en heure locale, sessions à cheval sur minuit réparties sur les deux jours. Les heures saisies comptent dans le total seulement ; le temps venu des journaux est marqué « estimation ». Une seule teinte, légende, sans défilement sur tablette. Historique simulé en mode démo.
+
+- Bouton « Importer mes données » dans les Réglages (ticket 492) : aperçu de ce qui changera avant toute écriture, choix des parties à importer, puis confirmation. Écrans, overlay et réglages remplacés (les écrans présents seulement sur le PC sont gardés ; jamais le port, le réseau local ni la passphrase). Temps de jeu fusionné en ajout seulement, sans double compte : réimporter le même fichier ne change rien ; choix des heures saisies quand elles diffèrent et respect de la remise à zéro. Sauvegarde automatique avant l'import et bouton « Annuler le dernier import ». Écriture tout ou rien. Fichier limité à 8 Mio, vérifié par le pont et l'interface ; version plus récente refusée, champs inconnus signalés. Depuis le PC où tourne StarDashboard seulement.
+
+- Données et actions rangées par thème avec une recherche (nom traduit, nom anglais, identifiant, unité, sans tenir compte des accents) partout où on les choisit, dans l'éditeur des écrans et de l'overlay (ticket 493). Noms des données et des actions traduits dans les six langues ; la page de debug cherche aussi sans accents et sur le nom anglais. Nouvelle documentation générée depuis le catalogue, en français et en anglais (`docs/donnees-et-actions.md`, `docs/data-and-actions.md`), vérifiée par les tests ; elle signale ce qui reste à confirmer en jeu.
+
+- Widget « Missile entrant » pour les écrans et l'overlay (ticket 491) : visible seulement pendant l'alerte de missile entrant du jeu (voyant `ann_misl`), orange ou rouge selon l'alerte, clignotant comme le voyant ; toujours visible dans les éditeurs avec un badge. Ni nombre ni distance : le jeu ne les donne pas. Alerte simulée de temps en temps en mode démo (phase tourelle). À confirmer en jeu.
+
+- Documentation : poussée du boost (boost_output, boost seul de 0 à 1) et facteur de charge maximal (g_max, pic atteint et non limite ; libellé « Facteur de charge max atteint ») confirmés. « Tous les systèmes alimentés » (pwr_all) expliqué : le SDK exige les 9 groupes, il reste donc éteint sur un vaisseau dont le générateur de gravité est coupé (ticket 503).
+- Faim et soif lues de 0 à 100, 100 étant rassasié (confirmé par Kilian) : alerte quand elles sont basses (30, 15, 5), dans tous les widgets (ticket 500). Documentation de la faim, de la soif, de « Demander une zone de chargement » et de « Passer en mode quantique » complétée ; ces trois points ne sont plus « à confirmer ».
+
+- Assistant de configuration (MCP, ticket 494) : `sd-bridge.exe mcp` permet à un client MCP de lire et modifier les écrans, l'écran de chaque vue et l'overlay, et de lire le catalogue (types de widgets, noms des données et des actions). Jamais une valeur du jeu ni une action du jeu, garanti par construction et vérifié par des tests. Désactivé par défaut, activé dans les Réglages ; seulement depuis ce PC, jamais par le réseau local ni depuis une page web ; jeton propre (DPAPI, renouvelable, comparé en temps constant) ; débit limité. Écriture avec la révision lue (conflit si l'éditeur a changé la même chose), mêmes vérifications que l'éditeur, sauvegarde avant chaque modification, journal dans les Réglages avec les boutons et liens ajoutés signalés, annulation qui n'écrase jamais une modification faite depuis sans confirmation. Les éditeurs ouverts proposent de recharger. Documentation en français et en anglais (`docs/assistant-mcp.md`, `docs/assistant-mcp-en.md`). Nouvelle dépendance `jsonschema` (MIT) pour vérifier avec les schémas de l'éditeur.
+
+### Corrections
+
+- Galerie de widgets : boutons et champ de recherche au style de l'application (ticket 513).
+- Vitesse et altitude : en voyage quantique (720 000 000 km/h), le nombre et son unité sont réduits pour tenir dans la case au lieu d'être coupés (ticket 514).
+- Messages par-dessus la page (ticket 511) : « Enregistré », « Widget supprimé » avec **Annuler**, export, import, réglages… s'affichent en bas au milieu, par-dessus le contenu, dans un seul composant pour toute l'application : la grille et les boutons Enregistrer / Annuler ne bougent plus. Ils partent seuls (4 s, 10 s avec un bouton) ; une erreur reste jusqu'à sa fermeture. Annoncés aux lecteurs d'écran. Les erreurs de validation et le bandeau « L'assistant IA a modifié la configuration » se superposent au haut de la grille au lieu de la pousser.
+
+- Boost en % (ticket 510) : réserve et poussée du boost (`boost_reserves`, `boost_output`) s'affichent de 0 à 100 % au lieu de 0 à 1, partout (widgets, jauges, overlay, conditions, seuils, assistant MCP, documentation), par la même conversion que le carburant et la pression. Les écrans et overlays enregistrés avant gardent le même effet : leurs conditions, bornes et seuils sur le boost sont multipliés par 100 une seule fois, à la lecture (marque `units: 2`). Pression : 1013 hPa au sol, comme le texte du jeu (le jeu envoie 1 atmosphère), « à confirmer » retiré. Radiation ambiante : toujours sans unité connue.
+
+- Éditeur de l'overlay : l'échelle du contenu ne changeait pas l'aperçu de la fenêtre de réglages (zoom fixe, proportions ignorées) (ticket 509).
+- Courbe : une nouvelle couleur ou de nouvelles bornes (minimum, maximum) ne s'affichaient qu'après un rechargement de la page (ticket 509).
+
+- Overlay : quand WebView2 met plus d'une minute à démarrer (StarDashboard lancé avec Windows, pendant le chargement du jeu), la fenêtre de l'overlay n'est plus abandonnée puis fermée : elle s'affiche dès qu'elle est prête, avec ce qui a été demandé entre-temps. Les journaux donnent la raison de chaque masquage de l'overlay. Vérifié par des tests automatiques, pas encore en jeu.
+
+### Documentation
+
+- README (anglais et français) à jour avec les nouveautés de la 1.3.0, nouvelles captures (fenêtre de
+  réglages, galerie de widgets, statistiques) prises en mode démo.
+- Confidentialité : les journaux du jeu lus en local, ce que l'assistant MCP envoie au fournisseur de
+  l'IA, les sauvegardes et les fichiers de l'assistant.
+
 ## [1.2.1] - 2026-12-22
 
 Correctifs de l'overlay en jeu.

@@ -25,6 +25,8 @@ tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 tracing-appender = "0.2"
+jsonschema = { version = "0.67.0", default-features = false }
+getrandom = "0.3"
 
 [target.'cfg(windows)'.dependencies]
 tauri-winrt-notification = "0.8"
@@ -37,6 +39,7 @@ windows-sys = { version = "0.61", features = [
     "Win32_Security", "Win32_Security_Cryptography",
     "Win32_System_Console",
     "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_Memory",
     "Win32_System_Registry",
     "Win32_System_Threading",

@@ -9,6 +9,7 @@
   const PAGES: { page: Page; href: string; label: Key }[] = [
     { page: 'home', href: '#/', label: 'nav.dashboard' },
     { page: 'editor', href: '#/editor', label: 'nav.editor' },
+    { page: 'stats', href: '#/stats', label: 'nav.stats' },
     { page: 'settings', href: '#/settings', label: 'nav.settings' },
     { page: 'debug', href: '#/debug', label: 'nav.fields' },
     { page: 'widgets', href: '#/dev/widgets', label: 'nav.widgets' },

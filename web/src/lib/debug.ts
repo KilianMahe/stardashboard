@@ -1,6 +1,7 @@
 // Rows of the debug page: every catalog field, plus fields the bridge sent that the catalog lacks.
 
-import { FIELDS } from './catalog'
+import { FIELDS, englishName } from './catalog'
+import { fold } from './dataPicker'
 import { t } from './i18n/index.svelte'
 import type { Fields, RawValue } from './protocol'
 
@@ -54,9 +55,9 @@ export function debugRows(fields: Fields, query = ''): DebugRow[] {
       text: field.text,
     })
   }
-  const needle = query.trim().toLowerCase()
+  const needle = fold(query.trim())
   if (needle === '') return rows
   return rows.filter((row) =>
-    [row.id, row.label, row.longLabel, row.source].some((part) => part.toLowerCase().includes(needle)),
+    [row.id, row.label, row.longLabel, englishName(row.id) ?? '', row.source].some((part) => fold(part).includes(needle)),
   )
 }

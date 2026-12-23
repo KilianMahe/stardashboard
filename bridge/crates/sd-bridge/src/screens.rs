@@ -10,7 +10,82 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use serde::Deserialize;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
+
+/// Revision of the shown units (`units`, ticket 510): older files leave it out and the dashboard
+/// converts their limits once when it reads them (`web/src/lib/units.ts`).
+pub const UNITS_REVISION: u64 = 2;
+
+/// Fields whose shown value was multiplied since the files without `units`, and by how much: the
+/// same list as `RESCALED` in `web/src/lib/units.ts`.
+const RESCALED: [(&str, f64); 2] = [("boost_reserves", 100.0), ("boost_output", 100.0)];
+
+fn rescaled(field: Option<&Value>) -> Option<f64> {
+    let field = field?.as_str()?;
+    RESCALED
+        .iter()
+        .find(|(id, _)| *id == field)
+        .map(|(_, f)| *f)
+}
+
+fn scale(value: &mut Value, factor: f64) {
+    if let Some(n) = value.as_f64() {
+        // 0.3 × 100 without the float noise.
+        let scaled = format!("{:.12}", n * factor)
+            .parse::<f64>()
+            .unwrap_or(n * factor);
+        *value = json!(scaled);
+    }
+}
+
+/// A widget in the units shown now, as the dashboard reads it (`migrateWidget`).
+fn migrate_widget(widget: &mut Value) {
+    if let Some(rules) = widget.get_mut("when").and_then(Value::as_array_mut) {
+        for rule in rules {
+            if let Some(factor) = rescaled(rule.get("field")) {
+                for key in ["value", "to"] {
+                    if let Some(v) = rule.get_mut(key) {
+                        scale(v, factor);
+                    }
+                }
+            }
+        }
+    }
+    if let Some(factor) = rescaled(widget.get("field")) {
+        for key in ["min", "max"] {
+            if let Some(v) = widget.get_mut(key) {
+                scale(v, factor);
+            }
+        }
+        for key in ["low", "high"] {
+            if let Some(limits) = widget.get_mut(key).and_then(Value::as_object_mut) {
+                limits.values_mut().for_each(|v| scale(v, factor));
+            }
+        }
+    }
+}
+
+/// A screen (`widgets`) or an overlay (`items[].widget`) without the units mark, in the units
+/// shown now and marked, as the dashboard reads it: what the assistant reads too (ticket 510).
+#[must_use]
+pub fn in_units_of_now(doc: &Value) -> Value {
+    let mut doc = doc.clone();
+    if doc.get("units").is_some() || !doc.is_object() {
+        return doc;
+    }
+    if let Some(widgets) = doc.get_mut("widgets").and_then(Value::as_array_mut) {
+        widgets.iter_mut().for_each(migrate_widget);
+    }
+    if let Some(items) = doc.get_mut("items").and_then(Value::as_array_mut) {
+        for item in items {
+            if let Some(widget) = item.get_mut("widget") {
+                migrate_widget(widget);
+            }
+        }
+    }
+    doc["units"] = json!(UNITS_REVISION);
+    doc
+}
 
 /// Version of the screen format the bridge stores (`schemaVersion`).
 pub const SCHEMA_VERSION: u64 = 1;
@@ -24,7 +99,7 @@ const MAX_WIDGETS: usize = 64;
 const MAX_DEPTH: usize = 8;
 
 /// The widget types of the format (`schemas/screen.schema.json`).
-pub const WIDGET_TYPES: [&str; 31] = [
+pub const WIDGET_TYPES: [&str; 32] = [
     "vitals",
     "biometrics",
     "ship",
@@ -52,6 +127,7 @@ pub const WIDGET_TYPES: [&str; 31] = [
     "location",
     "contract",
     "quantum",
+    "missile",
     "curve",
     "switches",
     "actions",
@@ -80,6 +156,8 @@ const THEME_COLORS: [&str; 13] = [
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 struct Doc {
     schema_version: Value,
+    #[serde(default)]
+    units: Option<Value>,
     id: String,
     name: String,
     view: Option<String>,
@@ -142,6 +220,94 @@ pub(crate) fn check_text(value: &Value, path: &str, depth: usize, errors: &mut V
     }
 }
 
+/// The contexts a widget's `when` may name (the quantum jump, then the views).
+const CONTEXTS: [&str; 5] = ["quantum", "on_foot", "pilot", "crew", "mining"];
+/// Operators of a condition on the data: on numbers, then on states, texts and yes / no.
+const NUMBER_OPS: [&str; 5] = ["above", "below", "between", "equal", "notEqual"];
+const STATE_OPS: [&str; 2] = ["is", "isNot"];
+const MAX_RULES: usize = 8;
+const MAX_RULE_VALUES: usize = 16;
+
+/// Checks a widget's `when` and `whenMode`: known contexts once each, at most [`MAX_RULES`]
+/// conditions on the data, each with an operator and the values it needs. The web app checks the
+/// rest (the field exists, the operator suits it).
+pub(crate) fn check_when(widget: &Map<String, Value>, path: &str, errors: &mut Vec<String>) {
+    if let Some(mode) = widget.get("whenMode")
+        && !matches!(mode.as_str(), Some("all" | "any"))
+    {
+        errors.push(format!("{path}.whenMode : « all » ou « any » attendu"));
+    }
+    let Some(when) = widget.get("when") else {
+        return;
+    };
+    let Some(list) = when.as_array().filter(|l| !l.is_empty()) else {
+        errors.push(format!("{path}.when : liste non vide attendue"));
+        return;
+    };
+    let mut contexts = Vec::new();
+    let mut rules = 0;
+    for (i, condition) in list.iter().enumerate() {
+        let at = format!("{path}.when.{i}");
+        match condition {
+            Value::String(context) if CONTEXTS.contains(&context.as_str()) => {
+                if contexts.contains(context) {
+                    errors.push(format!("{at} : contexte en double"));
+                }
+                contexts.push(context.clone());
+            }
+            Value::Object(rule) => {
+                rules += 1;
+                check_rule(rule, &at, errors);
+            }
+            _ => errors.push(format!("{at} : condition inconnue")),
+        }
+    }
+    if rules > MAX_RULES {
+        errors.push(format!(
+            "{path}.when : {MAX_RULES} conditions sur les données au plus"
+        ));
+    }
+}
+
+fn check_rule(rule: &Map<String, Value>, at: &str, errors: &mut Vec<String>) {
+    if rule
+        .keys()
+        .any(|k| !matches!(k.as_str(), "field" | "op" | "value" | "to" | "values"))
+    {
+        errors.push(format!("{at} : clé inconnue"));
+    }
+    let field = rule
+        .get("field")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if field.is_empty() || field.len() > 64 {
+        errors.push(format!("{at}.field : donnée attendue"));
+    }
+    let op = rule.get("op").and_then(Value::as_str).unwrap_or_default();
+    let number = |key: &str| rule.get(key).is_some_and(Value::is_number);
+    if NUMBER_OPS.contains(&op) {
+        if !number("value") || (op == "between") != number("to") || rule.contains_key("values") {
+            errors.push(format!("{at} : valeur attendue (deux pour « between »)"));
+        }
+    } else if STATE_OPS.contains(&op) {
+        let values = rule.get("values").and_then(Value::as_array);
+        let fine = values.is_some_and(|v| {
+            (1..=MAX_RULE_VALUES).contains(&v.len())
+                && v.iter().all(|x| {
+                    x.as_str()
+                        .is_some_and(|s| !s.is_empty() && s.chars().count() <= 64)
+                })
+        });
+        if !fine || rule.contains_key("value") || rule.contains_key("to") {
+            errors.push(format!(
+                "{at}.values : 1 à {MAX_RULE_VALUES} valeurs attendues"
+            ));
+        }
+    } else {
+        errors.push(format!("{at}.op : opérateur inconnu « {op} »"));
+    }
+}
+
 fn int(widget: &Map<String, Value>, key: &str) -> Option<u64> {
     widget.get(key).and_then(Value::as_u64)
 }
@@ -162,6 +328,13 @@ pub fn validate(value: &Value) -> Result<(), Vec<String>> {
     };
     if doc.schema_version.as_u64() != Some(SCHEMA_VERSION) {
         errors.push(format!("schemaVersion : version {SCHEMA_VERSION} attendue"));
+    }
+    if doc
+        .units
+        .as_ref()
+        .is_some_and(|u| u.as_u64() != Some(UNITS_REVISION))
+    {
+        errors.push(format!("units : {UNITS_REVISION} attendu"));
     }
     if !valid_id(&doc.id) {
         errors.push("id : lettres minuscules, chiffres et tirets, 48 au plus".into());
@@ -196,6 +369,7 @@ pub fn validate(value: &Value) -> Result<(), Vec<String>> {
         if !WIDGET_TYPES.contains(&kind) {
             errors.push(format!("widgets.{i}.type : widget inconnu « {kind} »"));
         }
+        check_when(widget, &format!("widgets.{i}"), &mut errors);
         match (
             int(widget, "x"),
             int(widget, "y"),
@@ -369,6 +543,51 @@ mod tests {
     }
 
     #[test]
+    fn checks_the_conditions_of_a_widget() {
+        let with = |when: Value, mode: Option<&str>| {
+            let mut s = screen("conditions");
+            s["widgets"][0]["when"] = when;
+            if let Some(mode) = mode {
+                s["widgets"][0]["whenMode"] = json!(mode);
+            }
+            validate(&s)
+        };
+        // The contexts as before, and conditions on the data.
+        assert_eq!(with(json!(["quantum", "pilot"]), None), Ok(()));
+        assert_eq!(
+            with(
+                json!([
+                    "pilot",
+                    { "field": "shields", "op": "below", "value": 30 },
+                    { "field": "h2_fuel", "op": "between", "value": 10, "to": 20 },
+                    { "field": "gear", "op": "is", "values": ["DEPLOYED", "DEPLOYING"] }
+                ]),
+                Some("any")
+            ),
+            Ok(())
+        );
+        for bad in [
+            json!([]),
+            json!(["pilot", "pilot"]),
+            json!(["flying"]),
+            json!([{ "field": "shields", "op": "below" }]),
+            json!([{ "field": "shields", "op": "between", "value": 1 }]),
+            json!([{ "field": "gear", "op": "is", "values": [] }]),
+            json!([{ "field": "gear", "op": "is", "value": 1, "values": ["DEPLOYED"] }]),
+            json!([{ "field": "gear", "op": "matches", "values": ["x"] }]),
+            json!([{ "field": "gear", "op": "is", "values": ["x"], "then": "v_lights" }]),
+            json!([{ "field": "", "op": "above", "value": 1 }]),
+        ] {
+            assert!(with(bad.clone(), None).is_err(), "{bad}");
+        }
+        let nine: Vec<Value> = (0..9)
+            .map(|i| json!({ "field": "shields", "op": "above", "value": i }))
+            .collect();
+        assert!(with(Value::Array(nine), None).is_err());
+        assert!(with(json!(["pilot"]), Some("some")).is_err());
+    }
+
+    #[test]
     fn accepts_a_valid_screen_and_every_default_screen() {
         assert_eq!(validate(&screen("mon-ecran")), Ok(()));
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../screens");
@@ -424,6 +643,25 @@ mod tests {
         let errors = validate(&bad).unwrap_err();
         assert!(errors.iter().any(|e| e.starts_with("schemaVersion")));
         assert!(errors.iter().any(|e| e.starts_with("id")));
+
+        // An older file reads in the units of now, once (as web/src/lib/units.ts).
+        let mut old = screen("x");
+        old["widgets"][0] = json!({ "type": "bar", "x": 0, "y": 0, "w": 1, "h": 1, "field": "boost_output",
+            "max": 1, "low": { "warning": 0.3 },
+            "when": [{ "field": "boost_reserves", "op": "between", "value": 0.3, "to": 0.7 }, "pilot"] });
+        let now = in_units_of_now(&old);
+        assert_eq!(now["units"], json!(UNITS_REVISION));
+        assert_eq!(now["widgets"][0]["max"], json!(100.0));
+        assert_eq!(now["widgets"][0]["low"]["warning"], json!(30.0));
+        assert_eq!(now["widgets"][0]["when"][0]["to"], json!(70.0));
+        assert_eq!(in_units_of_now(&now), now);
+
+        // The units mark (ticket 510): left out (an older file) or the current one.
+        let mut marked = screen("x");
+        marked["units"] = json!(UNITS_REVISION);
+        assert!(validate(&marked).is_ok());
+        marked["units"] = json!(3);
+        assert!(validate(&marked).unwrap_err()[0].starts_with("units"));
 
         let mut bad = screen("x");
         bad["theme"] = json!({ "accent": "red; background: url(x)" });

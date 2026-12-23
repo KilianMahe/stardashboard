@@ -30,6 +30,8 @@ pub const WITH_BUTTONS: [&str; 4] = ["actions", "powercontrols", "flight", "swit
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 struct Doc {
     schema_version: Value,
+    #[serde(default)]
+    units: Option<Value>,
     name: String,
     hide_when_disconnected: bool,
     /// Frames of the widgets: background and border (shown when left out).
@@ -73,6 +75,16 @@ pub fn validate(value: &Value) -> Result<(), Vec<String>> {
     if doc.schema_version.as_u64() != Some(SCHEMA_VERSION) {
         errors.push(format!("schemaVersion : {SCHEMA_VERSION} attendu"));
     }
+    if doc
+        .units
+        .as_ref()
+        .is_some_and(|u| u.as_u64() != Some(crate::screens::UNITS_REVISION))
+    {
+        errors.push(format!(
+            "units : {} attendu",
+            crate::screens::UNITS_REVISION
+        ));
+    }
     if doc.name.trim().is_empty() || doc.name.chars().count() > 40 {
         errors.push("name : de 1 à 40 caractères".into());
     }
@@ -91,6 +103,7 @@ pub fn validate(value: &Value) -> Result<(), Vec<String>> {
             Some(kind) if WIDGET_TYPES.contains(&kind) => {}
             _ => errors.push(format!("{at} : type de widget inconnu")),
         }
+        crate::screens::check_when(&item.widget, &format!("{at}.widget"), &mut errors);
         let inside = |v: f64| (0.0..=100.0).contains(&v);
         let size = |v: f64| (2.0..=100.0).contains(&v);
         if !(inside(item.x) && inside(item.y) && size(item.w) && size(item.h))

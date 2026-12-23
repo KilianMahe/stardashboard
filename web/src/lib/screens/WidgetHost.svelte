@@ -25,6 +25,7 @@
   import JournalList from '../widgets/JournalList.svelte'
   import { journal } from '../journal.svelte'
   import QuantumCard from '../widgets/QuantumCard.svelte'
+  import MissileWarning from '../widgets/MissileWarning.svelte'
   import Readout from '../widgets/Readout.svelte'
   import RingGauge from '../widgets/RingGauge.svelte'
   import ShieldFaces from '../widgets/ShieldFaces.svelte'
@@ -122,6 +123,8 @@
   <ContractCard {fields} />
 {:else if w.type === 'quantum'}
   <QuantumCard {fields} />
+{:else if w.type === 'missile'}
+  <MissileWarning {fields} />
 {:else if w.type === 'curve'}
   <Curve {fields} field={w.field} label={w.label} window={w.window} min={w.min} max={w.max} color={w.color ? `--sd-${w.color}` : undefined} more={w.more} />
 {:else if w.type === 'switches'}

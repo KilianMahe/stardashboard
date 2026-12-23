@@ -6,6 +6,7 @@ import * as z from 'zod'
 import { t } from '../i18n/index.svelte'
 import { markup, widgetSchema, type Widget } from '../screens/schema'
 import { VIEWS, type ViewId } from '../views.svelte'
+import { UNITS_REVISION, migrateOverlay } from '../units'
 
 /** Version of the overlay format. Bumped on every incompatible change. */
 export const OVERLAY_SCHEMA_VERSION = 1
@@ -38,6 +39,8 @@ const item = z
 
 export const overlaySchema = z.strictObject({
   schemaVersion: z.literal(OVERLAY_SCHEMA_VERSION),
+  /** Revision of the shown units (ticket 510): left out in older files, converted when read. */
+  units: z.literal(UNITS_REVISION).optional(),
   name: z.string().min(1).max(40),
   /** Hides everything while the game is not connected. */
   hideWhenDisconnected: z.boolean(),
@@ -67,6 +70,7 @@ export function parseOverlay(input: unknown): OverlayParse {
   }
   const unsafe = markup(data)
   if (unsafe.length > 0) return { ok: false, errors: unsafe.slice(0, 20) }
+  data = migrateOverlay(data)
   const result = overlaySchema.safeParse(data)
   if (result.success) return { ok: true, overlay: result.data }
   return {
@@ -101,6 +105,7 @@ export function defaultOverlay(): OverlayLayout {
   })
   return {
     schemaVersion: OVERLAY_SCHEMA_VERSION,
+    units: UNITS_REVISION,
     name: 'Overlay',
     hideWhenDisconnected: true,
     items: [
