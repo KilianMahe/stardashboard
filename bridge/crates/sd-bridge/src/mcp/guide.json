@@ -222,7 +222,8 @@
    "never": "A condition only shows or hides a widget: it never triggers a game action. You are never told whether a condition holds now."
   }
  },
- "data": "list_data gives each data item: id, names (fr, en), theme, type, unit, range, states, warning limits (low / high), description, \"unsure\" when its meaning is still to be checked in the game (prefer the others), and \"source\": \"bridge\" for the bridge's own fields (sd.*). Filter it with theme and search.",
+ "format": "readout, bar and ring (and each item of their \"more\", and of vitals \"items\") take \"format\": { \"unit\": \"auto\" or a unit, \"decimals\": 0 to 4, \"from\": { unit: number } } for the data that list_data gives \"formats\". \"auto\": the unit follows the value (m, km, Mm, Gm; s, then \"2 min 05\", then \"1 h 12\"); \"from\": { \"Mm\": 5 } uses Mm from 5 Mm on (1 by default). Only the text changes: min, max, low, high and the conditions stay in the data's own unit (list_data unit). Without format: the default of list_data \"formats\".",
+ "data": "list_data gives each data item: id, names (fr, en), theme, type, unit, formats (other display units, when it has some), range, states, warning limits (low / high), description, \"unsure\" when its meaning is still to be checked in the game (prefer the others), and \"source\": \"bridge\" for the bridge's own fields (sd.*). Filter it with theme and search.",
  "models": "list_widget_models gives the ready-made widgets of the editors (alerts with their conditions, common readings), each a widget to place with x, y, w, h (and a title); onOverlay false for those with buttons.",
  "themes": [
   {

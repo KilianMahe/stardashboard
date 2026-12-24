@@ -76,33 +76,33 @@
   <Conditions {fields} />
 {:else if w.type === 'readout' && w.more?.length}
   <Multi count={1 + w.more.length} direction={w.direction}>
-    <Readout {fields} field={w.field} label={w.label} icon={w.symbol ?? (w.title ? fieldIcon(w.field) : null)} size={w.size} precision={w.precision} low={w.low} high={w.high} />
+    <Readout {fields} field={w.field} format={w.format} label={w.label} icon={w.symbol ?? (w.title ? fieldIcon(w.field) : null)} size={w.size} precision={w.precision} low={w.low} high={w.high} />
     {#each w.more as item, i (i)}
-      <Readout {fields} field={item.field} label={item.label} icon={w.title ? fieldIcon(item.field) : null} size={w.size} precision={w.precision} low={item.low} high={item.high} />
+      <Readout {fields} field={item.field} format={item.format} label={item.label} icon={w.title ? fieldIcon(item.field) : null} size={w.size} precision={w.precision} low={item.low} high={item.high} />
     {/each}
   </Multi>
 {:else if w.type === 'readout'}
-  <Readout {fields} field={w.field} label={w.label ?? (w.title ? '' : undefined)} icon={w.symbol ?? (w.title ? fieldIcon(w.field) : null)} size={w.size} precision={w.precision} low={w.low} high={w.high} />
+  <Readout {fields} field={w.field} format={w.format} label={w.label ?? (w.title ? '' : undefined)} icon={w.symbol ?? (w.title ? fieldIcon(w.field) : null)} size={w.size} precision={w.precision} low={w.low} high={w.high} />
 {:else if w.type === 'session'}
   <SessionLine {fields} entries={w.entries} />
 {:else if w.type === 'bar' && w.more?.length}
   <Multi count={1 + w.more.length} direction={w.direction}>
-    <BarGauge {fields} field={w.field} label={w.label} orientation={w.orientation} min={w.min} max={w.max} low={w.low} high={w.high} />
+    <BarGauge {fields} field={w.field} format={w.format} label={w.label} orientation={w.orientation} min={w.min} max={w.max} low={w.low} high={w.high} />
     {#each w.more as item, i (i)}
-      <BarGauge {fields} field={item.field} label={item.label} orientation={w.orientation} min={item.min} max={item.max} low={item.low} high={item.high} />
+      <BarGauge {fields} field={item.field} format={item.format} label={item.label} orientation={w.orientation} min={item.min} max={item.max} low={item.low} high={item.high} />
     {/each}
   </Multi>
 {:else if w.type === 'bar'}
-  <BarGauge {fields} field={w.field} label={w.label} orientation={w.orientation} min={w.min} max={w.max} low={w.low} high={w.high} />
+  <BarGauge {fields} field={w.field} format={w.format} label={w.label} orientation={w.orientation} min={w.min} max={w.max} low={w.low} high={w.high} />
 {:else if w.type === 'ring' && w.more?.length}
   <Multi count={1 + w.more.length} direction={w.direction}>
-    <RingGauge {fields} field={w.field} label={w.label} size={w.size} min={w.min} max={w.max} low={w.low} high={w.high} />
+    <RingGauge {fields} field={w.field} format={w.format} label={w.label} size={w.size} min={w.min} max={w.max} low={w.low} high={w.high} />
     {#each w.more as item, i (i)}
-      <RingGauge {fields} field={item.field} label={item.label} size={w.size} min={item.min} max={item.max} low={item.low} high={item.high} />
+      <RingGauge {fields} field={item.field} format={item.format} label={item.label} size={w.size} min={item.min} max={item.max} low={item.low} high={item.high} />
     {/each}
   </Multi>
 {:else if w.type === 'ring'}
-  <RingGauge {fields} field={w.field} label={w.label} size={w.size} min={w.min} max={w.max} low={w.low} high={w.high} />
+  <RingGauge {fields} field={w.field} format={w.format} label={w.label} size={w.size} min={w.min} max={w.max} low={w.low} high={w.high} />
 {:else if w.type === 'tape'}
   <Tape {fields} field={w.field} label={w.label} step={w.step} majorEvery={w.majorEvery} span={w.span} side={w.side} />
 {:else if w.type === 'compass'}

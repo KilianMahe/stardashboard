@@ -40,6 +40,7 @@ const SETTINGS: &[&str] = &[
     "language",
     "overlay",
     "overlayKeys",
+    "session",
 ];
 const PLAY: &[&str] = &[
     "startSeconds",
@@ -84,6 +85,8 @@ pub struct FileSettings {
     pub overlay: Option<bool>,
     #[serde(default)]
     pub overlay_keys: Option<crate::hotkeys::Keys>,
+    #[serde(default)]
+    pub session: Option<crate::settings::SessionDisplay>,
 }
 
 /// The play time of a file.
@@ -487,6 +490,7 @@ fn settings_of(file: &FileSettings, here: &crate::settings::Public) -> crate::se
             .overlay_keys
             .clone()
             .or_else(|| here.overlay_keys.clone()),
+        session: file.session.clone().or_else(|| here.session.clone()),
     }
 }
 
@@ -507,6 +511,9 @@ fn settings_preview(file: &FileSettings, here: &crate::settings::Public) -> Sett
     }
     if next.overlay_keys != here.overlay_keys {
         changes.push("overlayKeys");
+    }
+    if next.session != here.session {
+        changes.push("session");
     }
     let mut not_imported = Vec::new();
     if file.port.is_some_and(|port| port != here.port) {

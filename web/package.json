@@ -1,7 +1,7 @@
 {
   "name": "stardashboard-web",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@12.30.1",

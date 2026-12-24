@@ -32,8 +32,12 @@ test('chooses the screen of a view and refuses a bad port', async ({ page }) => 
   await expect(page.getByTestId('toasts')).toContainText(/Réglages enregistrés/)
 
   await page.goto('/#/')
-  await page.keyboard.press('2')
-  await expect(page.locator('[data-screen]')).toHaveAttribute('data-screen', 'mining')
+  // The key is read once the screen is there: pressed earlier, it would be lost.
+  await expect(page.locator('[data-screen]')).toBeVisible()
+  await expect(async () => {
+    await page.keyboard.press('2')
+    await expect(page.locator('[data-screen]')).toHaveAttribute('data-screen', 'mining', { timeout: 1_000 })
+  }).toPass({ timeout: 15_000 })
 
   await page.goto('/#/settings')
   await settings.getByLabel('Port du tableau de bord').fill('80')
@@ -111,10 +115,11 @@ test('the hours already played are typed in the settings, and each reset says wh
   await expect(play.getByLabel('Heures déjà jouées')).toHaveValue('0')
   expect(await hours()).toBe(0)
 
-  // The history is in the Session panel (S key).
+  // The history is no longer in the Session panel (S key).
   await page.goto('/#/')
   await page.keyboard.press('s')
-  await expect(page.getByTestId('play-history')).toContainText('Sessions de jeu')
+  await expect(page.getByTestId('session-dialog')).toBeVisible()
+  await expect(page.getByTestId('session-dialog')).not.toContainText('Sessions de jeu')
 })
 
 test('all the data of the player is exported in one file, without the passphrase', async ({ page }) => {

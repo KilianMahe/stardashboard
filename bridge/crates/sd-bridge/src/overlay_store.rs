@@ -104,6 +104,7 @@ pub fn validate(value: &Value) -> Result<(), Vec<String>> {
             _ => errors.push(format!("{at} : type de widget inconnu")),
         }
         crate::screens::check_when(&item.widget, &format!("{at}.widget"), &mut errors);
+        crate::screens::check_formats(&item.widget, &format!("{at}.widget"), &mut errors);
         let inside = |v: f64| (0.0..=100.0).contains(&v);
         let size = |v: f64| (2.0..=100.0).contains(&v);
         if !(inside(item.x) && inside(item.y) && size(item.w) && size(item.h))

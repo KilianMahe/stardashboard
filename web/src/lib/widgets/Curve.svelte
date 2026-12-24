@@ -188,10 +188,12 @@
   }
 
   .label {
+    min-width: 0;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.1em;
     color: var(--sd-dim);
+    overflow-wrap: anywhere;
   }
 
   .value {

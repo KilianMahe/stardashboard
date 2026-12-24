@@ -7,6 +7,59 @@ Projet indépendant et non officiel, ni approuvé ni soutenu par Roberts Space I
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-24
+
+Des libellés et des formats d'affichage par donnée, des jauges de saut quantique qui se vident pendant
+le saut, le choix des infos de la barre du haut et du panneau Session, et un nouvel overlay par
+défaut. Restent à confirmer : les jauges de saut ne sont vérifiées que sur un saut simulé ; l'alerte
+missile n'a pas encore été vue en jeu ; l'assistant MCP n'a pas été essayé avec une vraie IA ; les
+heures tirées des journaux du jeu sont une estimation ; l'effet de l'overlay sur les FPS du jeu n'est
+pas mesuré ; le correctif de l'overlay lent à démarrer est vérifié par des tests automatiques, pas
+encore en jeu.
+
+### Ajouts
+
+- Libellé de chaque donnée dans la fenêtre de réglages (onglet Données) : jauges, valeurs, courbes et
+  tuiles, y compris la première donnée d'un widget qui en a plusieurs. Vide, le nom par défaut est
+  montré en grisé ; un libellé long passe à la ligne au lieu d'être coupé (ticket 620).
+- Format d'affichage de chaque donnée : unité automatique (m, km, Mm, Gm ; s, « 2 min 05 »,
+  « 1 h 12 ») ou fixe, décimales, seuils de passage réglables, sans clignotement près d'un seuil.
+  Automatique par défaut pour la distance et l'arrivée quantiques, aussi dans la carte Voyage
+  quantique ; proposé aussi pour l'altitude, l'altitude radar, la vitesse et la vitesse verticale.
+  Seul le texte change : seuils et conditions restent dans l'unité de la donnée (ticket 621).
+- Jauges de la distance et de l'arrivée quantiques : pleines au début du saut, vides à l'arrivée.
+  Le pont retient la valeur du début du saut (champs `sd.qt_dist_start`, `sd.qt_eta_start`). Modèle
+  « Progression du saut » dans la galerie. Pour une donnée sans maximum donné par le jeu, la
+  fenêtre de réglages demande d'en saisir un ; le cap se compte sur 360° (ticket 621).
+
+- Choix des infos du bandeau du haut et du panneau Session, chacun sa liste et son ordre, comme le
+  widget Session ; blocs du panneau masquables, sauf la télémétrie. Par le crayon du bandeau (à la
+  souris), celui du panneau, ou les Réglages. Gardé par le pont, inclus dans l'export et l'import.
+  Si tout ne tient pas, le texte rétrécit puis les dernières infos laissent place à « +N »
+  (ticket 622).
+
+### Modifications
+
+- Nouvel overlay par défaut, repris de l'overlay actuel de Kilian : la carte de saut quantique laisse
+  la place aux jauges de distance et d'arrivée, et s'y ajoutent l'alerte missile entrant, la réserve
+  de boost pendant un boost, la température extérieure et la gravité, et les temps de jeu dans la
+  ligne Session. Un overlay déjà enregistré ne change pas ; l'overlay reste désactivé à
+  l'installation (ticket 632).
+
+- Le panneau Session (touche S) ne montre plus l'historique du temps de jeu. Les données ne
+  changent pas : elles restent dans la page Statistiques, l'export et l'import (ticket 631).
+  Un fichier du temps de jeu illisible, mis de côté, est signalé sur la page Statistiques et dans
+  les Réglages, à côté des heures (ticket 634).
+
+### Corrections
+
+- Les jauges de la distance et de l'arrivée quantiques restaient à 0 : le jeu n'en donne pas le
+  maximum (ticket 621).
+
+### Documentation
+
+- README (anglais et français) à jour avec les nouveautés de la 1.4.0.
+
 ## [1.3.0] - 2026-12-23
 
 Le temps de jeu et ses statistiques, l'export et l'import de vos données, des widgets plus faciles à

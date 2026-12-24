@@ -510,6 +510,37 @@
   }
  },
  {
+  "id": "quantumProgress",
+  "name": {
+   "fr": "Progression du saut",
+   "en": "Jump progress"
+  },
+  "description": {
+   "fr": "Distance et temps restants du saut quantique, en jauges qui se vident jusqu'à l'arrivée.",
+   "en": "Distance and time left of the quantum jump, as gauges that empty until arrival."
+  },
+  "theme": "quantum",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 2
+  },
+  "widget": {
+   "type": "bar",
+   "field": "qt_dist",
+   "more": [
+    {
+     "field": "qt_eta"
+    }
+   ],
+   "direction": "vertical",
+   "when": [
+    "quantum"
+   ]
+  }
+ },
+ {
   "id": "vitals",
   "name": {
    "fr": "Besoins vitaux",

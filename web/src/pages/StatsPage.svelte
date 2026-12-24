@@ -169,6 +169,7 @@
         {sessions.some((s) => s.estimated) ? t('stats.estimated') : ''}
       </p>
     {/if}
+    {#if play?.setAside}<p class="warn" role="alert" data-testid="playtime-set-aside">{t('playtime.setAside', { file: play.setAside })}</p>{/if}
   </header>
 
   {#if failed}
@@ -367,6 +368,11 @@
     font-size: 1.4rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+  }
+
+  .warn {
+    margin: 0;
+    color: var(--sd-warn);
   }
 
   .note,

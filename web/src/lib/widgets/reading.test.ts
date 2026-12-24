@@ -12,6 +12,30 @@ describe('reading', () => {
     expect(r.severity).toBe('warning')
   })
 
+  it('fills the quantum gauges from the start of the jump, empty out of it', () => {
+    const jump = (dist: number, eta: number) => ({
+      qt_dist: { value: dist, text: '' },
+      qt_eta: { value: eta, text: '' },
+      'sd.qt_dist_start': { value: 1e10, text: '' },
+      'sd.qt_eta_start': { value: 40, text: '' },
+    })
+    expect(reading(jump(1e10, 40), 'qt_dist').ratio).toBe(1)
+    expect(reading(jump(2.5e9, 10), 'qt_dist').ratio).toBeCloseTo(0.25)
+    expect(reading(jump(2.5e9, 10), 'qt_eta').ratio).toBeCloseTo(0.25)
+    expect(reading(jump(0, 0), 'qt_eta').ratio).toBe(0)
+    // Arrived: empty, the text a dash, and no alert.
+    const out = reading({}, 'qt_dist')
+    expect([out.ratio, out.display, out.severity]).toEqual([null, '—', 'normal'])
+    // The player's own maximum wins.
+    expect(reading(jump(2.5e9, 10), 'qt_dist', { max: 5e9 }).ratio).toBeCloseTo(0.5)
+    // The text keeps the distance left in its unit.
+    expect(reading(jump(2.5e9, 10), 'qt_dist').unit).toBe('Gm')
+  })
+
+  it('goes round 360° for the heading', () => {
+    expect(reading({ heading: { value: 90, text: '' } }, 'heading').ratio).toBeCloseTo(0.25)
+  })
+
   it('takes a gauge maximum from the value', () => {
     const r = reading({ health: { value: { current: 20, max: 80 }, text: '20' } }, 'health')
     expect(r.ratio).toBeCloseTo(0.25)

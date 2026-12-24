@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Fields } from '../protocol'
   import { type ReadingOptions, reading } from './reading'
+  import type { UnitMemory } from './units'
   import { toneColor } from './tone'
 
   /** A 270° ring gauge with the value in the middle, as on the mockups. */
@@ -14,7 +15,8 @@
 
   let { fields, field, label, size = 100, ...options }: Props = $props()
 
-  const r = $derived(reading(fields, field, options))
+  const memory: UnitMemory = {}
+  const r = $derived(reading(fields, field, { ...options, memory }))
   const RADIUS = 40
   const CIRCUMFERENCE = 2 * Math.PI * RADIUS
   const ARC = CIRCUMFERENCE * 0.75
@@ -110,6 +112,9 @@
   }
 
   figcaption {
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.12em;

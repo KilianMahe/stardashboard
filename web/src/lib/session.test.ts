@@ -88,3 +88,21 @@ describe('video memory', () => {
     expect(reading(vram(11.6, 12), 'sd.vram_percent').severity).toBe('danger')
   })
 })
+
+describe('what the player chose', () => {
+  const base = { fields: {}, telemetry: 'JEU CONNECTÉ', telemetrySeverity: 'normal' as const, bridgeVersion: '1.3.0' }
+
+  it('shows the strip values in the chosen order, or none', () => {
+    expect(sessionStrip({}, ['fps', 'shard']).map((i) => i.id)).toEqual(['fps', 'sd.shard'])
+    expect(sessionStrip({}, [])).toEqual([])
+    expect(sessionStrip({}).map((i) => i.id)).toEqual(['sd.shard', 'sd.universe_time', 'ping', 'fps', 'server_fps'])
+  })
+
+  it('puts the chosen values first in the panel and hides blocks, never the connection', () => {
+    const all = sessionGroups(base).map((g) => g.id)
+    expect(all).toEqual(['session', 'server', 'network', 'client', 'telemetry'])
+    const chosen = sessionGroups({ ...base, display: { panel: ['vram', 'ping'], hide: ['session', 'server', 'network', 'client'] } })
+    expect(chosen.map((g) => g.id)).toEqual(['mine', 'telemetry'])
+    expect(chosen[0]!.items.map((i) => i.id)).toEqual(['sd.vram', 'ping'])
+  })
+})

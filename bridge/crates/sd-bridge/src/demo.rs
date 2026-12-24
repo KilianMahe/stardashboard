@@ -534,7 +534,12 @@ fn vehicle(phase: Phase, local: f32, t: f32, wobble: f32) -> VehicleFrame {
                 },
                 // The game does not send the destination: neither does the demo.
                 destination: None,
-                eta_seconds: traveling.then_some(52.0 - local),
+                // Like the game: the arrival time first grows while the drive speeds up.
+                eta_seconds: traveling.then_some(if local < 22.0 {
+                    12.0 + local
+                } else {
+                    34.0 * (52.0 - local) / 30.0
+                }),
                 remaining_distance_m: traveling.then(|| f64::from(52.0 - local) * 2.0e8),
             }),
         }),

@@ -231,6 +231,84 @@ const MAX_RULE_VALUES: usize = 16;
 /// Checks a widget's `when` and `whenMode`: known contexts once each, at most [`MAX_RULES`]
 /// conditions on the data, each with an operator and the values it needs. The web app checks the
 /// rest (the field exists, the operator suits it).
+/// Display format of one data (`format`): a unit of the data's own kind, 0 to 4 decimals, and
+/// in `auto` the steps of the larger units. Only the text changes (as in `web/src/lib/widgets/units.ts`).
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Format {
+    unit: Option<String>,
+    decimals: Option<u8>,
+    from: Option<BTreeMap<String, f64>>,
+}
+
+/// The units of a field that has others than its own, and whether they may follow the value.
+fn format_units(field: &str) -> Option<(&'static [&'static str], bool)> {
+    match field {
+        "qt_dist" | "alt" | "radar_alt" => Some((&["m", "km", "Mm", "Gm"], true)),
+        "qt_eta" => Some((&["s", "min", "h"], true)),
+        "speed" | "vsi" => Some((&["m/s", "km/h"], false)),
+        _ => None,
+    }
+}
+
+fn check_format(owner: &Map<String, Value>, path: &str, errors: &mut Vec<String>) {
+    let Some(value) = owner.get("format") else {
+        return;
+    };
+    let field = owner
+        .get("field")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let Some((units, auto)) = format_units(field) else {
+        errors.push(format!(
+            "{path}.format : pas d'autre unité pour « {field} »"
+        ));
+        return;
+    };
+    let format: Format = match serde_json::from_value(value.clone()) {
+        Ok(format) => format,
+        Err(err) => {
+            errors.push(format!("{path}.format : {err}"));
+            return;
+        }
+    };
+    if let Some(unit) = &format.unit
+        && !(units.contains(&unit.as_str()) || (auto && unit == "auto"))
+    {
+        errors.push(format!("{path}.format.unit : unité « {unit} » non prévue"));
+    }
+    if format.decimals.is_some_and(|d| d > 4) {
+        errors.push(format!("{path}.format.decimals : 0 à 4"));
+    }
+    for (unit, from) in format.from.iter().flatten() {
+        if !auto || !units[1..].contains(&unit.as_str()) {
+            errors.push(format!("{path}.format.from.{unit} : unité non prévue"));
+        } else if !(*from > 0.0 && *from <= 100_000.0) {
+            errors.push(format!(
+                "{path}.format.from.{unit} : nombre positif attendu"
+            ));
+        }
+    }
+}
+
+/// The display formats of a widget: its own and those of its other data (`more`, `items`).
+pub(crate) fn check_formats(widget: &Map<String, Value>, path: &str, errors: &mut Vec<String>) {
+    check_format(widget, path, errors);
+    for key in ["more", "items"] {
+        for (i, item) in widget
+            .get(key)
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            if let Some(item) = item.as_object() {
+                check_format(item, &format!("{path}.{key}.{i}"), errors);
+            }
+        }
+    }
+}
+
 pub(crate) fn check_when(widget: &Map<String, Value>, path: &str, errors: &mut Vec<String>) {
     if let Some(mode) = widget.get("whenMode")
         && !matches!(mode.as_str(), Some("all" | "any"))
@@ -370,6 +448,7 @@ pub fn validate(value: &Value) -> Result<(), Vec<String>> {
             errors.push(format!("widgets.{i}.type : widget inconnu « {kind} »"));
         }
         check_when(widget, &format!("widgets.{i}"), &mut errors);
+        check_formats(widget, &format!("widgets.{i}"), &mut errors);
         match (
             int(widget, "x"),
             int(widget, "y"),
@@ -540,6 +619,37 @@ mod tests {
             "grid": { "columns": 12, "rows": 8 },
             "widgets": [{ "type": "readout", "x": 0, "y": 0, "w": 2, "h": 1, "field": "speed", "title": "Vitesse" }]
         })
+    }
+
+    #[test]
+    fn checks_the_display_formats() {
+        let with = |field: &str, format: Value| {
+            let mut s = screen("formats");
+            s["widgets"][0]["field"] = json!(field);
+            s["widgets"][0]["format"] = format.clone();
+            s["widgets"][0]["more"] = json!([{ "field": field, "format": format }]);
+            validate(&s)
+        };
+        assert_eq!(
+            with("qt_dist", json!({ "unit": "auto", "from": { "Mm": 5 } })),
+            Ok(())
+        );
+        assert_eq!(
+            with("qt_eta", json!({ "unit": "min", "decimals": 2 })),
+            Ok(())
+        );
+        assert_eq!(with("speed", json!({ "unit": "m/s" })), Ok(()));
+        for (field, format) in [
+            ("hull", json!({ "unit": "auto" })),
+            ("qt_dist", json!({ "unit": "min" })),
+            ("speed", json!({ "unit": "auto" })),
+            ("qt_dist", json!({ "decimals": 5 })),
+            ("qt_dist", json!({ "from": { "m": 2 } })),
+            ("qt_dist", json!({ "from": { "km": 0 } })),
+            ("qt_dist", json!({ "unit": "km", "color": "red" })),
+        ] {
+            assert!(with(field, format.clone()).is_err(), "{field} {format}");
+        }
     }
 
     #[test]

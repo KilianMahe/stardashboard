@@ -12,6 +12,7 @@ import { THEME_VARIABLES, isColor } from '../theme'
 import { ICON_NAMES } from '../ui/icons'
 import { VIEWS, type ViewId } from '../views.svelte'
 import { UNITS_REVISION, migrateScreen } from '../units'
+import { UNIT_IDS, formatFits } from '../widgets/units'
 
 /** Version of the screen format. Bumped on every incompatible change. */
 export const SCHEMA_VERSION = 1
@@ -101,10 +102,21 @@ const place = {
   whenMode: z.enum(['all', 'any']).optional(),
 }
 
-const vitalItem = z.strictObject({ field: fieldId, label: label.optional(), icon: icon.optional(), ...range, ...thresholds })
+/** How one data is shown: its unit (`auto`: it follows the value) and decimals. Only the text: the
+ * thresholds, bounds and conditions stay in the field's own unit. */
+const format = z
+  .strictObject({
+    unit: z.enum(['auto', ...UNIT_IDS]).optional(),
+    decimals: z.int().min(0).max(4).optional(),
+    /** In `auto`: from how many of each larger unit it is used (1 by default). */
+    from: z.partialRecord(z.enum(UNIT_IDS), z.number().positive().max(100_000)).optional(),
+  })
+  .meta({ id: 'DataFormat' })
+
+const vitalItem = z.strictObject({ field: fieldId, label: label.optional(), icon: icon.optional(), format: format.optional(), ...range, ...thresholds })
 
 /** More data in one widget, after its own `field` (6 in all), side by side or one above the other. */
-const moreItem = z.strictObject({ field: fieldId, label: label.optional(), ...range, ...thresholds })
+const moreItem = z.strictObject({ field: fieldId, label: label.optional(), format: format.optional(), ...range, ...thresholds })
 const curveSeries = z.strictObject({ field: fieldId, label: label.optional(), color: z.enum(['accent', 'ok', 'warn', 'danger']).optional() })
 const direction = z.enum(['horizontal', 'vertical']).optional()
 const more = { more: z.array(moreItem).max(5).optional(), direction }
@@ -124,9 +136,9 @@ export const widgetSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('helmet'), ...place }),
   z.strictObject({ type: z.literal('defense'), ...place }),
   z.strictObject({ type: z.literal('conditions'), ...place }),
-  z.strictObject({ type: z.literal('readout'), ...place, field: fieldId, label: label.optional(), symbol: icon.optional(), size: z.enum(['sm', 'md', 'lg']).optional(), precision: z.int().min(0).max(4).optional(), ...thresholds, ...more }),
-  z.strictObject({ type: z.literal('bar'), ...place, field: fieldId, label: label.optional(), orientation: z.enum(['horizontal', 'vertical']).optional(), ...range, ...thresholds, ...more }),
-  z.strictObject({ type: z.literal('ring'), ...place, field: fieldId, label: label.optional(), size: z.int().min(48).max(320).optional(), ...range, ...thresholds, ...more }),
+  z.strictObject({ type: z.literal('readout'), ...place, field: fieldId, label: label.optional(), format: format.optional(), symbol: icon.optional(), size: z.enum(['sm', 'md', 'lg']).optional(), precision: z.int().min(0).max(4).optional(), ...thresholds, ...more }),
+  z.strictObject({ type: z.literal('bar'), ...place, field: fieldId, label: label.optional(), format: format.optional(), orientation: z.enum(['horizontal', 'vertical']).optional(), ...range, ...thresholds, ...more }),
+  z.strictObject({ type: z.literal('ring'), ...place, field: fieldId, label: label.optional(), format: format.optional(), size: z.int().min(48).max(320).optional(), ...range, ...thresholds, ...more }),
   z.strictObject({ type: z.literal('tape'), ...place, field: fieldId, label: label.optional(), step: z.number().positive().optional(), majorEvery: z.int().min(1).max(20).optional(), span: z.number().positive().optional(), side: z.enum(['left', 'right']).optional() }),
   z.strictObject({ type: z.literal('compass'), ...place, field: fieldId.optional() }),
   z.strictObject({ type: z.literal('vario'), ...place, field: fieldId.optional(), range: z.number().positive().optional() }),
@@ -169,7 +181,16 @@ export const widgetSchema = z.discriminatedUnion('type', [
       .max(16),
     columns: z.int().min(1).max(8).optional(),
   }),
-])
+]).superRefine((w, ctx) => {
+  // A format only with a unit of the data's own kind (a distance in m, km, Mm, Gm…).
+  const loose = w as unknown as { field?: string; format?: object; more?: { field: string; format?: object }[]; items?: { field: string; format?: object }[] }
+  const check = (field: string | undefined, f: object | undefined, path: (string | number)[]) => {
+    if (f !== undefined && (field === undefined || !formatFits(field, f))) ctx.addIssue({ code: 'custom', message: t('screens.formatUnit', { field: field ?? '' }), path })
+  }
+  check(loose.field, loose.format, ['format'])
+  loose.more?.forEach((item, i) => check(item.field, item.format, ['more', i, 'format']))
+  loose.items?.forEach((item, i) => check(item.field, item.format, ['items', i, 'format']))
+})
 
 export const screenSchema = z
   .strictObject({

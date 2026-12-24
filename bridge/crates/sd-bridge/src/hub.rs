@@ -468,6 +468,7 @@ pub async fn run_fields(
     let mut last_frame = Instant::now();
     let started = Instant::now();
     let mut context = ContextTracker::default();
+    let mut quantum = QuantumStarts::default();
     loop {
         tick.tick().await;
         let contract_changed = contract.has_changed().unwrap_or(false);
@@ -494,11 +495,47 @@ pub async fn run_fields(
             read_contract_fields(&contract.borrow_and_update(), &mut fields);
             let now_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
             insert_context(&mut context, now_ms, &mut fields);
+            quantum.insert(&mut fields);
             if let Some(playtime) = writer.playtime.get() {
                 insert_playtime(playtime, &mut fields);
             }
         }
         writer.publish_fields(fields);
+    }
+}
+
+/// The quantum distance and time left at the start of the jump, kept by the bridge so that every
+/// page (one opened during the jump too) fills its gauges from the same start. The game gives
+/// them only while travelling and never their total: the start is the largest value seen since
+/// they appeared (the arrival time grows while the drive speeds up); it goes when they go (jump
+/// over, cut short, or the next one). Started during a jump: from the first value seen.
+#[derive(Debug, Default)]
+pub struct QuantumStarts {
+    distance: Option<f64>,
+    eta: Option<f64>,
+}
+
+impl QuantumStarts {
+    pub fn insert(&mut self, fields: &mut Fields) {
+        for (id, start_id, start) in [
+            ("qt_dist", "sd.qt_dist_start", &mut self.distance),
+            ("qt_eta", "sd.qt_eta_start", &mut self.eta),
+        ] {
+            let value = fields
+                .get(id)
+                .and_then(|f| f.value.as_f64())
+                .filter(|v| v.is_finite() && *v >= 0.0);
+            *start = value.map(|v| start.map_or(v, |s: f64| s.max(v)));
+            if let Some(start) = *start {
+                fields.insert(
+                    start_id.to_owned(),
+                    FieldValue {
+                        value: json!(start),
+                        text: format!("{start:.0}"),
+                    },
+                );
+            }
+        }
     }
 }
 
@@ -749,6 +786,40 @@ mod tests {
         assert!((vram.value["max"].as_f64().unwrap() - 12.0).abs() < 1e-9);
         assert!(vram.text.ends_with(" / 12.0 GB"));
         assert!(fields["sd.vram_percent"].value.as_f64().unwrap() > 0.0);
+    }
+
+    #[test]
+    fn keeps_the_start_of_each_quantum_jump() {
+        let mut starts = QuantumStarts::default();
+        let mut frame = |dist: Option<f64>, eta: Option<f64>| {
+            let mut fields = Fields::new();
+            for (id, v) in [("qt_dist", dist), ("qt_eta", eta)] {
+                if let Some(v) = v {
+                    fields.insert(
+                        id.into(),
+                        FieldValue {
+                            value: json!(v),
+                            text: String::new(),
+                        },
+                    );
+                }
+            }
+            starts.insert(&mut fields);
+            let get = |id: &str| fields.get(id).and_then(|f| f.value.as_f64());
+            (get("sd.qt_dist_start"), get("sd.qt_eta_start"))
+        };
+        // Aligning and spooling: nothing yet.
+        assert_eq!(frame(None, None), (None, None));
+        // The jump: the first values are the start; the arrival time grows while speeding up.
+        assert_eq!(frame(Some(1.0e10), Some(40.0)), (Some(1.0e10), Some(40.0)));
+        assert_eq!(frame(Some(9.0e9), Some(45.0)), (Some(1.0e10), Some(45.0)));
+        assert_eq!(frame(Some(5.0e9), Some(20.0)), (Some(1.0e10), Some(45.0)));
+        assert_eq!(frame(Some(0.0), Some(0.0)), (Some(1.0e10), Some(45.0)));
+        // Arrived (or cut short): gone; the next jump has its own start.
+        assert_eq!(frame(None, None), (None, None));
+        assert_eq!(frame(Some(2.0e9), Some(12.0)), (Some(2.0e9), Some(12.0)));
+        // A jump right after, without a gap: a larger distance is a new start.
+        assert_eq!(frame(Some(3.0e9), Some(15.0)), (Some(3.0e9), Some(15.0)));
     }
 
     #[test]

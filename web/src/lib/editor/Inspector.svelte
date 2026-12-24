@@ -5,16 +5,20 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import type { FieldDef } from '../catalog'
+  import { fieldDef, type FieldDef } from '../catalog'
   import { widgetKeys, type Widget } from '../screens/schema'
   import { t, type Key } from '../i18n/index.svelte'
   import { ICON_NAMES } from '../ui/icons'
   import ActionSelect from './ActionSelect.svelte'
   import FieldSelect from './FieldSelect.svelte'
+  import FormatEditor from './FormatEditor.svelte'
+  import type { DataFormat } from '../widgets/units'
+  import { fillsByItself } from '../widgets/reading'
   import { presetLabel } from './model'
-  import { DEFAULT_SESSION_ENTRIES, SESSION_ENTRIES, type SessionEntry } from '../session'
+  import { DEFAULT_SESSION_ENTRIES, type SessionEntry } from '../session'
   import type { Fields } from '../protocol'
   import WhenEditor from './WhenEditor.svelte'
+  import SessionEntryList from '../ui/SessionEntryList.svelte'
 
   /** The settings of the selected widget, by what its type accepts. */
   interface Props {
@@ -125,7 +129,7 @@
     onchange({ [side]: Object.keys(limits).length > 0 ? limits : undefined })
   }
 
-  type Item = { field: string; label?: string; min?: number; max?: number }
+  type Item = { field: string; label?: string; format?: DataFormat; min?: number; max?: number }
   const items = $derived((w.items as Item[] | undefined) ?? [])
   function setItem(index: number, changes: Partial<Item>) {
     onchange({
@@ -155,7 +159,7 @@
 
   // Several data in one widget: its own field first (top-level keys), then `more`.
   type Row = Record<string, unknown> & { field: string }
-  const rowKeys = $derived(widget.type === 'curve' ? ['field', 'label', 'color'] : ['field', 'label', 'min', 'max', 'low', 'high'])
+  const rowKeys = $derived(widget.type === 'curve' ? ['field', 'label', 'color'] : ['field', 'label', 'format', 'min', 'max', 'low', 'high'])
   const maxRows = $derived(widget.type === 'curve' ? 4 : 6)
   const rows = $derived<Row[]>([
     Object.fromEntries(rowKeys.filter((k) => w[k] !== undefined).map((k) => [k, w[k]])) as Row,
@@ -178,33 +182,17 @@
     ;[next[index], next[j]] = [next[j]!, next[index]!]
     setRows(next)
   }
+  /** The name a widget shows for a field without a label of its own (shown greyed in the input). */
+  const defaultLabel = (field: unknown) => (typeof field === 'string' ? (fieldDef(field)?.label ?? field) : '')
+  /** The unit thresholds are typed in: the field's own, whatever its display. */
+  const limitUnit = $derived(typeof w.field === 'string' ? fieldDef(w.field)?.unit : undefined)
   const dataFilter = $derived(widget.type === 'readout' ? () => true : numeric)
 
   // The Session widget: what it shows, in its order, then what it could show.
-  const ENTRY_LABELS: Record<SessionEntry, Key> = {
-    shard: 'fields.shard',
-    localTime: 'fields.localTime',
-    universeTime: 'fields.universeTime',
-    ping: 'editor.inspector.session.ping',
-    fps: 'editor.inspector.session.fps',
-    serverFps: 'session.serverFps',
-    vram: 'session.vram',
-    playSession: 'fields.playSession',
-    playTotal: 'fields.playTotal',
-  }
   const entries = $derived((w.entries as SessionEntry[] | undefined) ?? [...DEFAULT_SESSION_ENTRIES])
-  const entryRows = $derived([...entries, ...SESSION_ENTRIES.filter((e) => !entries.includes(e))])
   function setEntries(next: SessionEntry[]) {
     const same = next.length === DEFAULT_SESSION_ENTRIES.length && next.every((e, i) => e === DEFAULT_SESSION_ENTRIES[i])
     onchange({ entries: same ? undefined : next })
-  }
-  function moveEntry(entry: SessionEntry, by: -1 | 1) {
-    const i = entries.indexOf(entry)
-    const j = i + by
-    if (i < 0 || j < 0 || j >= entries.length) return
-    const next = [...entries]
-    ;[next[i], next[j]] = [next[j]!, next[i]!]
-    setEntries(next)
   }
 </script>
 
@@ -281,10 +269,10 @@
           onchange={(field) => onchange({ field })}
         />
       {/if}
-      {#if keys.has('label')}
+      {#if keys.has('label') && !keys.has('more')}
         <label class="row">
           <span>{t('editor.inspector.label')}</span>
-          <input type="text" maxlength="40" value={(w.label as string | undefined) ?? ''} placeholder={t('editor.inspector.label.placeholder')} oninput={(e) => onchange({ label: e.currentTarget.value })} />
+          <input type="text" maxlength="40" data-testid="data-label" value={(w.label as string | undefined) ?? ''} placeholder={defaultLabel(w.field)} oninput={(e) => onchange({ label: e.currentTarget.value })} />
         </label>
       {/if}
       {#if keys.has('symbol')}
@@ -322,6 +310,9 @@
           </label>
         {/if}
       {/each}
+      {#if (widget.type === 'bar' || widget.type === 'ring') && w.max === undefined && typeof w.field === 'string' && !fillsByItself(w.field)}
+        <p class="hint" data-testid="needs-max">{t('editor.inspector.needsMax')}</p>
+      {/if}
       {#each Object.entries(NUMBERS) as [key, spec] (key)}
         {#if keys.has(key)}
           <label class="row">
@@ -361,6 +352,7 @@
         {/each}
       </div>
       <p class="hint">{t('editor.inspector.limits.hint')}</p>
+      {#if limitUnit}<p class="hint" data-testid="limits-unit">{t('editor.inspector.limits.inUnit', { unit: limitUnit })}</p>{/if}
     </fieldset>
   {/if}
 
@@ -370,12 +362,13 @@
       <p class="hint">{t(widget.type === 'curve' ? 'editor.inspector.more.hintCurve' : 'editor.inspector.more.hint')}</p>
       {#each rows as row, i (i)}
         <div class="item" data-testid="data-row">
-          <FieldSelect label={t('editor.inspector.fieldN', { n: i + 1 })} value={row.field} filter={dataFilter} onchange={(field) => field && setRow(i, { field })} />
-          {#if i > 0}
-            <label class="row">
-              <span>{t('editor.inspector.label')}</span>
-              <input type="text" maxlength="40" value={(row.label as string | undefined) ?? ''} placeholder={t('editor.inspector.label.placeholder')} oninput={(e) => setRow(i, { label: e.currentTarget.value || undefined })} />
-            </label>
+          <FieldSelect label={t('editor.inspector.fieldN', { n: i + 1 })} value={row.field} filter={dataFilter} onchange={(field) => field && setRow(i, { field, format: undefined })} />
+          <label class="row">
+            <span>{t('editor.inspector.label')}</span>
+            <input type="text" maxlength="40" data-testid="data-label" value={(row.label as string | undefined) ?? ''} placeholder={defaultLabel(row.field)} oninput={(e) => setRow(i, { label: e.currentTarget.value || undefined })} />
+          </label>
+          {#if widget.type !== 'curve'}
+            <FormatEditor field={row.field} value={row.format as DataFormat | undefined} onchange={(format) => setRow(i, { format })} />
           {/if}
           {#if rows.length > 1}
             <div class="buttons">
@@ -397,11 +390,12 @@
       <legend>{t('editor.inspector.tiles')}</legend>
       {#each items as item, i (i)}
         <div class="item">
-          <FieldSelect label={t('editor.inspector.fieldN', { n: i + 1 })} value={item.field} filter={numeric} onchange={(field) => field && setItem(i, { field })} />
+          <FieldSelect label={t('editor.inspector.fieldN', { n: i + 1 })} value={item.field} filter={numeric} onchange={(field) => field && setItem(i, { field, format: undefined })} />
           <label class="row">
             <span>{t('editor.inspector.label')}</span>
-            <input type="text" maxlength="40" value={item.label ?? ''} oninput={(e) => setItem(i, { label: e.currentTarget.value })} />
+            <input type="text" maxlength="40" data-testid="data-label" value={item.label ?? ''} placeholder={defaultLabel(item.field)} oninput={(e) => setItem(i, { label: e.currentTarget.value })} />
           </label>
+          <FormatEditor field={item.field} value={item.format} onchange={(format) => setItem(i, { format })} />
           {#if items.length > 1}<button type="button" class="small" onclick={() => onchange({ items: items.filter((_, j) => j !== i) })}>{t('editor.inspector.remove')}</button>{/if}
         </div>
       {/each}
@@ -447,24 +441,7 @@
     <fieldset data-testid="session-entries">
       <legend>{t('editor.inspector.session')}</legend>
       <p class="hint">{t('editor.inspector.session.hint')}</p>
-      {#each entryRows as entry (entry)}
-        {const shown = $derived(entries.includes(entry))}
-        <div class="entry">
-          <label class="check">
-            <input
-              type="checkbox"
-              checked={shown}
-              disabled={shown && entries.length === 1}
-              onchange={(e) => setEntries(e.currentTarget.checked ? [...entries, entry] : entries.filter((x) => x !== entry))}
-            />
-            {t(ENTRY_LABELS[entry])}
-          </label>
-          {#if shown}
-            <button type="button" class="small" disabled={entries.indexOf(entry) === 0} onclick={() => moveEntry(entry, -1)} aria-label={t('editor.inspector.session.up', { name: t(ENTRY_LABELS[entry]) })}>↑</button>
-            <button type="button" class="small" disabled={entries.indexOf(entry) === entries.length - 1} onclick={() => moveEntry(entry, 1)} aria-label={t('editor.inspector.session.down', { name: t(ENTRY_LABELS[entry]) })}>↓</button>
-          {/if}
-        </div>
-      {/each}
+      <SessionEntryList {entries} onchange={setEntries} />
     </fieldset>
   {/if}
 
@@ -570,13 +547,6 @@
     gap: 4px;
     padding-bottom: 6px;
     border-bottom: 1px dashed var(--sd-line);
-  }
-
-  .entry {
-    display: grid;
-    grid-template-columns: 1fr 28px 28px;
-    align-items: center;
-    gap: 4px;
   }
 
   .check {

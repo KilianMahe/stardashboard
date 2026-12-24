@@ -66,5 +66,10 @@ export function sampleFields(): Fields {
   fields['sd.local_time'] = { value: '21:42', text: '21:42' }
   fields['sd.universe_time'] = { value: '2956-04-12 21:42', text: '2956-04-12 21:42' }
   fields['sd.shard'] = { value: 'EU-042', text: 'EU-042' }
+  // A quantum jump under way: a third of the distance and of the time left, in their units.
+  fields['qt_dist'] = { value: 3.2e9, text: '' }
+  fields['qt_eta'] = { value: 95, text: '' }
+  fields['sd.qt_dist_start'] = { value: 9.6e9, text: '' }
+  fields['sd.qt_eta_start'] = { value: 285, text: '' }
   return fields
 }

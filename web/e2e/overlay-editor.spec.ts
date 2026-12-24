@@ -179,8 +179,9 @@ test('an overlay widget can show only during a quantum jump', async ({ page, req
 test('the widgets can lose their background, all of them or one by one', async ({ page, request, baseURL }) => {
   await page.goto('/#/editor/overlay')
   const screen = page.getByTestId('overlay-screen')
-  // The default layout has no frames, set widget by widget.
-  await expect(screen.locator('.panel[data-bare="false"]')).toHaveCount(0)
+  // The default layout has no frames but the missile alert's, set widget by widget.
+  await expect(screen.locator('.panel[data-bare="false"]')).toHaveCount(1)
+  await expect(screen.locator('[data-widget="missile"] .panel')).toHaveAttribute('data-bare', 'false')
   const session = screen.locator('[data-widget="session"]')
   // Like the general setting (shown), then without frames for all, then shown for this one.
   await (await openSettings(page, session, 'Apparence')).getByTestId('overlay-item-background').selectOption('inherit')
@@ -221,7 +222,9 @@ test('the incoming missile widget is placed in the editors, with what it waits f
   await page.getByRole('link', { name: 'Overlay en jeu' }).click()
   const editor = page.getByTestId('overlay-editor')
   await editor.getByRole('button', { name: 'Missile entrant' }).click()
+  // The default layout has one already: the new one comes last.
   const item = page.getByTestId('overlay-screen').locator('[data-widget="missile"]')
-  await expect(item.getByTestId('missile-warning')).toBeVisible()
-  await expect(item.getByTestId('when-badge')).toContainText('Pendant une alerte missile')
+  await expect(item).toHaveCount(2)
+  await expect(item.last().getByTestId('missile-warning')).toBeVisible()
+  await expect(item.last().getByTestId('when-badge')).toContainText('Pendant une alerte missile')
 })

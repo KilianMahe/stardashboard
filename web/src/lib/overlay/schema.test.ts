@@ -37,13 +37,16 @@ describe('overlay format', () => {
 })
 
 describe('default layout', () => {
-  // Kilian's export, the title of the quantum card corrected.
+  // Kilian's overlay as he saved it (ticket 632).
   const KILIAN = {"schemaVersion":1,"name":"Overlay","hideWhenDisconnected":true,"items":[
-    {"widget":{"type":"curve","x":0,"y":0,"w":1,"h":1,"field":"uec"},"x":91.5,"y":95.5,"w":8,"h":4.5,"opacity":0.55,"background":false,"show":["on_foot","pilot","crew","mining"]},
-    {"widget":{"type":"bar","x":0,"y":0,"w":1,"h":1,"field":"shields","more":[{"field":"hull"}]},"x":17.5,"y":0,"w":13.5,"h":4.5,"opacity":0.65,"background":false,"show":["pilot","mining"]},
-    {"widget":{"type":"session","x":0,"y":0,"w":1,"h":1,"entries":["shard","ping","fps","serverFps","vram","localTime"]},"x":60.5,"y":0,"w":22.5,"h":4,"opacity":0.55,"background":false,"show":[]},
-    {"widget":{"type":"quantum","x":0,"y":0,"w":1,"h":1,"title":"Saut quantique","hideHeader":true,"when":["quantum"]},"x":82,"y":36,"w":18,"h":13,"opacity":0.9,"background":false,"show":["pilot"]},
-    {"widget":{"type":"bar","x":0,"y":0,"w":1,"h":1,"title":"Jauge","hideHeader":true,"field":"h2_fuel","more":[{"field":"qt_fuel"}]},"x":17.5,"y":5,"w":13.5,"h":4.5,"opacity":0.65,"background":false,"show":["pilot","mining"]}
+    {"widget":{"type":"curve","x":0,"y":0,"w":1,"h":1,"field":"uec"},"x":91.5,"y":95.5,"w":8,"h":4.5,"opacity":0.85,"background":false,"show":["on_foot","pilot","crew","mining"]},
+    {"widget":{"type":"bar","x":0,"y":0,"w":1,"h":1,"field":"shields","more":[{"field":"hull"}]},"x":17.5,"y":0,"w":13.5,"h":4.5,"opacity":0.85,"background":false,"show":["pilot","mining"]},
+    {"widget":{"type":"session","x":0,"y":0,"w":1,"h":1,"entries":["shard","ping","fps","serverFps","vram","localTime","playSession","playTotal"]},"x":60.5,"y":0,"w":29,"h":4,"opacity":0.85,"background":false,"show":[]},
+    {"widget":{"type":"bar","x":0,"y":0,"w":1,"h":1,"field":"h2_fuel","hideHeader":true,"more":[{"field":"qt_fuel"}],"title":"Jauge"},"x":17.5,"y":4,"w":13.5,"h":4.5,"opacity":0.85,"background":false,"show":["pilot","mining"]},
+    {"widget":{"type":"missile","x":0,"y":0,"w":1,"h":1,"hideHeader":true,"title":"Missile entrant"},"x":40.5,"y":0,"w":13,"h":8,"opacity":0.9,"show":[]},
+    {"widget":{"type":"bar","x":0,"y":0,"w":1,"h":1,"field":"boost_reserves","hideHeader":true,"title":"Boost","when":[{"field":"boost_engaged","op":"is","values":["true"]}]},"x":91.5,"y":49,"w":8.5,"h":7.5,"opacity":0.9,"background":false,"show":[]},
+    {"widget":{"type":"readout","x":0,"y":0,"w":1,"h":1,"field":"ext_temp","hideHeader":true,"more":[{"field":"gravity"}],"title":"Environnement"},"x":19,"y":93.5,"w":9,"h":6.5,"opacity":0.8,"background":false,"scale":0.75,"show":[]},
+    {"widget":{"type":"bar","x":0,"y":0,"w":1,"h":1,"field":"qt_dist","hideHeader":true,"more":[{"field":"qt_eta"}],"title":"Jauge","when":["quantum"]},"x":82,"y":41,"w":18,"h":8,"opacity":0.9,"background":false,"show":["pilot","crew","mining"]}
   ]}
 
   it("is Kilian's layout, as he exported it", async () => {
@@ -55,7 +58,8 @@ describe('default layout', () => {
       expect(JSON.parse(exportOverlay(defaultOverlay()))).toEqual({ ...KILIAN, units: 2 })
       // The hidden titles follow the language.
       locale.lang = 'en'
-      expect(defaultOverlay().items[3]!.widget.title).toBe('Quantum jump')
+      expect(defaultOverlay().items[4]!.widget.title).toBe('Incoming missile')
+      expect(defaultOverlay().items[6]!.widget.title).toBe('Surroundings')
     } finally {
       locale.lang = lang
     }
@@ -101,8 +105,8 @@ describe('widgets without background', () => {
   it('shows the frame unless asked, so the overlays made before stay the same', () => {
     const { background: _, ...framed } = item
     expect(hasBackground({ ...defaultOverlay(), background: undefined }, framed)).toBe(true)
-    // The default layout (Kilian's) has no frames.
-    expect(defaultOverlay().items.every((i) => !hasBackground(defaultOverlay(), i))).toBe(true)
+    // The default layout (Kilian's) has no frames but the missile alert's.
+    expect(defaultOverlay().items.filter((i) => hasBackground(defaultOverlay(), i)).map((i) => i.widget.type)).toEqual(['missile'])
   })
 
   it('follows the general setting, and a widget may change it', () => {

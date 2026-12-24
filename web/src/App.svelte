@@ -13,7 +13,7 @@
   import PassphrasePrompt from './lib/ui/PassphrasePrompt.svelte'
   import TopBar from './lib/ui/TopBar.svelte'
   import SessionDialog from './lib/ui/SessionDialog.svelte'
-  import { sessionGroups, sessionStrip } from './lib/session'
+  import { sessionGroups, sessionStrip, type SessionDisplay } from './lib/session'
   import { journal } from './lib/journal.svelte'
   import { newBuildServed, runningScript } from './lib/update'
   import ViewTabs from './lib/ui/ViewTabs.svelte'
@@ -63,13 +63,25 @@
   // The screen chosen for each view and the language, from the settings: loaded each time the bridge
   // comes back (until then, the browser's language).
   let chosen = $state<Settings['screens']>({})
+  // What the strip and the Session panel show (kept by the bridge), and whether this browser may
+  // change it (the PC of the bridge).
+  let sessionDisplay = $state<SessionDisplay>({})
+  let canChange = $state(false)
   function takeSettings(settings: Settings): void {
     chosen = settings.screens
+    sessionDisplay = settings.session ?? {}
+    canChange = settings.canChange
     setLanguage(settings.language)
   }
   $effect(() => {
     if (bridge.link !== 'online') return
     void untrack(() => loadSettings().then((answer) => answer.ok && takeSettings(answer.value)))
+  })
+  // Changed on the settings page: the bar follows at once.
+  $effect(() => {
+    const take = (event: Event) => takeSettings((event as CustomEvent<Settings>).detail)
+    globalThis.addEventListener('sd-settings', take)
+    return () => globalThis.removeEventListener('sd-settings', take)
   })
 
   // The PC's clock, a field like the others (`sd.local_time`), checked every second.
@@ -105,6 +117,7 @@
     untrack(() => journal.observe(fields))
   })
   let sessionOpen = $state(false)
+  let sessionEditing = $state(false)
   // Small windows (tablets): the whole page is drawn smaller so that it lays out as on a window of at
   // least 1280 px wide and, for the dashboard, tall enough for its rows: it then fits without scrolling.
   let viewportWidth = $state(globalThis.innerWidth ?? 1920)
@@ -124,7 +137,7 @@
   })
   const SEVERITY = { ok: 'normal', info: 'normal', warn: 'warning', danger: 'danger' } as const
   const groups = $derived(
-    sessionGroups({ fields: bridge.fields, telemetry: link.label, telemetrySeverity: SEVERITY[link.tone], bridgeVersion: bridge.version }),
+    sessionGroups({ fields: bridge.fields, telemetry: link.label, telemetrySeverity: SEVERITY[link.tone], bridgeVersion: bridge.version, display: sessionDisplay }),
   )
   function onkey(event: KeyboardEvent) {
     if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select')) return
@@ -143,12 +156,23 @@
     connection={link}
     context={context(bridge)}
     demo={bridge.status?.demo ?? false}
-    strip={bridge.link === 'online' ? sessionStrip(bridge.fields) : []}
-    onsession={() => (sessionOpen = true)}
+    strip={bridge.link === 'online' ? sessionStrip(bridge.fields, sessionDisplay.strip) : null}
+    onsession={() => ((sessionEditing = false), (sessionOpen = true))}
+    onsessionedit={canChange ? () => ((sessionEditing = true), (sessionOpen = true)) : undefined}
     page={route.page}
   />
   <Toasts />
-  {#if sessionOpen}<SessionDialog {groups} fields={bridge.fields} onclose={() => (sessionOpen = false)} />{/if}
+  {#if sessionOpen}
+    <SessionDialog
+      {groups}
+      fields={bridge.fields}
+      display={sessionDisplay}
+      {canChange}
+      editing={sessionEditing}
+      onsaved={(display) => (sessionDisplay = display)}
+      onclose={() => (sessionOpen = false)}
+    />
+  {/if}
   {#if route.page === 'debug'}
     <main class="page"><DebugPage {bridge} /></main>
   {:else if route.page === 'widgets'}

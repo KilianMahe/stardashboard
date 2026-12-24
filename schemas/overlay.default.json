@@ -16,7 +16,7 @@
       "y": 95.5,
       "w": 8,
       "h": 4.5,
-      "opacity": 0.55,
+      "opacity": 0.85,
       "background": false,
       "show": [
         "on_foot",
@@ -43,7 +43,7 @@
       "y": 0,
       "w": 13.5,
       "h": 4.5,
-      "opacity": 0.65,
+      "opacity": 0.85,
       "background": false,
       "show": [
         "pilot",
@@ -63,39 +63,18 @@
           "fps",
           "serverFps",
           "vram",
-          "localTime"
+          "localTime",
+          "playSession",
+          "playTotal"
         ]
       },
       "x": 60.5,
       "y": 0,
-      "w": 22.5,
+      "w": 29,
       "h": 4,
-      "opacity": 0.55,
+      "opacity": 0.85,
       "background": false,
       "show": []
-    },
-    {
-      "widget": {
-        "type": "quantum",
-        "x": 0,
-        "y": 0,
-        "w": 1,
-        "h": 1,
-        "title": "Saut quantique",
-        "hideHeader": true,
-        "when": [
-          "quantum"
-        ]
-      },
-      "x": 82,
-      "y": 36,
-      "w": 18,
-      "h": 13,
-      "opacity": 0.9,
-      "background": false,
-      "show": [
-        "pilot"
-      ]
     },
     {
       "widget": {
@@ -104,23 +83,124 @@
         "y": 0,
         "w": 1,
         "h": 1,
-        "title": "Jauge",
-        "hideHeader": true,
         "field": "h2_fuel",
+        "hideHeader": true,
         "more": [
           {
             "field": "qt_fuel"
           }
-        ]
+        ],
+        "title": "Jauge"
       },
       "x": 17.5,
-      "y": 5,
+      "y": 4,
       "w": 13.5,
       "h": 4.5,
-      "opacity": 0.65,
+      "opacity": 0.85,
       "background": false,
       "show": [
         "pilot",
+        "mining"
+      ]
+    },
+    {
+      "widget": {
+        "type": "missile",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "hideHeader": true,
+        "title": "Missile entrant"
+      },
+      "x": 40.5,
+      "y": 0,
+      "w": 13,
+      "h": 8,
+      "opacity": 0.9,
+      "show": []
+    },
+    {
+      "widget": {
+        "type": "bar",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "field": "boost_reserves",
+        "hideHeader": true,
+        "title": "Boost",
+        "when": [
+          {
+            "field": "boost_engaged",
+            "op": "is",
+            "values": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "x": 91.5,
+      "y": 49,
+      "w": 8.5,
+      "h": 7.5,
+      "opacity": 0.9,
+      "background": false,
+      "show": []
+    },
+    {
+      "widget": {
+        "type": "readout",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "field": "ext_temp",
+        "hideHeader": true,
+        "more": [
+          {
+            "field": "gravity"
+          }
+        ],
+        "title": "Environnement"
+      },
+      "x": 19,
+      "y": 93.5,
+      "w": 9,
+      "h": 6.5,
+      "opacity": 0.8,
+      "background": false,
+      "scale": 0.75,
+      "show": []
+    },
+    {
+      "widget": {
+        "type": "bar",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1,
+        "field": "qt_dist",
+        "hideHeader": true,
+        "more": [
+          {
+            "field": "qt_eta"
+          }
+        ],
+        "title": "Jauge",
+        "when": [
+          "quantum"
+        ]
+      },
+      "x": 82,
+      "y": 41,
+      "w": 18,
+      "h": 8,
+      "opacity": 0.9,
+      "background": false,
+      "show": [
+        "pilot",
+        "crew",
         "mining"
       ]
     }

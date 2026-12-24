@@ -106,7 +106,26 @@ Cliquer sur une vue la fixe ; **AUTO** revient au choix automatique.
 | `1` à `4` | Choisir la vue |
 | `A` ou `0` | Revenir au mode automatique |
 | `F` | Plein écran |
-| `S` | Panneau Session (shard, heure de l'univers, ping, images par seconde, temps de jeu et historique des sessions) |
+| `S` | Panneau Session (shard, heure de l'univers, ping, images par seconde, temps de jeu) |
+
+### Infos de session du bandeau et du panneau
+
+Le bandeau du haut et le panneau Session (touche `S`) montrent les infos que vous choisissez, parmi
+celles du widget Session : shard, heure du PC, heure de l'univers, ping, FPS du PC, FPS du serveur,
+VRAM, temps de session et temps total.
+
+- **Où les choisir** : sur le PC, avec le crayon qui apparaît au coin du bandeau quand la souris le
+  survole, avec le crayon du panneau Session, ou dans les **Réglages** (Infos de session). Cochez
+  ce qui s'affiche ; les flèches changent l'ordre. Le réglage est gardé par le pont : la tablette
+  montre la même chose (après rechargement de sa page). Il est protégé comme les autres réglages
+  (seul le PC le change) et fait partie de l'export et de l'import.
+- **Bandeau** : par défaut, shard, heure de l'univers, ping, FPS et FPS du serveur. Tout peut être
+  décoché : le logo, le menu et l'état de connexion restent, et un petit bouton ouvre toujours le
+  panneau. Si les infos cochées ne tiennent pas, rien n'est coupé : le texte rétrécit d'abord,
+  puis les dernières infos de la liste laissent la place à « +N », et restent dans le panneau.
+- **Panneau** : les infos cochées pour le panneau s'affichent en premier, sous « Mes infos ». Les
+  autres blocs (session, serveur, réseau, PC) peuvent être masqués ; le
+  bloc Télémétrie reste toujours affiché, car il sert à repérer un problème de connexion.
 
 ### Temps de jeu
 
@@ -116,11 +135,13 @@ StarDashboard mesure lui-même votre temps de jeu, car le jeu ne le donne pas. L
 - **Une session** va du lancement du jeu à sa fermeture. Si vous jouez deux fois dans la journée, une heure puis deux heures, vous avez deux sessions, d'une heure et de deux heures.
 - **Ce qui ne crée pas de nouvelle session** : une coupure de la télémétrie, une 30k, un retour au menu sans fermer le jeu, ou une relance de StarDashboard pendant que le jeu tourne.
 - **Le temps total** est la somme des heures déjà jouées, saisies dans les Réglages, et du temps mesuré.
-- **À chaque lancement**, StarDashboard lit en arrière-plan les journaux du jeu (`Game.log` et `logbackups` du canal LIVE) et ajoute les parties jouées sans lui. Une partie qu'il a mesurée en partie (lancé en cours de jeu) est complétée, sans double compte. Il ne relit que les fichiers nouveaux ou modifiés, laisse de côté la partie en cours, et n'enlève jamais d'heures, même si des fichiers sont supprimés ou tronqués. C'est une estimation, à quelques minutes près par session. Les parties plus anciennes que ces journaux ne sont pas comptées. Les sessions trouvées dans les journaux sont marquées « journaux du jeu » dans l'historique.
+- **À chaque lancement**, StarDashboard lit en arrière-plan les journaux du jeu (`Game.log` et `logbackups` du canal LIVE) et ajoute les parties jouées sans lui. Une partie qu'il a mesurée en partie (lancé en cours de jeu) est complétée, sans double compte. Il ne relit que les fichiers nouveaux ou modifiés, laisse de côté la partie en cours, et n'enlève jamais d'heures, même si des fichiers sont supprimés ou tronqués. C'est une estimation, à quelques minutes près par session. Les parties plus anciennes que ces journaux ne sont pas comptées.
 
-Pour afficher ces compteurs, cochez **Temps de session** ou **Temps total** dans un widget **Session** de l'éditeur. Les widgets déjà faits ne changent pas. Les deux compteurs existent aussi comme données d'un widget **Valeur**, et ils peuvent s'afficher dans l'overlay. L'historique (date, durée, shard) est dans le panneau Session (touche `S`).
+Pour afficher ces compteurs, cochez **Temps de session** ou **Temps total** dans un widget **Session** de l'éditeur. Les widgets déjà faits ne changent pas. Les deux compteurs existent aussi comme données d'un widget **Valeur**, et ils peuvent s'afficher dans l'overlay.
 
 ### Statistiques
+
+Si le fichier du temps de jeu est illisible, StarDashboard le met de côté et repart de zéro : un avertissement le signale sur la page **Statistiques** et dans les **Réglages**, à côté des heures.
 
 La page **Statistiques** (menu ☰) montre votre temps de jeu à partir de l'historique des sessions, mesurées ou trouvées dans les journaux du jeu. Tout est calculé sur votre PC.
 
@@ -167,6 +188,25 @@ Menu du bandeau (icône ☰ en haut à droite), **Éditeur** :
   déplace le widget, comme ailleurs sur lui. Tous les réglages sont dans cette fenêtre, position et
   taille en chiffres comprises (onglet **Apparence**) ; la fenêtre ne s'ouvre jamais sur le tableau
   de bord, où un clic déclenche une action.
+  **Libellés** : dans l'onglet **Données**, chaque donnée du widget (jauge, valeur, courbe, tuile)
+  a son propre libellé, 40 caractères au plus. Vide, le widget affiche le nom par défaut, montré en
+  grisé dans le champ. Un libellé long passe à la ligne au lieu d'être coupé.
+  **Affichage** : pour les données qui ont plusieurs unités (distance et arrivée quantiques,
+  altitude, altitude radar, vitesse, vitesse verticale), le même onglet choisit l'unité affichée.
+  **Automatique** fait suivre l'unité à la valeur : m, km, Mm, Gm pour une distance ; secondes,
+  puis « 2 min 05 », puis « 1 h 12 » pour un temps. C'est le réglage par défaut de la distance et
+  de l'arrivée quantiques ; les autres gardent leur unité habituelle. Une unité fixe se choisit dans
+  la même liste, avec le nombre de **décimales**. Dans la partie repliée **Seuils de passage**,
+  chaque unité plus grande a son seuil (1 par défaut : 1 km, 1 Mm, 1 min…) ; par exemple Gm à
+  partir de 5 garde les Mm jusqu'à 5 Gm. Près d'un seuil, l'unité ne clignote pas : elle ne
+  redescend qu'une fois la valeur nettement en dessous. Seul le texte change : bornes, seuils de
+  couleur et conditions se saisissent toujours dans l'unité de la donnée, indiquée sous les seuils.
+  **Jauges quantiques** : une jauge (barre ou anneau) de la distance ou de l'arrivée quantique est
+  pleine au début du saut et vide à l'arrivée ; hors saut, elle est vide avec « — ». Le pont retient
+  la valeur du début du saut, la même pour tous les écrans. Le jeu ne donne ces valeurs que pendant
+  le voyage : pendant l'alignement et la mise en route, la jauge reste vide. Pour une donnée dont
+  le jeu ne donne pas de maximum (vitesse, altitude…), la fenêtre demande d'en saisir un. Le modèle
+  **Progression du saut** de la galerie montre les deux jauges.
   **L'aperçu** montre le widget à ses proportions réelles (sa place sur la grille, ou sa place sur un
   écran de jeu 1920 × 1080 pour l'overlay, avec son échelle, son opacité et son fond) et suit chaque
   réglage à l'instant. Il utilise des **valeurs d'exemple** (case sous l'aperçu, à
@@ -257,7 +297,9 @@ de l'icône, **Modifier l'overlay…**) :
 - **Enregistrer** : l'overlay du jeu se met à jour en quelques secondes ;
 - **Exporter** / **Importer** un overlay en JSON, **Revenir à l'overlay par défaut** : la courbe du
   solde en bas à droite, boucliers, coque et carburants en haut (vol et minage), la ligne Session
-  en haut, la carte de saut quantique à droite pendant un saut, sans cadre ;
+  en haut avec les temps de jeu, l'alerte missile entrant à côté, les jauges du saut quantique
+  (distance et arrivée) à droite pendant un saut, la réserve de boost à droite pendant un boost, la
+  température extérieure et la gravité en bas ; sans cadre, sauf l'alerte missile ;
 - **Raccourcis** : cliquez sur un raccourci puis tapez la combinaison. Par défaut :
 
   | Raccourci | Effet |

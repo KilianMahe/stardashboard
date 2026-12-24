@@ -40,6 +40,7 @@ pub struct Settings {
     pub language: Option<String>,
     pub overlay: Option<bool>,
     pub overlay_keys: Option<crate::hotkeys::Keys>,
+    pub session: Option<crate::settings::SessionDisplay>,
 }
 
 impl From<crate::settings::Public> for Settings {
@@ -53,6 +54,7 @@ impl From<crate::settings::Public> for Settings {
             language: public.language,
             overlay: public.overlay,
             overlay_keys: public.overlay_keys,
+            session: public.session,
         }
     }
 }

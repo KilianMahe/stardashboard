@@ -381,20 +381,22 @@ test('the default overlay shows whole on 16:9 and ultrawide game screens', async
       const tab = await context.newPage()
       await tab.goto('/#/overlay')
       const items = tab.locator('[data-testid="overlay"] > .item')
-      await expect(items).toHaveCount(5)
+      await expect(items).toHaveCount(kilian.items.length - 1) // the missile alert only shows when a missile comes
       await expect(tab.locator('[data-item="vram"]')).toContainText('Go')
       await tab.waitForTimeout(600)
       // The demo's long shard name and big balance (123 456 789 aUEC): nothing cut off.
       await expect(tab.locator('[data-item="shard"]')).toContainText('pub_euw1b_13456789_100')
       await expect(tab.locator('[data-widget="curve"]')).toContainText('123')
       for (const what of await problemsOf(tab, '[data-testid="overlay"] > .item')) problems.push(`${size.name} : ${what}`)
-      // No widget over another.
+      // No widget over another. Kilian's fuel bars start one step (0.5 % of the height) above the end
+      // of the shields bars: their frames meet there, the bars and texts do not.
+      const step = size.height * 0.005 + 1
       const boxes = await items.evaluateAll((els) => els.map((el) => ({ type: (el as HTMLElement).dataset.widget, r: el.getBoundingClientRect().toJSON() as DOMRect })))
       for (let i = 0; i < boxes.length; i++)
         for (let j = i + 1; j < boxes.length; j++) {
           const a = boxes[i]!.r
           const b = boxes[j]!.r
-          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > step)
             problems.push(`${size.name} : ${boxes[i]!.type} sur ${boxes[j]!.type}`)
         }
       if (process.env.CAPTURE_DIR) await tab.screenshot({ path: join(process.env.CAPTURE_DIR, `overlay-${size.name}.png`) })

@@ -3,6 +3,7 @@
 import { t, type Lang } from './i18n/index.svelte'
 import type { OverlayKeys } from './overlay/keys'
 import type { ViewId } from './views.svelte'
+import type { SessionDisplay } from './session'
 
 /** A link to a web site, opened in a new tab. */
 export interface Link {
@@ -47,6 +48,8 @@ export interface Settings {
   overlayKeys?: OverlayKeys
   /** Whether Windows took each shortcut: `null` when it did, or why not; `null` with no shortcuts here. */
   overlayKeysStatus?: { toggle: string | null; edit: string | null } | null
+  /** What the top bar strip and the Session panel show. */
+  session?: SessionDisplay
 }
 
 export type Answer<T> = { ok: true; value: T } | { ok: false; error: string }
@@ -79,12 +82,24 @@ export function loadSettings(fetcher: Fetch = browserFetch): Promise<Answer<Sett
 }
 
 export function saveSettings(
-  settings: Pick<Settings, 'port' | 'lan' | 'screens' | 'language'> & { links?: Link[]; overlay?: boolean; overlayKeys?: OverlayKeys },
+  settings: Pick<Settings, 'port' | 'lan' | 'screens' | 'language'> & { links?: Link[]; overlay?: boolean; overlayKeys?: OverlayKeys; session?: SessionDisplay },
   fetcher: Fetch = browserFetch,
 ): Promise<Answer<Settings>> {
   // The language goes along every time: the bridge would set it back to automatic otherwise.
-  const body = { port: settings.port, lan: settings.lan, screens: settings.screens, links: settings.links, language: settings.language, overlay: settings.overlay, overlayKeys: settings.overlayKeys }
+  const body = { port: settings.port, lan: settings.lan, screens: settings.screens, links: settings.links, language: settings.language, overlay: settings.overlay, overlayKeys: settings.overlayKeys, session: settings.session }
   return call<Settings>('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, fetcher)
+}
+
+/** Tells the rest of the page (the top bar) that the settings changed. */
+export function announceSettings(settings: Settings): void {
+  globalThis.dispatchEvent?.(new CustomEvent<Settings>('sd-settings', { detail: settings }))
+}
+
+/** Changes only what the strip and the Session panel show (from the PC of the bridge). */
+export async function saveSessionDisplay(session: SessionDisplay, fetcher: Fetch = browserFetch): Promise<Answer<Settings>> {
+  const loaded = await loadSettings(fetcher)
+  if (!loaded.ok) return loaded
+  return saveSettings({ ...loaded.value, overlay: undefined, overlayKeys: undefined, session }, fetcher)
 }
 
 /** Changes only the language (`null`: that of the browser); allowed from a tablet too. */

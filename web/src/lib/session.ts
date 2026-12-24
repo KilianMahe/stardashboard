@@ -17,6 +17,8 @@ export interface SessionItem {
 }
 
 export interface SessionGroup {
+  /** Which block of the panel: the player may hide it, except `telemetry` (the connection). */
+  id: SessionBlock | 'mine' | 'telemetry'
   title: string
   icon: IconName
   items: SessionItem[]
@@ -59,6 +61,23 @@ export const SESSION_ENTRIES = ['shard', 'localTime', 'universeTime', 'ping', 'f
 export type SessionEntry = (typeof SESSION_ENTRIES)[number]
 export const DEFAULT_SESSION_ENTRIES: readonly SessionEntry[] = ['shard', 'localTime', 'ping', 'fps', 'serverFps']
 
+/** The values of the top bar strip by default. */
+export const DEFAULT_STRIP: readonly SessionEntry[] = ['shard', 'universeTime', 'ping', 'fps', 'serverFps']
+
+/** The blocks of the Session panel the player may hide; the connection block always shows. */
+export const SESSION_BLOCKS = ['session', 'server', 'network', 'client'] as const
+export type SessionBlock = (typeof SESSION_BLOCKS)[number]
+
+/** What the strip and the Session panel show, kept by the bridge (the same on the PC and the tablet). */
+export interface SessionDisplay {
+  /** The strip's values in order; the default ones without it. */
+  strip?: SessionEntry[]
+  /** Values shown first in the panel, in order; none without it. */
+  panel?: SessionEntry[]
+  /** Blocks of the panel hidden. */
+  hide?: SessionBlock[]
+}
+
 /** The entries that come from the game's debug telemetry (the PC time does not). */
 export const DEBUG_ENTRIES: ReadonlySet<SessionEntry> = new Set(['shard', 'universeTime', 'ping', 'fps', 'serverFps', 'vram'])
 
@@ -86,9 +105,10 @@ export function sessionEntry(fields: Fields, entry: SessionEntry): SessionItem {
   }
 }
 
-/** The few values of the top bar strip: shard, universe time, ping, client and server frame rates. */
-export function sessionStrip(fields: Fields): SessionItem[] {
-  return (['shard', 'universeTime', 'ping', 'fps', 'serverFps'] as const).map((entry) => {
+/** The values of the top bar strip, those the player chose (by default: shard, universe time, ping,
+ * client and server frame rates). */
+export function sessionStrip(fields: Fields, entries: readonly SessionEntry[] = DEFAULT_STRIP): SessionItem[] {
+  return entries.map((entry) => {
     const item = sessionEntry(fields, entry)
     return entry === 'serverFps' ? { ...item, label: t('session.server') } : item
   })
@@ -100,14 +120,26 @@ export interface SessionInput {
   telemetry: string
   telemetrySeverity: Severity
   bridgeVersion: string | null
+  /** What the player chose to show; all the blocks without it. */
+  display?: SessionDisplay
 }
 
 /** Every session value, grouped: session, server, network, client, telemetry. */
-export function sessionGroups({ fields, telemetry, telemetrySeverity, bridgeVersion }: SessionInput): SessionGroup[] {
+export function sessionGroups(input: SessionInput): SessionGroup[] {
+  const { display } = input
+  const mine: SessionGroup[] =
+    display?.panel && display.panel.length > 0
+      ? [{ id: 'mine', title: t('session.group.mine'), icon: 'sparkles', items: display.panel.map((entry) => sessionEntry(input.fields, entry)) }]
+      : []
+  return [...mine, ...allGroups(input).filter((group) => group.id === 'telemetry' || group.id === 'mine' || !display?.hide?.includes(group.id))]
+}
+
+function allGroups({ fields, telemetry, telemetrySeverity, bridgeVersion }: SessionInput): SessionGroup[] {
   const state = (fields['sd.game_state']?.value as { name?: string } | undefined)?.name ?? ''
   const menu = fields['sd.menu_open']?.value === true
   return [
     {
+      id: 'session',
       title: t('session.group.session'),
       icon: 'globe',
       items: [
@@ -120,6 +152,7 @@ export function sessionGroups({ fields, telemetry, telemetrySeverity, bridgeVers
       ],
     },
     {
+      id: 'server',
       title: t('session.server'),
       icon: 'server',
       items: [
@@ -130,6 +163,7 @@ export function sessionGroups({ fields, telemetry, telemetrySeverity, bridgeVers
       ],
     },
     {
+      id: 'network',
       title: t('session.group.network'),
       icon: 'wifi',
       items: [
@@ -140,6 +174,7 @@ export function sessionGroups({ fields, telemetry, telemetrySeverity, bridgeVers
       ],
     },
     {
+      id: 'client',
       title: t('session.group.client'),
       icon: 'monitor',
       items: [
@@ -150,6 +185,7 @@ export function sessionGroups({ fields, telemetry, telemetrySeverity, bridgeVers
       ],
     },
     {
+      id: 'telemetry',
       title: t('session.group.telemetry'),
       icon: 'satellite',
       items: [

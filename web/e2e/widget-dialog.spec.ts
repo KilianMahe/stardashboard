@@ -2,7 +2,7 @@
 // screens and of the overlay: its tabs, its live preview, « Annuler » and « Valider », the keyboard,
 // and at every tablet and monitor size, with a finger.
 
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
 test.describe.configure({ mode: 'serial', timeout: 90_000 })
 
@@ -48,6 +48,41 @@ async function fitsTheViewport(page: Page) {
     expect(button.height).toBeGreaterThanOrEqual(40)
   }
 }
+
+/** Nothing inside goes past the right edge of the box. */
+async function notWider(box: Locator) {
+  const over = await box.evaluate((root) => {
+    const right = root.getBoundingClientRect().right
+    return Math.max(0, ...[...root.querySelectorAll('*')].map((el) => el.getBoundingClientRect().right - right))
+  })
+  expect(over).toBeLessThanOrEqual(1)
+}
+
+test('each data of a widget has its own label, the default name greyed when empty', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await page.goto('/#/editor/overlay')
+  const bar = page.getByTestId('overlay-screen').locator('[data-widget="bar"]').first()
+  await bar.locator('.frame').click()
+  await bar.getByTestId('widget-edit').click()
+  const dialog = page.getByTestId('widget-dialog')
+  const labels = dialog.getByTestId('data-label')
+  // The two data of the bar, each with its label; empty, the input shows the default name.
+  await expect(labels).toHaveCount(2)
+  await expect(labels.nth(0)).toHaveAttribute('placeholder', 'SHIELDS')
+  await expect(labels.nth(1)).toHaveAttribute('placeholder', 'HULL')
+  await labels.nth(1).fill('<b>Coque</b> arrière')
+  // Text only, never markup.
+  await expect(dialog.locator('.preview')).toContainText('<b>Coque</b> arrière', { ignoreCase: true })
+  await expect(dialog.locator('.preview b')).toHaveCount(0)
+  await labels.nth(0).fill('Boucliers')
+  await expect(dialog.locator('.preview')).toContainText('Boucliers', { ignoreCase: true })
+  // Emptied: the default name again.
+  await labels.nth(1).fill('')
+  await expect(dialog.locator('.preview')).toContainText('HULL')
+  await page.getByTestId('widget-dialog-apply').click()
+  await expect(bar).toContainText('Boucliers', { ignoreCase: true })
+  await expect(bar).toContainText('HULL')
+})
 
 test('the pencil opens the settings of a screen widget; « Annuler » gives back the state from before', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
@@ -138,7 +173,7 @@ test('the pencil opens the settings of an overlay widget, with its box and conte
   await look.getByTestId('overlay-opacity').fill('0.3')
   await expect(session.locator('.content')).toHaveCSS('opacity', '0.3')
   await page.getByTestId('widget-dialog-cancel').click()
-  await expect(session.locator('.content')).toHaveCSS('opacity', '0.55')
+  await expect(session.locator('.content')).toHaveCSS('opacity', '0.85')
 })
 
 for (const size of SIZES) {
@@ -163,6 +198,14 @@ for (const size of SIZES) {
           await fitsTheViewport(page)
         }
       }
+      // A long label of its own wraps in the widget: it is neither cut nor wider than its cell.
+      const label = page.getByTestId('widget-dialog').getByTestId('data-label').first()
+      await label.tap()
+      await label.fill('Réserve de carburant hydrogène principal')
+      await expect(cell).toContainText('Réserve de carburant hydrogène principal', { ignoreCase: true })
+      await notWider(cell.locator('.readout'))
+      await notWider(page.getByTestId('widget-dialog').locator('.preview .readout'))
+      await fitsTheViewport(page)
       await page.getByTestId('widget-dialog-cancel').tap()
       await expect(page.getByTestId('widget-dialog')).toHaveCount(0)
 

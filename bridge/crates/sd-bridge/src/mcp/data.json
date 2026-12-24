@@ -8,6 +8,16 @@
   "theme": "flight",
   "type": "number",
   "unit": "m",
+  "formats": {
+   "units": [
+    "auto",
+    "m",
+    "km",
+    "Mm",
+    "Gm"
+   ],
+   "default": "m"
+  },
   "condition": "number",
   "description": {
    "fr": "Altitude au-dessus du niveau de la mer, seulement près d'une planète.",
@@ -25,6 +35,16 @@
   "theme": "flight",
   "type": "number",
   "unit": "m",
+  "formats": {
+   "units": [
+    "auto",
+    "m",
+    "km",
+    "Mm",
+    "Gm"
+   ],
+   "default": "m"
+  },
   "condition": "number",
   "description": {
    "fr": "Hauteur au-dessus du sol juste en dessous.",
@@ -42,6 +62,13 @@
   "theme": "flight",
   "type": "number",
   "unit": "m/s",
+  "formats": {
+   "units": [
+    "m/s",
+    "km/h"
+   ],
+   "default": "m/s"
+  },
   "condition": "number",
   "description": {
    "fr": "Vitesse de montée (positive) ou de descente (négative).",
@@ -59,6 +86,13 @@
   "theme": "flight",
   "type": "number",
   "unit": "km/h",
+  "formats": {
+   "units": [
+    "m/s",
+    "km/h"
+   ],
+   "default": "km/h"
+  },
   "condition": "number",
   "description": {
    "fr": "Vitesse actuelle (le jeu la donne en m/s, affichée en km/h).",
@@ -990,6 +1024,15 @@
   "theme": "quantum",
   "type": "number",
   "unit": "s",
+  "formats": {
+   "units": [
+    "auto",
+    "s",
+    "min",
+    "h"
+   ],
+   "default": "auto"
+  },
   "condition": "number",
   "description": {
    "fr": "Temps avant l'arrivée, seulement pendant le voyage.",
@@ -1007,6 +1050,16 @@
   "theme": "quantum",
   "type": "number",
   "unit": "m",
+  "formats": {
+   "units": [
+    "auto",
+    "m",
+    "km",
+    "Mm",
+    "Gm"
+   ],
+   "default": "auto"
+  },
   "condition": "number",
   "description": {
    "fr": "Distance restante jusqu'à l'arrivée, seulement pendant le voyage.",

@@ -68,7 +68,8 @@ async function probe(page: Page, args: Probe): Promise<string[]> {
         const step = Number(el.step) || 1
         const value = Number(el.value) || 0
         // Around the example value (42 of 100) too: a threshold shows once the value crosses it.
-        return [value + step, value - step, value + 5 * step, 50, 100, -50].map((v) => () => setValue(el, String(v)))
+        // A huge one too: the quantum distance, in metres, is in the billions.
+        return [value + step, value - step, value + 5 * step, 50, 100, -50, 1e12].map((v) => () => setValue(el, String(v)))
       }
       return [() => setValue(el, 'Zz 9')]
     }
@@ -147,8 +148,10 @@ test('every setting of the overlay widgets shows in the preview, the scale inclu
     const item = items.nth(i)
     const type = await item.getAttribute('data-widget')
     await item.locator('.frame').click()
-    for (const line of await probe(page, { scope: '[data-testid="overlay-screen"]', skip: '.overlay-item .box label:nth-of-type(-n+2) input' })) silent.push(`${type} ${line}`)
+    for (const line of await probe(page, { scope: '[data-testid="overlay-screen"]', skip: '.overlay-item .box label:nth-of-type(-n+2) input, [data-testid="data-format"] details input' })) silent.push(`${type} ${line}`)
   }
+  // The unit steps below the one shown change nothing until the value goes down to them: their
+  // limits are tested in units.test.ts.
   expect(silent).toEqual([])
 
   // The scale Kilian tried: the content grows in the preview, in the same box.

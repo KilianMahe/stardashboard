@@ -14,14 +14,16 @@
     connection: Connection
     context: Context
     demo: boolean
-    /** Server values of the strip; none on the pages without a game screen. */
-    strip?: SessionItem[]
+    /** Server values of the strip; `null`: no strip (bridge offline). */
+    strip?: SessionItem[] | null
     onsession?: () => void
+    /** The strip's pencil (on the PC of the bridge): chooses what the strip and the panel show. */
+    onsessionedit?: () => void
     /** The page shown, marked in the menu. */
     page?: Page
   }
 
-  let { connection, context, demo, strip = [], onsession = () => {}, page = 'home' }: Props = $props()
+  let { connection, context, demo, strip = null, onsession = () => {}, onsessionedit, page = 'home' }: Props = $props()
 
   const clockFormat = $derived(new Intl.DateTimeFormat(intlTag(), { hour: '2-digit', minute: '2-digit' }))
   let now = $state(new Date())
@@ -69,7 +71,7 @@
     {#if context.location}<span class="location">{context.location}</span>{/if}
   </div>
 
-  {#if strip.length > 0}<ServerStrip items={strip} onopen={onsession} />{/if}
+  {#if strip}<ServerStrip items={strip} onopen={onsession} onedit={onsessionedit} />{/if}
 
   {#if demo}<span class="badge demo" title={t('ui.topbar.demoTitle')}>{t('ui.topbar.demo')}</span>{/if}
 

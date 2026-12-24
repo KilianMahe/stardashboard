@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Fields } from '../protocol'
   import { type ReadingOptions, reading } from './reading'
+  import type { UnitMemory } from './units'
   import { toneColor } from './tone'
 
   /** A bar gauge: horizontal with its value, or vertical. Needs a range (field or `max`). */
@@ -13,7 +14,8 @@
 
   let { fields, field, label, orientation = 'horizontal', ...options }: Props = $props()
 
-  const r = $derived(reading(fields, field, options))
+  const memory: UnitMemory = {}
+  const r = $derived(reading(fields, field, { ...options, memory }))
   const percent = $derived((r.ratio ?? 0) * 100)
 </script>
 
@@ -58,11 +60,13 @@
   }
 
   .label {
+    min-width: 0;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.1em;
     color: var(--sd-dim);
     text-transform: uppercase;
+    overflow-wrap: anywhere;
   }
 
   .value {

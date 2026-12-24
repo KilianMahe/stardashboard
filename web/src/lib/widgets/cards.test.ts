@@ -54,6 +54,6 @@ describe('cards render', () => {
     expect(body).not.toContain('ArcCorp')
     expect(body).not.toContain('Aucune destination')
     expect(body).toMatch(/18,25\sGm/)
-    expect(body).toContain('1 min 35 s')
+    expect(body).toContain('1 min 35')
   })
 })

@@ -22,6 +22,8 @@ Le pont envoie tous les champs du catalogue du SDK (`fields.toml`) et quelques c
 | `sd.vram_percent`      | la même en % du budget (alerte à 85 et 95 %)   | `game.debug.vram`                       |
 | `sd.play_session`      | temps en jeu de ce lancement du jeu, en secondes (`2 h 05`) | mesuré par le pont (`game.state`, `header.sequence`) |
 | `sd.play_total`        | heures déjà jouées + temps mesuré, en secondes | mesuré par le pont, `playtime.json`     |
+| `sd.qt_dist_start`     | distance quantique restante au début du saut, en m (plus grande valeur vue depuis le début du saut ; absente hors saut) : maximum des jauges de `qt_dist` | retenu par le pont (`qt_dist`) |
+| `sd.qt_eta_start`      | arrivée quantique au début du saut, en s (plus grande valeur vue : elle remonte pendant l'accélération ; absente hors saut) : maximum des jauges de `qt_eta` | retenu par le pont (`qt_eta`) |
 
 `sd.local_time` (heure du PC, texte `HH:MM` au format de la langue, valeur en minutes depuis minuit)
 n'est pas envoyé par le pont : le navigateur le calcule chaque seconde. Avec `sd.shard` et

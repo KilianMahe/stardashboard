@@ -9,7 +9,9 @@
   import type { ScreenLibrary } from '../lib/screens/library.svelte'
   import { LANGUAGES, intlTag, langOf, locale, setLanguage, t, type Key } from '../lib/i18n/index.svelte'
   import { toast } from '../lib/ui/toast.svelte'
-  import { loadSettings, restartBridge, saveLanguage, saveSettings, validLink, validPort, type Link, type Settings } from '../lib/settings'
+  import { announceSettings, loadSettings, restartBridge, saveLanguage, saveSettings, validLink, validPort, type Link, type Settings } from '../lib/settings'
+  import type { SessionDisplay } from '../lib/session'
+  import SessionDisplayEditor from '../lib/ui/SessionDisplayEditor.svelte'
   import LinksEditor from '../lib/ui/LinksEditor.svelte'
   import TabletAddress from '../lib/ui/TabletAddress.svelte'
   import { VIEWS, type ViewId } from '../lib/views.svelte'
@@ -139,7 +141,7 @@
     importPreview?.playTime != null && importPreview.playTime.startHoursHere > 0 && Math.abs(importPreview.playTime.startHoursFile - importPreview.playTime.startHoursHere) > 1e-6,
   )
   const hours = (h: number) => playDuration(Math.round(h * 3600))
-  const SETTING_NAMES: Record<string, Key> = { language: 'import.setting.language', links: 'import.setting.links', screens: 'import.setting.screens', overlay: 'import.setting.overlay', overlayKeys: 'import.setting.overlayKeys' }
+  const SETTING_NAMES: Record<string, Key> = { language: 'import.setting.language', links: 'import.setting.links', screens: 'import.setting.screens', overlay: 'import.setting.overlay', overlayKeys: 'import.setting.overlayKeys', session: 'import.setting.session' }
   const settingName = (c: string) => (c in SETTING_NAMES ? t(SETTING_NAMES[c]) : c)
 
   let passphrase = $state('')
@@ -298,6 +300,18 @@
     else say({ tone: 'error', text: t('pages.settings.refused', { error: saved.error }) })
   }
 
+  /** What the strip and the Session panel show: saved at each change, and given to the bar at once. */
+  async function setSessionDisplay(session: SessionDisplay) {
+    if (!settings) return
+    busy = true
+    const saved = await saveSettings({ ...settings, overlay: undefined, overlayKeys: undefined, session })
+    busy = false
+    if (saved.ok) {
+      settings = saved.value
+      announceSettings(saved.value)
+    } else say({ tone: 'error', text: t('pages.settings.refused', { error: saved.error }) })
+  }
+
   async function restart() {
     busy = true
     const answer = await restartBridge()
@@ -369,6 +383,12 @@
       <a class="link" href="#/editor/overlay">{t('settings.overlay.edit')}</a>
     </fieldset>
 
+    <fieldset disabled={!settings.canChange || busy} data-testid="settings-session">
+      <legend>{t('pages.settings.session')}</legend>
+      <p class="hint">{t('pages.settings.session.hint')}</p>
+      <SessionDisplayEditor value={settings.session ?? {}} onchange={setSessionDisplay} />
+    </fieldset>
+
     {#if play}
       <form onsubmit={saveHours}>
         <fieldset disabled={!settings.canChange} data-testid="settings-playtime">
@@ -379,6 +399,7 @@
             <span>{t('fields.playTotal')} <b class="sd-num">{playDuration(play.totalSeconds)}</b></span>
           </p>
           {#if !play.saved}<p class="hint">{t('playtime.notSaved')}</p>{/if}
+          {#if play.setAside}<p class="hint warn" role="alert" data-testid="playtime-set-aside">{t('playtime.setAside', { file: play.setAside })}</p>{/if}
           {#if (play.importedSeconds ?? 0) > 0}
             <p class="hint" data-testid="playtime-imported">
               {t('playtime.logs.source', { time: playDuration(play.importedSeconds ?? 0), n: play.importedSessions ?? 0 })}

@@ -327,6 +327,9 @@
                         "zap"
                       ]
                     },
+                    "format": {
+                      "$ref": "#/$defs/DataFormat"
+                    },
                     "min": {
                       "type": "number"
                     },
@@ -2529,6 +2532,9 @@
                 "minLength": 1,
                 "maxLength": 40
               },
+              "format": {
+                "$ref": "#/$defs/DataFormat"
+              },
               "symbol": {
                 "type": "string",
                 "enum": [
@@ -2656,6 +2662,9 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 40
+                    },
+                    "format": {
+                      "$ref": "#/$defs/DataFormat"
                     },
                     "min": {
                       "type": "number"
@@ -2870,6 +2879,9 @@
                 "minLength": 1,
                 "maxLength": 40
               },
+              "format": {
+                "$ref": "#/$defs/DataFormat"
+              },
               "orientation": {
                 "type": "string",
                 "enum": [
@@ -2927,6 +2939,9 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 40
+                    },
+                    "format": {
+                      "$ref": "#/$defs/DataFormat"
                     },
                     "min": {
                       "type": "number"
@@ -3141,6 +3156,9 @@
                 "minLength": 1,
                 "maxLength": 40
               },
+              "format": {
+                "$ref": "#/$defs/DataFormat"
+              },
               "size": {
                 "type": "integer",
                 "minimum": 48,
@@ -3196,6 +3214,9 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 40
+                    },
+                    "format": {
+                      "$ref": "#/$defs/DataFormat"
                     },
                     "min": {
                       "type": "number"
@@ -5833,6 +5854,54 @@
         "field",
         "op"
       ],
+      "additionalProperties": false
+    },
+    "DataFormat": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "m",
+            "km",
+            "Mm",
+            "Gm",
+            "s",
+            "min",
+            "h",
+            "m/s",
+            "km/h"
+          ]
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "from": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "m",
+              "km",
+              "Mm",
+              "Gm",
+              "s",
+              "min",
+              "h",
+              "m/s",
+              "km/h"
+            ]
+          },
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          }
+        }
+      },
       "additionalProperties": false
     }
   }

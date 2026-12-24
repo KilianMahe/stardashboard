@@ -4,7 +4,7 @@
   import type { Fields } from '../protocol'
   import BarGauge from './BarGauge.svelte'
   import { reading } from './reading'
-  import { formatDistance, formatDuration } from './units'
+  import { formatDistance, formatDuration, type UnitMemory } from './units'
 
   /** Quantum travel: state, calibration and spool, distance and time to arrival. (Quantum fuel has
    * its own gauge; the destination is not shown: the game does not send it.) */
@@ -14,6 +14,7 @@
   const state = $derived(stateName(fields['qt_state']?.value) ?? '')
   const distance = $derived(reading(fields, 'qt_dist').value)
   const eta = $derived(reading(fields, 'qt_eta').value)
+  const memory: UnitMemory = {}
 </script>
 
 <div class="quantum" data-state={state}>
@@ -21,7 +22,7 @@
     <span class="state">{STATES.has(state) ? t(`widgets.quantum.state.${state}` as Key) : '—'}</span>
   </div>
   <div class="numbers">
-    <div><span class="label">{t('widgets.quantum.distance')}</span><span class="sd-num">{formatDistance(distance)}</span></div>
+    <div><span class="label">{t('widgets.quantum.distance')}</span><span class="sd-num">{formatDistance(distance, memory)}</span></div>
     <div><span class="label">{t('widgets.quantum.arrival')}</span><span class="sd-num">{formatDuration(eta)}</span></div>
   </div>
   <div class="bars">

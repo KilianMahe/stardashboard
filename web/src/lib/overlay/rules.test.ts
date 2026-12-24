@@ -8,10 +8,10 @@ describe('overlay rules', () => {
   it('shows each widget in the contexts chosen, or always', () => {
     const pilot = overlayContext('pilot', 'connected')
     const onFoot = overlayContext('on_foot', 'connected')
-    // The quantum card only during a jump.
-    expect(types(visibleItems(defaultOverlay(), pilot))).toEqual(['curve', 'bar', 'session', 'bar'])
-    expect(types(visibleItems(defaultOverlay(), { ...pilot, quantum: true }))).toEqual(['curve', 'bar', 'session', 'quantum', 'bar'])
-    expect(types(visibleItems(defaultOverlay(), onFoot))).toEqual(['curve', 'session'])
+    // The quantum gauges only during a jump; the missile alert only when a missile comes.
+    expect(types(visibleItems(defaultOverlay(), pilot))).toEqual(['curve', 'bar', 'session', 'bar', 'bar', 'readout'])
+    expect(types(visibleItems(defaultOverlay(), { ...pilot, quantum: true }))).toEqual(['curve', 'bar', 'session', 'bar', 'bar', 'readout', 'bar'])
+    expect(types(visibleItems(defaultOverlay(), onFoot))).toEqual(['curve', 'session', 'bar', 'readout'])
     const always = { ...defaultOverlay().items[0], show: [] }
     expect(shows(always, onFoot)).toBe(true)
     expect(shows(always, overlayContext(undefined, 'connected'))).toBe(true)
@@ -21,7 +21,7 @@ describe('overlay rules', () => {
   it('hides everything while the game is away, if asked', () => {
     expect(visibleItems(defaultOverlay(), overlayContext('pilot', 'connecting'))).toEqual([])
     const kept = { ...defaultOverlay(), hideWhenDisconnected: false }
-    expect(types(visibleItems(kept, overlayContext('pilot', 'disconnected')))).toEqual(['curve', 'bar', 'session', 'bar'])
+    expect(types(visibleItems(kept, overlayContext('pilot', 'disconnected')))).toEqual(['curve', 'bar', 'session', 'bar', 'bar', 'readout'])
   })
 })
 

@@ -90,17 +90,19 @@ const cell = { x: 0, y: 0, w: 1, h: 1 }
 const PLAYING: ViewId[] = ['on_foot', 'pilot', 'crew', 'mining']
 
 /**
- * The layout until the player makes one (Kilian's): the money curve in the bottom right corner,
- * shields and hull then hydrogen and quantum fuel at the top while flying or mining, the session
- * line at the top, the quantum card on the right during a jump. No frame behind the widgets. The
- * hidden titles are in the player's language. A fresh copy each time.
+ * The layout until the player makes one (Kilian's, ticket 632): the money curve in the bottom right
+ * corner; shields and hull then hydrogen and quantum fuel at the top while flying or mining; the
+ * session line at the top (with the play times); the incoming missile alert next to it; the boost
+ * reserve while boosting and the quantum jump gauges during a jump, on the right; the surroundings
+ * at the bottom. No frame behind the widgets but the missile alert. The hidden titles are in the
+ * player's language. A fresh copy each time.
  */
 export function defaultOverlay(): OverlayLayout {
-  const item = (widget: object, box: Pick<OverlayItem, 'x' | 'y' | 'w' | 'h'>, opacity: number, show: ViewId[]): OverlayItem => ({
+  const item = (widget: object, box: Pick<OverlayItem, 'x' | 'y' | 'w' | 'h'>, opacity: number, show: ViewId[], extra: Partial<OverlayItem> = { background: false }): OverlayItem => ({
     widget: { ...cell, ...widget } as Widget,
     ...box,
     opacity,
-    background: false,
+    ...extra,
     show,
   })
   return {
@@ -109,11 +111,14 @@ export function defaultOverlay(): OverlayLayout {
     name: 'Overlay',
     hideWhenDisconnected: true,
     items: [
-      item({ type: 'curve', field: 'uec' }, { x: 91.5, y: 95.5, w: 8, h: 4.5 }, 0.55, PLAYING),
-      item({ type: 'bar', field: 'shields', more: [{ field: 'hull' }] }, { x: 17.5, y: 0, w: 13.5, h: 4.5 }, 0.65, ['pilot', 'mining']),
-      item({ type: 'session', entries: ['shard', 'ping', 'fps', 'serverFps', 'vram', 'localTime'] }, { x: 60.5, y: 0, w: 22.5, h: 4 }, 0.55, []),
-      item({ type: 'quantum', title: t('editor.title.quantum'), hideHeader: true, when: ['quantum'] }, { x: 82, y: 36, w: 18, h: 13 }, 0.9, ['pilot']),
-      item({ type: 'bar', title: t('editor.title.gauge'), hideHeader: true, field: 'h2_fuel', more: [{ field: 'qt_fuel' }] }, { x: 17.5, y: 5, w: 13.5, h: 4.5 }, 0.65, ['pilot', 'mining']),
+      item({ type: 'curve', field: 'uec' }, { x: 91.5, y: 95.5, w: 8, h: 4.5 }, 0.85, PLAYING),
+      item({ type: 'bar', field: 'shields', more: [{ field: 'hull' }] }, { x: 17.5, y: 0, w: 13.5, h: 4.5 }, 0.85, ['pilot', 'mining']),
+      item({ type: 'session', entries: ['shard', 'ping', 'fps', 'serverFps', 'vram', 'localTime', 'playSession', 'playTotal'] }, { x: 60.5, y: 0, w: 29, h: 4 }, 0.85, []),
+      item({ type: 'bar', title: t('editor.title.gauge'), hideHeader: true, field: 'h2_fuel', more: [{ field: 'qt_fuel' }] }, { x: 17.5, y: 4, w: 13.5, h: 4.5 }, 0.85, ['pilot', 'mining']),
+      item({ type: 'missile', title: t('gallery.missile.name'), hideHeader: true }, { x: 40.5, y: 0, w: 13, h: 8 }, 0.9, [], {}),
+      item({ type: 'bar', title: t('widgets.fuel.boost'), hideHeader: true, field: 'boost_reserves', when: [{ field: 'boost_engaged', op: 'is', values: ['true'] }] }, { x: 91.5, y: 49, w: 8.5, h: 7.5 }, 0.9, []),
+      item({ type: 'readout', title: t('gallery.surroundings.name'), hideHeader: true, field: 'ext_temp', more: [{ field: 'gravity' }] }, { x: 19, y: 93.5, w: 9, h: 6.5 }, 0.8, [], { background: false, scale: 0.75 }),
+      item({ type: 'bar', title: t('editor.title.gauge'), hideHeader: true, field: 'qt_dist', more: [{ field: 'qt_eta' }], when: ['quantum'] }, { x: 82, y: 41, w: 18, h: 8 }, 0.9, ['pilot', 'crew', 'mining']),
     ],
   }
 }

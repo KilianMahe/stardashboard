@@ -62,6 +62,7 @@ export const MODELS: readonly WidgetModel[] = [
   { id: 'gForce', theme: 'flight', w: 2, h: 1, widget: { type: 'gmeter' } },
   { id: 'quantumJump', theme: 'quantum', w: 3, h: 1, widget: { type: 'readout', field: 'qt_state', more: [{ field: 'qt_fuel' }], when: ['quantum'] } },
   { id: 'quantumCard', theme: 'quantum', w: 3, h: 2, widget: { type: 'quantum', when: ['quantum'] } },
+  { id: 'quantumProgress', theme: 'quantum', w: 3, h: 2, widget: { type: 'bar', field: 'qt_dist', more: [{ field: 'qt_eta' }], direction: 'vertical', when: ['quantum'] } },
   { id: 'vitals', theme: 'health', w: 4, h: 1, widget: { type: 'vitals', items: [{ field: 'health' }, { field: 'oxygen' }, { field: 'hunger' }, { field: 'thirst' }] } },
   { id: 'surroundings', theme: 'environment', w: 3, h: 1, widget: { type: 'readout', field: 'ext_temp', more: [{ field: 'gravity' }] } },
   { id: 'playTime', theme: 'session', w: 3, h: 1, widget: { type: 'readout', field: 'sd.play_total', more: [{ field: 'sd.play_session' }] } },

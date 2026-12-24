@@ -3,6 +3,7 @@
   import Icon from '../ui/Icon.svelte'
   import { fieldIcon, type IconName } from '../ui/icons'
   import { type ReadingOptions, reading } from './reading'
+  import type { UnitMemory } from './units'
   import { toneColor } from './tone'
 
   /**
@@ -20,7 +21,8 @@
 
   let { fields, field, label, icon = null, row = false, ...options }: Props = $props()
 
-  const r = $derived(reading(fields, field, options))
+  const memory: UnitMemory = {}
+  const r = $derived(reading(fields, field, { ...options, memory }))
   const glyph = $derived(icon ?? fieldIcon(field) ?? 'gauge')
   const RADIUS = 42
   const CIRCUMFERENCE = 2 * Math.PI * RADIUS
@@ -118,14 +120,13 @@
   figcaption,
   .caption {
     max-width: 100%;
-    overflow: hidden;
     font-size: clamp(10px, 9cqi, 13px);
     font-weight: 600;
     letter-spacing: 0.12em;
     color: var(--sd-label);
     text-transform: uppercase;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   .dial {

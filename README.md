@@ -24,7 +24,11 @@ adapts what it shows to what you are doing.
 - **Action buttons, one click = one action**: power (ship, engines, shields, weapons), flight mode
   and IFCS settings, landing gear, VTOL, lights, doors, ATC requests (hangar and cargo area),
   helmet. Nothing is ever triggered on its own: no macro, no automation.
-- **Status bar**: shard (always shown in full), universe time, ping, client and server frame rates.
+- **Status bar**: shard (always shown in full), universe time, ping, client and server frame rates by
+  default. With the pencil of the bar (mouse over it), of the Session panel or in the settings, you
+  choose what the bar and the Session panel show, in your order, and which blocks of the panel to
+  hide; the same on the PC and the tablet. Nothing is cut: when it does not all fit, the text gets
+  smaller, then the last values give way to “+N”.
 - **Six languages**: English, French, Spanish, Portuguese, German and Italian. The browser's language
   by default, or the one chosen in the settings; the tray icon menu and Windows notifications follow it.
 - **On a tablet**: the dashboard fits the window without scrolling, the PC's address is shown with a
@@ -43,6 +47,13 @@ adapts what it shows to what you are doing.
   (data, appearance, conditions) with a true-to-size preview that follows every change, example
   values to see thresholds and colours even without the game, and the **Duplicate** and **Delete**
   buttons (with **Undo**).
+- **Labels and display formats**: every data item of a widget can have its own label. The quantum
+  distance switches by itself between m, km, Mm and Gm, and the arrival time between seconds,
+  “2 min 05” and “1 h 12”; you may also pick a fixed unit and its decimals (altitude, speed and
+  vertical speed too). Only the text changes: thresholds and conditions keep the data's unit.
+- **Quantum jump gauges** that go from full to empty during a jump (distance left and arrival
+  time), the bridge keeping the start value of each jump. Checked on a simulated jump only, not yet
+  in game.
 - **Display conditions** on the game's data: show a widget only when shields are under 30 %, while
   the landing gear is down… One or several conditions, all or at least one. A condition only shows
   or hides a widget: it never triggers a game action.
@@ -74,7 +85,9 @@ adapts what it shows to what you are doing.
   `Ctrl+Shift+F11` moves the widgets over the game), import and export, and a tool to measure its
   effect on the game's FPS on your PC (that effect has not been measured by the project yet). The
   tray icon menu shows or hides it. It is off until you turn it on; a ready-made layout is provided
-  (balance, shields and hull, fuels, Session line, quantum jump card).
+  (balance, shields and hull, fuels, Session line with the play times, incoming missile alert,
+  quantum jump gauges, boost reserve while boosting, outside temperature and gravity). A layout you
+  saved is never replaced.
 - **Your data stays with you**: the bridge only listens on `127.0.0.1` and sends nothing to any
   server ([privacy](docs/privacy.md)).
 - **Every data item and action documented**, by theme, with a search wherever you choose them in

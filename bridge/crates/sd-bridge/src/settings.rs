@@ -38,6 +38,71 @@ pub struct Settings {
     /// The overlay's global shortcuts; `None`: the default ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub overlay_keys: Option<crate::hotkeys::Keys>,
+    /// What the top bar strip and the Session panel show; `None`: as by default.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session: Option<SessionDisplay>,
+}
+
+/// The session values the strip and the panel may show (as the Session widget).
+pub const SESSION_ENTRIES: [&str; 9] = [
+    "shard",
+    "localTime",
+    "universeTime",
+    "ping",
+    "fps",
+    "serverFps",
+    "vram",
+    "playSession",
+    "playTotal",
+];
+
+/// The blocks of the Session panel that may be hidden (the connection block always shows).
+pub const SESSION_BLOCKS: [&str; 4] = ["session", "server", "network", "client"];
+/// Blocks the panel no longer has: still accepted in a saved setting, which stays valid.
+const RETIRED_BLOCKS: [&str; 1] = ["history"];
+
+/// What the top bar strip and the Session panel show, the same on the PC and the tablet.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
+pub struct SessionDisplay {
+    /// The values of the strip, in order; `None`: the default ones.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub strip: Option<Vec<String>>,
+    /// Values shown first in the panel, in order; `None`: none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub panel: Option<Vec<String>>,
+    /// Blocks of the panel hidden.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hide: Vec<String>,
+}
+
+impl SessionDisplay {
+    /// Why it is refused, if it is: known values and blocks, each once.
+    fn errors(&self) -> Vec<String> {
+        let mut errors = Vec::new();
+        for (name, list) in [("strip", &self.strip), ("panel", &self.panel)] {
+            let list = list.as_deref().unwrap_or_default();
+            for entry in list {
+                if !SESSION_ENTRIES.contains(&entry.as_str()) {
+                    errors.push(format!("session.{name} : info inconnue « {entry} »"));
+                }
+            }
+            if (1..list.len()).any(|i| list[..i].contains(&list[i])) {
+                errors.push(format!("session.{name} : info en double"));
+            }
+        }
+        for block in &self.hide {
+            if !SESSION_BLOCKS.contains(&block.as_str())
+                && !RETIRED_BLOCKS.contains(&block.as_str())
+            {
+                errors.push(format!("session.hide : bloc inconnu « {block} »"));
+            }
+        }
+        if (1..self.hide.len()).any(|i| self.hide[..i].contains(&self.hide[i])) {
+            errors.push("session.hide : bloc en double".to_owned());
+        }
+        errors
+    }
 }
 
 /// The configuration assistant sees and changes the screen of each view, nothing else.
@@ -136,6 +201,9 @@ pub struct Public {
     /// The overlay's global shortcuts; left out by a dashboard that does not change them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub overlay_keys: Option<crate::hotkeys::Keys>,
+    /// What the strip and the Session panel show; left out by a dashboard that does not change it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session: Option<SessionDisplay>,
 }
 
 /// The default port of the dashboard.
@@ -153,6 +221,7 @@ impl Settings {
             language: self.language.clone(),
             overlay: Some(self.overlay),
             overlay_keys: Some(self.keys()),
+            session: Some(self.session.clone().unwrap_or_default()),
         }
     }
 
@@ -185,6 +254,9 @@ impl Settings {
         if let Some(keys) = &public.overlay_keys {
             errors.extend(keys.errors());
         }
+        if let Some(session) = &public.session {
+            errors.extend(session.errors());
+        }
         if !errors.is_empty() {
             return Err(errors);
         }
@@ -211,6 +283,9 @@ impl Settings {
                 edit: keys.edit.trim().to_owned(),
             };
             self.overlay_keys = (keys != crate::hotkeys::Keys::default()).then_some(keys);
+        }
+        if let Some(session) = &public.session {
+            self.session = (*session != SessionDisplay::default()).then(|| session.clone());
         }
         Ok(())
     }
@@ -513,6 +588,7 @@ mod tests {
                 language: None,
                 overlay: None,
                 overlay_keys: None,
+                session: None,
             })
             .unwrap();
         assert_eq!(
@@ -536,6 +612,7 @@ mod tests {
             language: None,
             overlay: None,
             overlay_keys: None,
+            session: None,
         };
         assert_eq!(settings.update(&bad).unwrap_err().len(), 3);
         let dir = tempfile::tempdir().unwrap();
@@ -594,6 +671,44 @@ mod tests {
     }
 
     #[test]
+    fn keeps_what_the_strip_and_the_panel_show() {
+        let mut settings = Settings::default();
+        let mut public = settings.public();
+        assert_eq!(public.session, Some(SessionDisplay::default()));
+        let chosen = SessionDisplay {
+            strip: Some(vec!["fps".into(), "shard".into()]),
+            panel: Some(vec![]),
+            hide: vec!["history".into()],
+        };
+        public.session = Some(chosen.clone());
+        settings.update(&public).unwrap();
+        assert_eq!(settings.public().session, Some(chosen.clone()));
+        public.session = None;
+        settings.update(&public).unwrap();
+        assert_eq!(settings.session, Some(chosen), "left out: unchanged");
+        public.session = Some(SessionDisplay::default());
+        settings.update(&public).unwrap();
+        assert_eq!(settings.session, None, "the default is not written");
+        for bad in [
+            SessionDisplay {
+                strip: Some(vec!["fps".into(), "fps".into()]),
+                ..SessionDisplay::default()
+            },
+            SessionDisplay {
+                panel: Some(vec!["password".into()]),
+                ..SessionDisplay::default()
+            },
+            SessionDisplay {
+                hide: vec!["telemetry".into()],
+                ..SessionDisplay::default()
+            },
+        ] {
+            public.session = Some(bad);
+            assert!(settings.update(&public).is_err());
+        }
+    }
+
+    #[test]
     fn the_default_port_is_not_written() {
         let mut settings = Settings::default();
         settings
@@ -606,6 +721,7 @@ mod tests {
                 language: None,
                 overlay: None,
                 overlay_keys: None,
+                session: None,
             })
             .unwrap();
         assert_eq!(
@@ -627,6 +743,7 @@ mod tests {
             language: None,
             overlay: None,
             overlay_keys: None,
+            session: None,
         };
         let link = |name: &str, url: &str| Link {
             name: name.to_owned(),

@@ -22,7 +22,10 @@ machine, et adapte son affichage à ce que vous faites.
   de vol et réglages IFCS, train, VTOL, feux, portes, demandes ATC (hangar et zone cargo), casque.
   Rien n'est jamais déclenché tout seul : pas de macro, pas d'automatisme.
 - **Barre d'état** : shard (toujours en entier), heure de l'univers, ping, images par seconde du client
-  et du serveur.
+  et du serveur par défaut. Avec le crayon de la barre (souris dessus), celui du panneau Session ou
+  dans les réglages, vous choisissez ce que montrent la barre et le panneau Session, dans votre ordre,
+  et les blocs du panneau à masquer ; la même chose sur le PC et la tablette. Rien n'est coupé : si
+  tout ne tient pas, le texte rétrécit, puis les dernières infos laissent la place à « +N ».
 - **Six langues** : français, anglais, espagnol, portugais, allemand et italien. Celle du navigateur par
   défaut, ou celle choisie dans les réglages ; le menu de l'icône et les notifications Windows la suivent.
 - **Sur une tablette** : le tableau de bord tient dans la fenêtre sans défilement, l'adresse du PC
@@ -43,6 +46,13 @@ machine, et adapte son affichage à ce que vous faites.
   fenêtre réunit tous ses réglages (données, apparence, conditions) avec un aperçu à la taille réelle
   qui suit chaque changement, des valeurs d'exemple pour voir seuils et couleurs même sans le jeu, et
   les boutons **Dupliquer** et **Supprimer** (avec **Annuler**).
+- **Libellés et formats d'affichage** : chaque donnée d'un widget peut avoir son libellé. La distance
+  quantique passe seule de m à km, Mm et Gm, et l'arrivée de secondes à « 2 min 05 » puis « 1 h 12 » ;
+  vous pouvez aussi choisir une unité fixe et ses décimales (altitude, vitesse et vitesse verticale
+  aussi). Seul le texte change : seuils et conditions restent dans l'unité de la donnée.
+- **Jauges de saut quantique** qui vont de pleines à vides pendant un saut (distance restante et
+  arrivée), le pont retenant la valeur du début de chaque saut. Vérifié sur un saut simulé
+  seulement, pas encore en jeu.
 - **Conditions d'affichage** sur les données du jeu : un widget visible seulement quand les
   boucliers passent sous 30 %, quand le train est sorti… Une ou plusieurs conditions, toutes ou au
   moins une. Une condition ne fait qu'afficher ou masquer un widget : elle ne déclenche jamais
@@ -78,7 +88,9 @@ machine, et adapte son affichage à ce que vous faites.
   pour mesurer son effet sur les FPS du jeu sur votre PC (cet effet n'a pas encore été mesuré par le
   projet). Le menu de l'icône l'affiche ou le masque. Il est désactivé tant que vous ne l'activez
   pas ; une disposition prête à l'emploi est fournie (solde, boucliers et coque, carburants, ligne
-  Session, carte de saut quantique).
+  Session avec les temps de jeu, alerte missile entrant, jauges du saut quantique, réserve de boost
+  pendant un boost, température extérieure et gravité). Une disposition enregistrée n'est jamais
+  remplacée.
 - **Vos données restent chez vous** : le pont n'écoute que sur `127.0.0.1` et n'envoie rien vers
   aucun serveur ([confidentialité](docs/confidentialite.md)).
 - **Chaque donnée et chaque action documentées**, par thème, avec une recherche partout où on les
