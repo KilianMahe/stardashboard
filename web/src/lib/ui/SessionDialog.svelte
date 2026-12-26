@@ -114,8 +114,9 @@
   .actions button {
     min-height: 40px;
     padding: 0 16px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     color: var(--sd-fg);
     font: inherit;
@@ -132,8 +133,9 @@
     top: 6px;
     width: 30px;
     height: 30px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     color: var(--sd-fg);
     font-size: 18px;

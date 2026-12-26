@@ -52,6 +52,8 @@ export const MODELS: readonly WidgetModel[] = [
   { id: 'boostActive', theme: 'flight', alert: true, w: 3, h: 1, widget: { type: 'bar', field: 'boost_reserves', when: [is('boost_engaged', 'true')] } },
   // Readings.
   { id: 'speedAltitude', theme: 'flight', w: 3, h: 1, widget: { type: 'readout', field: 'speed', more: [{ field: 'alt' }] } },
+  // In a ship, in an atmosphere: the bridge's debounced environment, so the edge of an atmosphere does not flicker.
+  { id: 'altitudeAtmosphere', theme: 'flight', w: 3, h: 1, widget: { type: 'readout', field: 'alt', size: 'lg', format: { unit: 'auto' }, when: ['atmosphere'] } },
   {
     id: 'landing',
     theme: 'flight',

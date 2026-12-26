@@ -4,6 +4,7 @@ import { t, type Lang } from './i18n/index.svelte'
 import type { OverlayKeys } from './overlay/keys'
 import type { ViewId } from './views.svelte'
 import type { SessionDisplay } from './session'
+import type { Appearance } from './styles/appearance.svelte'
 
 /** A link to a web site, opened in a new tab. */
 export interface Link {
@@ -50,6 +51,8 @@ export interface Settings {
   overlayKeysStatus?: { toggle: string | null; edit: string | null } | null
   /** What the top bar strip and the Session panel show. */
   session?: SessionDisplay
+  /** How the dashboard and the overlay look: the style of the whole app. */
+  appearance?: Appearance
 }
 
 export type Answer<T> = { ok: true; value: T } | { ok: false; error: string }
@@ -82,11 +85,11 @@ export function loadSettings(fetcher: Fetch = browserFetch): Promise<Answer<Sett
 }
 
 export function saveSettings(
-  settings: Pick<Settings, 'port' | 'lan' | 'screens' | 'language'> & { links?: Link[]; overlay?: boolean; overlayKeys?: OverlayKeys; session?: SessionDisplay },
+  settings: Pick<Settings, 'port' | 'lan' | 'screens' | 'language'> & { links?: Link[]; overlay?: boolean; overlayKeys?: OverlayKeys; session?: SessionDisplay; appearance?: Appearance },
   fetcher: Fetch = browserFetch,
 ): Promise<Answer<Settings>> {
   // The language goes along every time: the bridge would set it back to automatic otherwise.
-  const body = { port: settings.port, lan: settings.lan, screens: settings.screens, links: settings.links, language: settings.language, overlay: settings.overlay, overlayKeys: settings.overlayKeys, session: settings.session }
+  const body = { port: settings.port, lan: settings.lan, screens: settings.screens, links: settings.links, language: settings.language, overlay: settings.overlay, overlayKeys: settings.overlayKeys, session: settings.session, appearance: settings.appearance }
   return call<Settings>('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, fetcher)
 }
 

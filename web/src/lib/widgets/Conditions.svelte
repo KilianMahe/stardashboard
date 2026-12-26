@@ -40,8 +40,9 @@
     gap: 6px;
     padding: 4px 10px;
     border: 1px solid var(--tone);
-    border-radius: 999px;
-    font-size: 13px;
+    border-radius: var(--sd-chip-radius, 999px);
+    clip-path: var(--sd-chip-clip, none);
+    font-size: calc(13px * var(--sd-font-scale, 1));
     color: var(--tone);
   }
 
@@ -58,11 +59,13 @@
   }
 
   .none {
+    /* An empty state too wears the style's line under the text. */
+    background: var(--sd-edge, none);
     display: flex;
     align-items: center;
     gap: 6px;
     margin: 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
     color: var(--sd-dim);
   }
 </style>

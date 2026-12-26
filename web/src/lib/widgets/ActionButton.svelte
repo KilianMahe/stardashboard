@@ -90,13 +90,14 @@
     height: var(--sd-button-height, 44px);
     min-width: 0;
     padding: 4px 8px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
     background: var(--sd-control);
+    clip-path: var(--sd-control-clip, none);
     color: var(--sd-fg);
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: calc(0.06em * var(--sd-tracking, 1));
     text-transform: uppercase;
     cursor: pointer;
     transition:
@@ -125,10 +126,12 @@
     opacity: 0.45;
   }
 
+  /* Active: the tone fills it as the style says (inverse video in some), its bar underneath. */
   [data-active='true'] {
     border-color: var(--tone);
-    background: var(--sd-control-active);
-    box-shadow: inset 0 -2px 0 var(--tone);
+    background: var(--sd-active-texture, none), color-mix(in srgb, var(--tone) var(--sd-active-fill, 0%), var(--sd-control-active));
+    color: color-mix(in srgb, var(--sd-bg) var(--sd-active-fill, 0%), var(--sd-fg));
+    box-shadow: inset 0 calc(-1 * var(--sd-active-bar, 2px)) 0 var(--tone);
   }
 
   .label,
@@ -146,13 +149,14 @@
   .led {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--sd-lamp-radius, 50%);
     background: var(--sd-track);
+    rotate: var(--sd-lamp-turn, 0deg);
   }
 
   [data-active='true'] .led {
-    background: var(--tone);
-    box-shadow: 0 0 6px var(--tone);
+    background: color-mix(in srgb, var(--sd-bg) var(--sd-active-fill, 0%), var(--tone));
+    box-shadow: 0 0 calc(6px * var(--sd-glow, 1)) var(--tone);
   }
 
   [data-outcome='ok'] {
@@ -164,8 +168,8 @@
   }
 
   .outcome {
-    font-size: 10px;
-    letter-spacing: 0.04em;
+    font-size: calc(10px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.04em * var(--sd-tracking, 1));
     text-transform: none;
     color: var(--sd-warn);
   }

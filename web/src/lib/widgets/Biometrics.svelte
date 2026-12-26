@@ -83,7 +83,7 @@
   .shape {
     fill: color-mix(in srgb, var(--tint) 10%, transparent);
     stroke: var(--tint);
-    stroke-width: 0.8;
+    stroke-width: calc(0.8 * var(--sd-stroke, 1));
     stroke-linejoin: round;
     filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tint) 45%, transparent));
   }
@@ -91,12 +91,13 @@
   .detail {
     fill: none;
     stroke: color-mix(in srgb, var(--tint) 35%, transparent);
-    stroke-width: 0.5;
+    stroke-width: calc(0.5 * var(--sd-stroke, 1));
   }
 
   .scan {
     stroke: color-mix(in srgb, var(--tint) 18%, transparent);
-    stroke-width: 0.6;
+    stroke-width: calc(0.6 * var(--sd-stroke, 1));
+    stroke-dasharray: var(--sd-dash, none);
   }
 
   .heart {
@@ -136,8 +137,8 @@
   }
 
   dt {
-    font-size: 11px;
-    letter-spacing: 0.12em;
+    font-size: calc(11px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.12em * var(--sd-tracking, 1));
     color: var(--sd-label);
     text-transform: uppercase;
   }

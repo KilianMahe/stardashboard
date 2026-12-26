@@ -185,10 +185,16 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/oxanium':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/rajdhani':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/saira-condensed':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/share-tech-mono':
         specifier: ^5.3.1
         version: 5.3.1
       '@lucide/svelte':
@@ -234,11 +240,17 @@ importers:
 
 packages:
 
+  '@fontsource/oxanium@5.3.1':
+    resolution: {integrity: sha512-7//0RvfzRHXf5CS0nQ0R3Ccov1PYr3EhUyOIYBDmxlpXkFjdpnBJH+oh82TKmu3AUaGT+QUUxvJ/jJAUXvHqqg==}
+
   '@fontsource/rajdhani@5.3.1':
     resolution: {integrity: sha512-2rE8x/2ITnmSPlzmSC050mY7E3D/JYxKtNwKHj1BsMemLa7XpNnJEZz0Bf/KxYIIU2NOfuimKArutW3NePeHyw==}
 
   '@fontsource/saira-condensed@5.3.1':
     resolution: {integrity: sha512-wLoIr2uA0RN34A68F3iMm2eH+ut5KmrgI289wHuljowuCCztBa67Vceg91AiyLucbO4ya6+3ih1IAhxUKOJ2eQ==}
+
+  '@fontsource/share-tech-mono@5.3.1':
+    resolution: {integrity: sha512-QmsitwQJrPROoa7K+31Fik5fCMSI8guDcOQ10UBUIP/Eh9c7C4byol/182c9UvVCKDmIQ/uoTGHJE5TzHa82kQ==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -775,9 +787,13 @@ packages:
 
 snapshots:
 
+  '@fontsource/oxanium@5.3.1': {}
+
   '@fontsource/rajdhani@5.3.1': {}
 
   '@fontsource/saira-condensed@5.3.1': {}
+
+  '@fontsource/share-tech-mono@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

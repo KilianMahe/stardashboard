@@ -39,10 +39,10 @@
   }
 
   .group[data-direction='horizontal'] > :global(* + *) {
-    border-left: 1px solid var(--sd-line);
+    border-left: 1px var(--sd-rule, solid) var(--sd-line);
   }
 
   .group[data-direction='vertical'] > :global(* + *) {
-    border-top: 1px solid var(--sd-line);
+    border-top: 1px var(--sd-rule, solid) var(--sd-line);
   }
 </style>

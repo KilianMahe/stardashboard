@@ -85,6 +85,18 @@ button {
   outline-offset: 2px;
 }
 
+/* A cut corner (clip-path) would hide the focus outline: the focused control shows whole. */
+:focus-visible {
+  clip-path: none !important;
+}
+
+/* An element that takes a style of its own (the overlay, a preview): its fonts and text color
+   follow the style's variables set on it (see src/lib/styles). */
+.sd-styled {
+  font-family: var(--sd-font);
+  color: var(--sd-fg);
+}
+
 /* Numbers: fixed-width digits so values do not jitter. */
 .sd-num {
   font-family: var(--sd-font-num);

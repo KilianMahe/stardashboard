@@ -37,6 +37,9 @@ struct Doc {
     /// Frames of the widgets: background and border (shown when left out).
     #[serde(default)]
     background: Option<bool>,
+    /// The overlay's own style (ticket 639); left out: the style of the whole app.
+    #[serde(default)]
+    style: Option<String>,
     items: Vec<Item>,
 }
 
@@ -90,6 +93,13 @@ pub fn validate(value: &Value) -> Result<(), Vec<String>> {
     }
     // Booleans: their type is the whole check.
     let _ = (doc.hide_when_disconnected, doc.background);
+    if doc
+        .style
+        .as_deref()
+        .is_some_and(|id| !crate::settings::valid_style(id))
+    {
+        errors.push("style : identifiant de style invalide".into());
+    }
     if doc.items.len() > MAX_ITEMS {
         errors.push(format!("items : {MAX_ITEMS} au plus"));
     }
@@ -261,6 +271,12 @@ mod tests {
         assert_eq!(validate(&bare), Ok(()));
         bare["background"] = json!("no");
         assert!(validate(&bare).is_err());
+        // Its own style: an id, checked by its form (the web app knows the styles).
+        let mut styled = layout();
+        styled["style"] = json!("ambre");
+        assert_eq!(validate(&styled), Ok(()));
+        styled["style"] = json!("Ambre !");
+        assert!(validate(&styled).unwrap_err()[0].contains("style"));
     }
 
     #[test]

@@ -5,6 +5,7 @@
   import { t } from '../i18n/index.svelte'
   import type { Fields } from '../protocol'
   import { reading } from './reading'
+  import { appStyle } from '../styles/appearance.svelte'
   import { SlidingSeries } from './series'
 
   /** A curve of a field over the last seconds, sampled a few times a second (uPlot). */
@@ -62,6 +63,19 @@
     return getComputedStyle(box).getPropertyValue(name).trim() || '#39b6ff'
   }
 
+  /** A number from a style variable, or `fallback` without one. */
+  function cssNumber(name: string, fallback: number): number {
+    const value = Number.parseFloat(getComputedStyle(box).getPropertyValue(name))
+    return Number.isFinite(value) ? value : fallback
+  }
+
+  /** The dashes of the style's guide lines, for the grid; none: solid. */
+  function dashes(): number[] {
+    const value = getComputedStyle(box).getPropertyValue('--sd-dash').trim()
+    const parts = value.split(/[\s,]+/).map(Number)
+    return value !== '' && value !== 'none' && parts.every((n) => Number.isFinite(n) && n >= 0) ? parts : []
+  }
+
   /** Draws the plot with the current colours and range; again when they change, keeping the samples. */
   function build(): void {
     plot?.destroy()
@@ -69,6 +83,11 @@
     const grid = cssVar('--sd-track')
     const text = cssVar('--sd-dim')
     const font = `11px ${cssVar('--sd-font-num')}`
+    // The style's trace: its width, how much it fills under the line, steps or straight lines.
+    const width = cssNumber('--sd-curve-w', 2)
+    const filled = cssNumber('--sd-curve-fill', 100) / 100
+    const alpha = Math.round(0x22 * filled)
+    const paths = cssNumber('--sd-curve-steps', 0) === 1 ? uPlot.paths.stepped?.({ align: 1 }) : undefined
     plot = new uPlot(
       {
         width: box.clientWidth || 300,
@@ -81,12 +100,19 @@
         },
         axes: [
           { show: false },
-          { stroke: text, font, size: 44, grid: { stroke: grid, width: 1 }, ticks: { show: false } },
+          { stroke: text, font, size: 44, grid: { stroke: grid, width: 1, dash: dashes() }, ticks: { show: false } },
         ],
         series: [
           {},
-          { stroke, width: 2, fill: /^#[0-9a-f]{6}$/i.test(stroke) && others.length === 0 ? `${stroke}22` : undefined, spanGaps: false, points: { show: false } },
-          ...extra.map((item) => ({ stroke: cssVar(item.colorVar), width: 2, spanGaps: false, points: { show: false } })),
+          {
+            stroke,
+            width,
+            paths,
+            fill: /^#[0-9a-f]{6}$/i.test(stroke) && others.length === 0 && alpha > 0 ? `${stroke}${alpha.toString(16).padStart(2, '0')}` : undefined,
+            spanGaps: false,
+            points: { show: false },
+          },
+          ...extra.map((item) => ({ stroke: cssVar(item.colorVar), width, paths, spanGaps: false, points: { show: false } })),
         ],
       },
       [series.times, series.values, ...others.map((other) => other.values)],
@@ -106,7 +132,8 @@
 
   // A new colour or range from the settings shows at once, on the dashboard and in the preview.
   $effect(() => {
-    void [color, min, max, extra.map((item) => item.colorVar).join()]
+    // The style counts too: its colors and its trace.
+    void [color, min, max, extra.map((item) => item.colorVar).join(), appStyle().id]
     untrack(() => {
       if (plot !== undefined) build()
     })
@@ -189,15 +216,15 @@
 
   .label {
     min-width: 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-dim);
     overflow-wrap: anywhere;
   }
 
   .value {
-    font-size: 18px;
+    font-size: calc(18px * var(--sd-font-scale, 1));
   }
 
   small {
@@ -207,6 +234,8 @@
 
   .plot {
     position: relative;
+    clip-path: var(--sd-control-clip, none);
+    background-image: var(--sd-panel-texture, none);
     flex: 1;
     min-width: 0;
     min-height: 40px;

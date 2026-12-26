@@ -57,6 +57,8 @@
   }
 
   .item {
+    /* The style's line under the text (none in some styles). */
+    background: var(--sd-edge, none);
     display: inline-flex;
     align-items: center;
     gap: 0.35em;
@@ -71,6 +73,16 @@
 
   [data-severity='warning'] {
     color: var(--sd-warn);
+  }
+
+  /* An alert is also told by a sign before the value (styles that set one). */
+  [data-severity='warning'] .sd-num::before {
+    content: var(--sd-sign-warn, none);
+  }
+
+  [data-severity='danger'] .sd-num::before,
+  [data-severity='critical'] .sd-num::before {
+    content: var(--sd-sign-danger, none);
   }
 
   [data-severity='danger'],

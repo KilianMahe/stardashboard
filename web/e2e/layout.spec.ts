@@ -19,6 +19,11 @@ const SIZES = [
   { name: '2560x1440', width: 2560, height: 1440 },
 ]
 
+// Back to the classic style after a test that chose another one.
+test.afterEach(async ({ request, baseURL }) => {
+  await request.put('/api/settings', { headers: { Origin: baseURL! }, data: { port: 2950, lan: false, screens: {}, language: null, appearance: {} } })
+})
+
 const VIEWS = [
   { key: '1', name: 'a-pied' },
   { key: '2', name: 'pilote' },
@@ -87,12 +92,20 @@ function problemsOf(page: Page, cells = '.screen > .cell'): Promise<string[]> {
   }, cells)
 }
 
-// French, and German: the longest texts of the six languages.
-for (const { lang, locale } of [
-  { lang: 'fr', locale: 'fr-FR' },
-  { lang: 'de', locale: 'de-DE' },
-]) test(`default screens show whole at tablet and monitor sizes (${lang})`, async ({ browser, page, baseURL }) => {
+// French, and German: the longest texts of the six languages; then the other styles (ticket 639),
+// whose fonts are wider.
+for (const { lang, locale, style } of [
+  { lang: 'fr', locale: 'fr-FR', style: undefined },
+  { lang: 'de', locale: 'de-DE', style: undefined },
+  { lang: 'de', locale: 'de-DE', style: 'glace' },
+  { lang: 'de', locale: 'de-DE', style: 'ambre' },
+]) test(`default screens show whole at tablet and monitor sizes (${lang}${style ? `, ${style}` : ''})`, async ({ browser, page, baseURL, request }) => {
   test.setTimeout(400_000)
+  if (style) {
+    const set = await request.put('/api/settings', { headers: { Origin: baseURL! }, data: { port: 2950, lan: false, screens: {}, language: null, appearance: { style } } })
+    expect(set.ok(), await set.text()).toBe(true)
+  }
+  test.info().annotations.push({ type: 'style', description: style ?? 'classic' })
   // Captures of the documentation: in French only.
   const captures = lang === 'fr' ? process.env.CAPTURE_DIR : undefined
   if (captures) mkdirSync(captures, { recursive: true })
@@ -348,7 +361,8 @@ test('a big amount in aUEC shows whole, with its separators', async ({ browser, 
       const tab = await context.newPage()
       await tab.goto('/')
       await tab.keyboard.press('1')
-      await expect(tab.getByText(/123\u202F456\u202F789/).first()).toBeVisible()
+      // 123 456 789, or 123 475 189 once the demo has paid its contract (after 270 s of its cycle).
+      await expect(tab.getByText(/123\u202F4[57]\d\u202F\d{3}/).first()).toBeVisible()
       await tab.waitForTimeout(400)
       for (const what of await problemsOf(tab)) problems.push(`${size.name} : ${what}`)
       if (process.env.CAPTURE_DIR) await tab.screenshot({ path: join(process.env.CAPTURE_DIR, `auec-${size.name}.png`) })

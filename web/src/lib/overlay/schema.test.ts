@@ -78,7 +78,9 @@ describe('overlay on the bridge', () => {
   const reply = (status: number, body: unknown) => () => Promise.resolve(new Response(JSON.stringify(body), { status }))
 
   it('falls back to the default layout when none is saved, or the saved one is no longer valid', async () => {
-    expect(await loadOverlay(reply(200, { layout: null, revision: 3 }))).toEqual({ layout: defaultOverlay(), revision: 3, saved: false, errors: [] })
+    expect(await loadOverlay(reply(200, { layout: null, revision: 3 }))).toEqual({ layout: defaultOverlay(), revision: 3, saved: false, errors: [], appearance: {} })
+    // The style of the whole app comes along, for the overlay page.
+    expect((await loadOverlay(reply(200, { layout: null, revision: 3, appearance: { style: 'ambre' } }))).appearance).toEqual({ style: 'ambre' })
     const broken = await loadOverlay(reply(200, { layout: { schemaVersion: 1 }, revision: 1 }))
     expect(broken.layout).toEqual(defaultOverlay())
     expect(broken.saved).toBe(true)

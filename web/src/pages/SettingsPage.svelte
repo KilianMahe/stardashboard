@@ -14,6 +14,11 @@
   import SessionDisplayEditor from '../lib/ui/SessionDisplayEditor.svelte'
   import LinksEditor from '../lib/ui/LinksEditor.svelte'
   import TabletAddress from '../lib/ui/TabletAddress.svelte'
+  import StylePicker from '../lib/ui/StylePicker.svelte'
+  import MakerStyles from '../lib/ui/MakerStyles.svelte'
+  import { ship } from '../lib/styles/appearance.svelte'
+  import { knownStyle } from '../lib/styles'
+  import type { Appearance } from '../lib/styles/appearance.svelte'
   import { VIEWS, type ViewId } from '../lib/views.svelte'
 
   /**
@@ -141,7 +146,7 @@
     importPreview?.playTime != null && importPreview.playTime.startHoursHere > 0 && Math.abs(importPreview.playTime.startHoursFile - importPreview.playTime.startHoursHere) > 1e-6,
   )
   const hours = (h: number) => playDuration(Math.round(h * 3600))
-  const SETTING_NAMES: Record<string, Key> = { language: 'import.setting.language', links: 'import.setting.links', screens: 'import.setting.screens', overlay: 'import.setting.overlay', overlayKeys: 'import.setting.overlayKeys', session: 'import.setting.session' }
+  const SETTING_NAMES: Record<string, Key> = { language: 'import.setting.language', links: 'import.setting.links', screens: 'import.setting.screens', overlay: 'import.setting.overlay', overlayKeys: 'import.setting.overlayKeys', session: 'import.setting.session', appearance: 'import.setting.appearance' }
   const settingName = (c: string) => (c in SETTING_NAMES ? t(SETTING_NAMES[c]) : c)
 
   let passphrase = $state('')
@@ -312,6 +317,18 @@
     } else say({ tone: 'error', text: t('pages.settings.refused', { error: saved.error }) })
   }
 
+  /** The style of the whole app: saved at each change, and taken by every page at once. */
+  async function setAppearance(appearance: Appearance) {
+    if (!settings) return
+    busy = true
+    const saved = await saveSettings({ ...settings, overlay: undefined, overlayKeys: undefined, session: undefined, appearance })
+    busy = false
+    if (saved.ok) {
+      settings = saved.value
+      announceSettings(saved.value)
+    } else say({ tone: 'error', text: t('pages.settings.refused', { error: saved.error }) })
+  }
+
   async function restart() {
     busy = true
     const answer = await restartBridge()
@@ -381,6 +398,24 @@
       <p class="hint">{t('overlayEditor.shown.hint')}</p>
       {#if settings.overlayError}<p class="hint error">{settings.overlayError}</p>{/if}
       <a class="link" href="#/editor/overlay">{t('settings.overlay.edit')}</a>
+    </fieldset>
+
+    <fieldset disabled={!settings.canChange || busy} data-testid="settings-style">
+      <legend>{t('pages.settings.style')}</legend>
+      <p class="hint">{t('pages.settings.style.hint')}</p>
+      <StylePicker
+        value={knownStyle(settings.appearance?.style)}
+        disabled={!settings.canChange || busy}
+        onchange={(id) => setAppearance({ ...settings?.appearance, style: id })}
+      />
+      <h3 class="sub">{t('styles.makers.legend')}</h3>
+      <MakerStyles
+        value={settings.appearance ?? {}}
+        current={ship.maker}
+        disabled={!settings.canChange || busy}
+        onchange={(value) => setAppearance(value)}
+      />
+      <p class="hint" data-testid="style-order">{t('pages.settings.style.order')}</p>
     </fieldset>
 
     <fieldset disabled={!settings.canChange || busy} data-testid="settings-session">
@@ -733,8 +768,9 @@
     gap: 10px;
     margin: 0;
     padding: 12px 16px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
   }
 
   legend {
@@ -761,8 +797,9 @@
   select {
     width: 260px;
     padding: 5px 8px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-bg);
     color: var(--sd-fg);
     font: inherit;
@@ -770,6 +807,12 @@
 
   input[aria-invalid='true'] {
     border-color: var(--sd-danger);
+  }
+
+  .sub {
+    margin: 10px 0 0;
+    color: var(--sd-label);
+    font-size: 14px;
   }
 
   .hint {

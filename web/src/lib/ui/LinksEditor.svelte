@@ -59,16 +59,18 @@
   input {
     min-width: 0;
     padding: 5px 8px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-bg);
     color: var(--sd-fg);
   }
 
   button {
     padding: 4px 9px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     color: var(--sd-fg);
     cursor: pointer;

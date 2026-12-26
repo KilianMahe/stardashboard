@@ -50,26 +50,26 @@
   }
 
   .label {
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-dim);
   }
 
   .value {
     flex: 1;
-    font-size: 22px;
+    font-size: calc(22px * var(--sd-font-scale, 1));
   }
 
   .peak {
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     color: var(--sd-dim);
   }
 
   .track {
     position: relative;
     height: 10px;
-    border-radius: 2px;
+    border-radius: min(2px, var(--sd-gauge-radius, 2px));
     background: var(--sd-track);
   }
 
@@ -78,7 +78,8 @@
     top: 0;
     bottom: 0;
     background: var(--fill);
-    box-shadow: 0 0 6px var(--fill);
+    mask-image: var(--sd-gauge-mask-x, none);
+    box-shadow: 0 0 calc(6px * var(--sd-glow, 1)) var(--fill);
   }
 
   .zero,
@@ -102,7 +103,7 @@
     display: flex;
     justify-content: space-between;
     font-family: var(--sd-font-num);
-    font-size: 11px;
+    font-size: calc(11px * var(--sd-font-scale, 1));
     color: var(--sd-muted);
   }
 </style>

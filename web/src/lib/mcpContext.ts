@@ -11,6 +11,7 @@ import { textIn, type Key } from './i18n/index.svelte'
 import { CONDITIONS, MAX_RULES, MAX_RULE_VALUES, NUMBER_OPS, STATE_OPS, ruleChoices, ruleKind } from './screens/when'
 import { PRESETS } from './editor/model'
 import { MODELS } from './editor/gallery'
+import { STYLES } from './styles'
 import { WITH_BUTTONS } from './overlay/schema'
 import { VIEWS } from './views.svelte'
 import { fieldFormats } from './widgets/units'
@@ -176,6 +177,7 @@ export function mcpGuide(): Record<string, unknown> {
       grid: 'A screen is a grid of columns x rows cells (1 to 24 each, 12 x 8 usual). x, y, w, h of a widget are cells; widgets must stay inside the grid and should not overlap. At most 64 widgets.',
       sizes: 'Recommended size (w x h cells on a 12 x 8 grid) of each widget type, as the editor adds it: see recommendedSizes. Smaller works for readouts; text-heavy widgets (journal, contract, biometrics) need their size.',
       recommendedSizes: Object.fromEntries(PRESETS.map((p) => [p.type, { w: p.w, h: p.h }])),
+      style: 'Optional "style" of a screen: the id of one of the styles (see styles) for this screen alone; left out: the style the player chose for the whole app. Its "theme" colors still win over the style\'s.',
       buttons:
         'Widgets with buttons (actions, switches, powercontrols, flight) send one game action per click of the player, never by themselves. Buttons added through you are flagged to the player.',
     },
@@ -185,11 +187,13 @@ export function mcpGuide(): Record<string, unknown> {
       show: 'item.show lists the views (on_foot, pilot, crew, mining) the item shows in; empty: every view.',
       hidden: 'The whole overlay hides at the game\'s main menu and on loading screens, and while the game is not connected when hideWhenDisconnected is true. The player turns the overlay on; save_overlay does not.',
       withButtons: [...WITH_BUTTONS].toSorted(),
+      style: 'Optional "style": the id of one of the styles (see styles) for the overlay alone; left out: the style the player chose for the whole app. Only the look changes (colors, frames, font, gauges), never the placement.',
     },
+    styles: STYLES.map((style) => ({ id: style.id, name: style.name.en, look: style.description.en })),
     when: {
       order:
         'A widget shows when all of these hold: its screen is shown (view, set_view_screen) or, in the overlay, its item.show holds; one of the contexts of "when" holds, if it names any; and its conditions on the data hold. The "missile" widget also needs the game\'s missile warning.',
-      contexts: { list: [...CONDITIONS], meaning: 'quantum: aligning or travelling in quantum; the views as detected. One of those named is enough.' },
+      contexts: { list: [...CONDITIONS], meaning: 'quantum: aligning or travelling in quantum; atmosphere: in a ship, inside an atmosphere (from the air density at the ship, held 3 s at its edge); the views as detected. One of those named is enough.' },
       conditions: {
         shape: '{ "field": data id, "op": operator, "value": number, "to": number (between only) } or { "field", "op": "is" | "isNot", "values": [texts] }',
         numberOperators: [...NUMBER_OPS],

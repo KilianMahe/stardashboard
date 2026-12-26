@@ -1,5 +1,7 @@
 // Themes: named colors that a screen can override, applied as CSS variables.
 
+import { findStyle, knownStyle, styleCss } from './styles'
+
 /** Colors a screen's theme can set, and the CSS variable each one drives. */
 export const THEME_VARIABLES = {
   accent: '--sd-accent',
@@ -56,4 +58,14 @@ export function themeStyle(theme: Theme | undefined): string {
     if (isColor(value)) declarations.push(`${variable}: ${value}`)
   }
   return declarations.join('; ')
+}
+
+/**
+ * CSS declarations of a screen: its own style if it has a known one (ticket 644; otherwise the
+ * app's style, inherited), then its theme colors, which win over the style's.
+ */
+export function screenStyle(screen: { style?: string; theme?: Theme }): string {
+  const own = knownStyle(screen.style)
+  const look = own === undefined ? '' : `${styleCss(findStyle(own))}; font-family: var(--sd-font); color: var(--sd-fg)`
+  return [look, themeStyle(screen.theme)].filter((part) => part !== '').join('; ')
 }

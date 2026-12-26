@@ -66,6 +66,8 @@
   .bg {
     fill: var(--sd-control);
     stroke: var(--sd-line);
+    stroke-width: var(--sd-stroke, 1);
+    rx: min(4px, var(--sd-radius-control, 4px));
   }
 
   line {
@@ -74,29 +76,30 @@
 
   line.major {
     stroke: var(--sd-dim);
-    stroke-width: 1.5;
+    stroke-width: calc(1.5 * var(--sd-stroke, 1));
   }
 
   text {
     font-family: var(--sd-font-num);
-    font-size: 11px;
+    font-size: calc(11px * var(--sd-font-scale, 1));
     font-weight: 600;
     fill: var(--sd-dim);
   }
 
   text.cardinal {
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
     fill: var(--sd-accent);
   }
 
   .window rect {
+    rx: min(3px, var(--sd-radius-control, 3px));
     fill: var(--sd-bg);
     stroke: var(--sd-accent);
-    stroke-width: 1.5;
+    stroke-width: calc(1.5 * var(--sd-stroke, 1));
   }
 
   .window text {
-    font-size: 17px;
+    font-size: calc(17px * var(--sd-font-scale, 1));
     fill: var(--sd-fg);
   }
 </style>

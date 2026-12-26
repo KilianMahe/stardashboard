@@ -12,6 +12,8 @@
   import { saveOverlay } from '../lib/overlay/api'
   import { percentDelta, placeItem, type Box } from '../lib/overlay/editor'
   import { t } from '../lib/i18n/index.svelte'
+  import { findStyle, styleCss } from '../lib/styles'
+  import { MakerHold, makerStyle } from '../lib/styles/appearance.svelte'
 
   /**
    * The in-game overlay: the player's layout of real widgets over a transparent page, read only.
@@ -35,13 +37,20 @@
   const clock = setInterval(() => (now = Date.now()), 250)
   onDestroy(() => clearInterval(clock))
   const inGame = $derived(gate.update(gamePhase(fields['sd.game_state']?.value), now))
-  const context = $derived(overlayContext(fields['sd.view']?.value, game, { inGame, quantum: situation(fields).quantum, missile: situation(fields).missile }))
+  const situationNow = $derived(situation(fields))
+  const context = $derived(overlayContext(fields['sd.view']?.value, game, { inGame, quantum: situationNow.quantum, atmosphere: situationNow.atmosphere, missile: situationNow.missile }))
   // Conditions on the data: checked out of the edit mode only, steadied around their limits.
   const hold = new RuleHold()
   const items = $derived(editing ? visibleItems(live.layout, { ...context, inGame: true }) : visibleItems(live.layout, context, { fields, hold, at: now }))
   let width = $state(globalThis.innerWidth ?? 1920)
   let height = $state(globalThis.innerHeight ?? 1080)
   const zoom = $derived(overlayZoom(width, height))
+  // The layout's own style, else that of the whole app; in its lighter version for the overlay.
+  // Its own style, else the ship's manufacturer's (if the player asked), else the app's.
+  const makerHold = new MakerHold()
+  const maker = $derived(makerHold.update(fields['veh_manufacturer']?.value, now))
+  const shownStyle = $derived(findStyle(live.layout.style ?? makerStyle(live.appearance, fields['sd.view']?.value, maker) ?? live.appearance.style))
+  const look = $derived(styleCss(shownStyle, true))
 
   let changed = false
   let message = $state<string | null>(null)
@@ -101,7 +110,7 @@
 <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
 
 {#if online}
-  <div class={['overlay', { editing }]} data-testid="overlay" data-revision={live.revision} data-view={context.view ?? ''}>
+  <div class={['overlay', 'sd-styled', { editing }]} style={look} data-style={shownStyle.id} data-testid="overlay" data-revision={live.revision} data-view={context.view ?? ''}>
     {#if editing}
       <p class="banner" role="status" data-testid="overlay-editing">{t('overlay.editing')}</p>
     {/if}

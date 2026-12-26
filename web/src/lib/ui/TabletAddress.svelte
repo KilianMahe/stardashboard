@@ -63,8 +63,9 @@
   button {
     align-self: flex-start;
     padding: 4px 10px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     color: var(--sd-fg);
     font-size: 12px;

@@ -74,8 +74,9 @@
     place-items: center;
     width: 42px;
     height: 38px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     color: var(--sd-fg);
     cursor: pointer;
@@ -97,8 +98,9 @@
     min-width: 260px;
     margin: 0;
     padding: 6px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: linear-gradient(var(--sd-panel-top), var(--sd-panel-bottom));
     box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
     list-style: none;
@@ -122,7 +124,9 @@
 
   a[aria-current='page'] {
     border-left-color: var(--sd-accent);
-    color: var(--sd-accent);
+    color: color-mix(in srgb, var(--sd-bg) var(--sd-active-fill, 0%), var(--sd-accent));
+    background-image: var(--sd-active-texture, none);
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--sd-accent) var(--sd-active-fill, 0%), transparent);
   }
 
   .label {

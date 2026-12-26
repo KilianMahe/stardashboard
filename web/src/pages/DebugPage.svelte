@@ -117,8 +117,9 @@
     width: 280px;
     height: 32px;
     padding: 0 10px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     color: var(--sd-fg);
     font: inherit;
@@ -132,8 +133,9 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius);
+    clip-path: var(--sd-control-clip, none);
   }
 
   table {

@@ -59,13 +59,13 @@
     align-items: center;
     justify-content: center;
     min-width: 90px;
-    font-size: 11px;
-    letter-spacing: 0.1em;
+    font-size: calc(11px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-dim);
   }
 
   b {
-    font-size: 14px;
+    font-size: calc(14px * var(--sd-font-scale, 1));
     color: var(--sd-fg);
   }
 

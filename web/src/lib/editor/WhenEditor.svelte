@@ -4,6 +4,7 @@
   import type { Fields } from '../protocol'
   import {
     CONDITIONS,
+    contextLabel,
     MAX_RULES,
     MAX_RULE_VALUES,
     NUMBER_OPS,
@@ -19,7 +20,6 @@
     type Rule,
     type RuleOp,
   } from '../screens/when'
-  import { VIEWS } from '../views.svelte'
   import FieldSelect from './FieldSelect.svelte'
 
   /**
@@ -32,7 +32,7 @@
     whenMode: 'all' | 'any' | undefined
     /** The data the widget shows: the first choice for a new condition. */
     field?: string
-    /** Offer the contexts (the overlay has its own context choice: only the quantum jump here). */
+    /** Offer the contexts (the overlay has its own context choice: only the quantum jump and the atmosphere here). */
     viewConditions?: boolean
     /** Live data, to say whether each condition is met now. */
     fields?: Fields
@@ -44,8 +44,8 @@
   const list = $derived([...(when ?? [])])
   const contexts = $derived(list.filter((c): c is Context => !isRule(c)))
   const rules = $derived(list.filter(isRule))
-  const contextRows = $derived(viewConditions ? CONDITIONS : (['quantum'] as const))
-  const contextName = (c: Context) => (c === 'quantum' ? t('when.quantum') : (VIEWS.find((v) => v.id === c)?.label ?? c))
+  const contextRows = $derived(viewConditions ? CONDITIONS : (['quantum', 'atmosphere'] as const))
+  const contextName = contextLabel
 
   const OP_KEYS: Record<RuleOp, Key> = {
     above: 'editor.when.op.above',
@@ -225,8 +225,9 @@
     gap: 6px;
     margin: 0;
     padding: 8px 10px 10px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 6px;
+    clip-path: var(--sd-control-clip, none);
   }
 
   legend {
@@ -314,8 +315,9 @@
     min-width: 0;
     height: 30px;
     padding: 0 8px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-fg);
     font: inherit;
@@ -328,8 +330,9 @@
     justify-content: center;
     height: 30px;
     padding: 0 10px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control, 4px);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-label);
     font: inherit;

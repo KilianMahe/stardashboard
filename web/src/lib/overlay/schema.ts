@@ -46,6 +46,11 @@ export const overlaySchema = z.strictObject({
   hideWhenDisconnected: z.boolean(),
   /** Frames of the widgets: background and border (true when left out). */
   background: z.boolean().optional(),
+  /** The overlay's own style (ticket 639); left out: the style of the whole app. */
+  style: z
+    .string()
+    .regex(/^[a-z0-9-]{1,32}$/)
+    .optional(),
   items: z.array(item).max(MAX_ITEMS),
 })
 

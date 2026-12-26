@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_THEME, THEME_VARIABLES, isColor, themeStyle } from './theme'
+import { DEFAULT_THEME, THEME_VARIABLES, isColor, screenStyle, themeStyle } from './theme'
 
 describe('themeStyle', () => {
   it('turns theme colors into CSS variables', () => {
@@ -21,5 +21,20 @@ describe('themeStyle', () => {
       const value = DEFAULT_THEME[name as keyof typeof DEFAULT_THEME]
       expect(css, `${variable}`).toContain(`${variable}: ${value};`)
     }
+  })
+})
+
+describe('screenStyle', () => {
+  it('keeps the app style when the screen has none, or an unknown one', () => {
+    expect(screenStyle({})).toBe('')
+    expect(screenStyle({ style: 'from-a-later-version', theme: { accent: '#ff8800' } })).toBe('--sd-accent: #ff8800')
+  })
+
+  it("sets the screen's style, then its theme colors, which win", () => {
+    const css = screenStyle({ style: 'ambre', theme: { accent: '#ff8800' } })
+    expect(css).toContain('--sd-accent: #ffa940')
+    expect(css).toContain('Share Tech Mono')
+    expect(css).toContain('font-family: var(--sd-font)')
+    expect(css.lastIndexOf('--sd-accent')).toBe(css.indexOf('--sd-accent: #ff8800'))
   })
 })

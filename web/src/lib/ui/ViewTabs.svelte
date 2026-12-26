@@ -141,8 +141,9 @@
     gap: 6px;
     height: 34px;
     padding: 0 14px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     color: var(--sd-dim);
     font: inherit;
@@ -164,13 +165,18 @@
 
   .auto[aria-pressed='true'] {
     border-color: var(--sd-ok);
-    color: var(--sd-ok);
+    color: color-mix(in srgb, var(--sd-bg) var(--sd-active-fill, 0%), var(--sd-ok));
+    background-image: var(--sd-active-texture, none);
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--sd-accent) var(--sd-active-fill, 0%), transparent);
   }
 
   .tab[aria-current='page'] {
     border-color: var(--sd-accent);
-    color: var(--sd-accent);
-    box-shadow: inset 0 -2px 0 var(--sd-accent);
+    color: color-mix(in srgb, var(--sd-bg) var(--sd-active-fill, 0%), var(--sd-accent));
+    box-shadow:
+      inset 0 calc(-1 * var(--sd-active-bar, 2px)) 0 var(--sd-accent),
+      inset 0 0 0 100vmax color-mix(in srgb, var(--sd-accent) var(--sd-active-fill, 0%), transparent);
+    background-image: var(--sd-active-texture, none);
   }
 
   .full {
@@ -181,7 +187,8 @@
   .dot {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--sd-lamp-radius, 50%);
+    rotate: var(--sd-lamp-turn, 0deg);
     background: var(--sd-ok);
   }
 

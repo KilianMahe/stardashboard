@@ -46,7 +46,7 @@
     padding: 6px 10px;
     border: 1px solid var(--sd-warn);
     border-radius: var(--sd-radius-control);
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
     color: var(--sd-warn);
   }
 
@@ -61,8 +61,8 @@
     align-items: center;
     gap: 6px;
     margin: 0 0 4px;
-    font-size: 12px;
-    letter-spacing: 0.14em;
+    font-size: calc(12px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.14em * var(--sd-tracking, 1));
     color: var(--sd-accent);
     text-transform: uppercase;
   }
@@ -77,21 +77,21 @@
     justify-content: space-between;
     gap: 10px;
     padding: 3px 0;
-    border-bottom: 1px solid var(--sd-line);
+    border-bottom: 1px var(--sd-rule, solid) var(--sd-line);
   }
 
   dt {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     color: var(--sd-label);
   }
 
   dd {
     margin: 0;
     overflow: hidden;
-    font-size: 15px;
+    font-size: calc(15px * var(--sd-font-scale, 1));
     text-align: right;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -100,6 +100,19 @@
   [data-severity='warning'] dd {
     color: var(--sd-warn);
   }
+
+  /* An alert is also told by a sign before the value (styles that set one). */
+  [data-severity='warning'] dd::before {
+    content: var(--sd-sign-warn, none);
+    color: var(--sd-warn);
+  }
+
+  [data-severity='danger'] dd::before,
+  [data-severity='critical'] dd::before {
+    content: var(--sd-sign-danger, none);
+    color: var(--sd-danger);
+  }
+
 
   [data-severity='danger'] dd,
   [data-severity='critical'] dd {

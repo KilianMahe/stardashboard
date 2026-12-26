@@ -24,7 +24,8 @@
     max-width: calc(100% - 8px);
     padding: 1px 6px;
     border: 1px solid var(--sd-accent);
-    border-radius: 999px;
+    border-radius: var(--sd-chip-radius, 999px);
+    clip-path: var(--sd-chip-clip, none);
     background: var(--sd-bg, #050b14);
     color: var(--sd-accent);
     font-size: 11px;

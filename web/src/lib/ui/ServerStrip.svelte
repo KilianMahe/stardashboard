@@ -85,8 +85,9 @@
     height: 34px;
     padding: 0 12px;
     overflow: hidden;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: transparent;
     color: var(--sd-dim);
     font: inherit;

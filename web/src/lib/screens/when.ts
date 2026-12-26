@@ -9,7 +9,7 @@ import type { Fields } from '../protocol'
 import { t } from '../i18n/index.svelte'
 import { VIEWS, isViewId, type ViewId } from '../views.svelte'
 
-export const CONDITIONS = ['quantum', 'on_foot', 'pilot', 'crew', 'mining'] as const
+export const CONDITIONS = ['quantum', 'atmosphere', 'on_foot', 'pilot', 'crew', 'mining'] as const
 export type Context = (typeof CONDITIONS)[number]
 
 /** Operators on numbers (in the unit shown) and on states, texts and yes / no. */
@@ -144,6 +144,9 @@ export interface Situation {
   view: ViewId | null
   /** The ship aligns or travels in quantum. */
   quantum: boolean
+  /** In a ship, in an atmosphere: the bridge's `sd.environment`, from the air density at the ship
+   * and debounced (3 s) so that the edge of an atmosphere does not flicker. */
+  atmosphere?: boolean
   /** The game's incoming missile warning is on. */
   missile?: boolean
 }
@@ -160,7 +163,13 @@ const QUANTUM = new Set(['ALIGNING', 'TRAVELING'])
 
 export function situation(fields: Fields): Situation {
   const view = fields['sd.view']?.value
-  return { view: isViewId(view) ? view : null, quantum: QUANTUM.has(stateName(fields.qt_state?.value) ?? ''), missile: missileWarning(fields) !== null }
+  return {
+    view: isViewId(view) ? view : null,
+    quantum: QUANTUM.has(stateName(fields.qt_state?.value) ?? ''),
+    // The bridge says nothing about the atmosphere on foot; checked again so that a stale value does not count.
+    atmosphere: isViewId(view) && view !== 'on_foot' && fields['sd.environment']?.value === 'atmosphere',
+    missile: missileWarning(fields) !== null,
+  }
 }
 
 /** Widgets that show only during a warning of the game, whatever their conditions. */
@@ -202,12 +211,19 @@ export function alertLabel(type: string): string | null {
   return ALERT_ONLY[type] === 'missile' ? t('when.missile') : null
 }
 
+/** A context in words: « En quantum », « En atmosphère », a view's name. */
+export function contextLabel(condition: Context): string {
+  if (condition === 'quantum') return t('when.quantum')
+  if (condition === 'atmosphere') return t('when.atmosphere')
+  return VIEWS.find((v) => v.id === condition)?.label ?? condition
+}
+
 /** Whether a widget's contexts allow it now: one of them is met, or it has none. The conditions on
  * the data are checked apart (`rulesMet`). */
 export function conditionMet(when: readonly Condition[] | undefined, now: Situation): boolean {
   const contexts = (when ?? []).filter((c): c is Context => !isRule(c))
   if (contexts.length === 0) return true
-  return contexts.some((condition) => (condition === 'quantum' ? now.quantum : now.view === condition))
+  return contexts.some((condition) => (condition === 'quantum' ? now.quantum : condition === 'atmosphere' ? now.atmosphere === true : now.view === condition))
 }
 
 const OP_SIGNS: Record<Exclude<RuleOp, 'between'>, string> = { above: '>', below: '<', equal: '=', notEqual: '≠', is: '=', isNot: '≠' }
@@ -233,7 +249,7 @@ export function conditionLabel(when: readonly Condition[] | undefined, mode?: 'a
   if (!when || when.length === 0) return null
   const contexts = when.filter((c): c is Context => !isRule(c))
   const rules = when.filter(isRule)
-  const parts = contexts.map((condition) => (condition === 'quantum' ? t('when.quantum') : (VIEWS.find((v) => v.id === condition)?.label ?? condition)))
+  const parts = contexts.map(contextLabel)
   if (rules.length > 0) parts.push(rules.map(ruleLabel).join(mode === 'any' ? ` ${t('when.or')} ` : ` ${t('when.and')} `))
   return parts.join(' · ')
 }

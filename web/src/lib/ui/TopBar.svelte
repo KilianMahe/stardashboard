@@ -155,8 +155,9 @@
   .leave button {
     min-height: 40px;
     padding: 0 14px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-fg);
     font: inherit;
@@ -209,8 +210,9 @@
     gap: 8px;
     height: 38px;
     padding: 0 12px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     font-size: 13px;
     font-weight: 600;
@@ -244,9 +246,10 @@
   .dot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: var(--sd-lamp-radius, 50%);
+    rotate: var(--sd-lamp-turn, 0deg);
     background: var(--tone);
-    box-shadow: 0 0 8px var(--tone);
+    box-shadow: 0 0 calc(8px * var(--sd-glow, 1)) var(--tone);
   }
 
   .connection[data-state='live'] .dot {

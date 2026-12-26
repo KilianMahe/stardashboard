@@ -9,7 +9,7 @@
   import Gallery from '../lib/editor/Gallery.svelte'
   import WidgetPreview from '../lib/editor/WidgetPreview.svelte'
   import { OVERLAY_MODELS, modelSettings, type WidgetModel } from '../lib/editor/gallery'
-  import { t } from '../lib/i18n/index.svelte'
+  import { locale, t } from '../lib/i18n/index.svelte'
   import { dismiss, toast } from '../lib/ui/toast.svelte'
   import { ChangeWatch } from '../lib/assistant'
   import { benchChange, loadBench, loadOverlay, resetOverlay, saveOverlay, startBench, type BenchState } from '../lib/overlay/api'
@@ -36,6 +36,7 @@
   import { loadSettings, saveSettings, type Settings } from '../lib/settings'
   import Icon from '../lib/ui/Icon.svelte'
   import Panel from '../lib/ui/Panel.svelte'
+  import { STYLES, findStyle, styleCss } from '../lib/styles'
   import { VIEWS, type ViewId } from '../lib/views.svelte'
   import type { ActionPort } from '../lib/widgets/action'
 
@@ -528,6 +529,22 @@
       <span>{t('overlayEditor.background')}</span>
     </label>
     <p class="hint">{t('overlayEditor.background.hint')}</p>
+    <label class="field">
+      <span>{t('overlayEditor.style')}</span>
+      <select
+        data-testid="overlay-style"
+        value={draft.style ?? ''}
+        onchange={(e) => {
+          const { style: _, ...rest } = draft
+          const id = e.currentTarget.value
+          edit(id === '' ? rest : { ...rest, style: id })
+        }}
+      >
+        <option value="">{t('overlayEditor.style.inherit', { value: findStyle(settings?.appearance?.style).name[locale.lang] })}</option>
+        {#each STYLES as style (style.id)}<option value={style.id}>{style.name[locale.lang]}</option>{/each}
+      </select>
+    </label>
+    <p class="hint">{t('overlayEditor.style.hint')}</p>
 
     <h3>{t('overlayEditor.keys')}</h3>
     {#each [['toggle', 'overlayEditor.keys.toggle'], ['edit', 'overlayEditor.keys.edit']] as const as [which, label] (which)}
@@ -664,7 +681,7 @@
         {/if}
       </div>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="screen" bind:this={screenEl} bind:clientWidth={screenWidth} onclick={() => (selected = null)} data-testid="overlay-screen">
+      <div class="screen sd-styled" style={styleCss(findStyle(draft.style ?? settings?.appearance?.style), true)} bind:this={screenEl} bind:clientWidth={screenWidth} onclick={() => (selected = null)} data-testid="overlay-screen">
         <span class="backdrop">{t('overlayEditor.screen')}</span>
         {#each draft.items as item, i (i)}
           {const visible = $derived(context === 'all' || shows(item, { view: context, connected: true, inGame: true, quantum: false }))}
@@ -836,8 +853,9 @@
   .tabs a {
     flex: 1;
     padding: 6px 8px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     color: var(--sd-label);
     font-size: 0.8rem;
     text-align: center;
@@ -846,8 +864,10 @@
 
   .tabs a[aria-current='page'] {
     border-color: var(--sd-accent);
-    color: var(--sd-fg);
+    color: color-mix(in srgb, var(--sd-bg) var(--sd-active-fill, 0%), var(--sd-fg));
     background: color-mix(in srgb, var(--sd-accent) 18%, transparent);
+    background-image: var(--sd-active-texture, none);
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--sd-accent) var(--sd-active-fill, 0%), transparent);
   }
 
   h3 {
@@ -992,8 +1012,9 @@
     max-height: 40vh;
     overflow: auto;
     padding: 6px 14px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 6px;
+    clip-path: var(--sd-control-clip, none);
     background: color-mix(in srgb, var(--sd-bg, #050b14) 94%, var(--sd-danger));
     font-size: 0.8rem;
     box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
@@ -1030,8 +1051,9 @@
     width: min(100cqw, 100cqh * 16 / 9);
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     /* A neutral backdrop standing for the game: no game picture. */
     background:
       radial-gradient(ellipse at 35% 60%, #334455 0%, #1b2433 55%, #0b0f17 100%),
@@ -1125,8 +1147,9 @@
     gap: 8px;
     margin: 0;
     padding: 8px 10px 10px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 6px;
+    clip-path: var(--sd-control-clip, none);
   }
 
   .overlay-item legend {
@@ -1198,8 +1221,9 @@
   select {
     height: 30px;
     padding: 0 8px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-fg);
     font: inherit;
@@ -1217,8 +1241,9 @@
     justify-content: center;
     height: 32px;
     padding: 0 12px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control, 4px);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-label);
     font: inherit;

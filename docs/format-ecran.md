@@ -41,6 +41,7 @@ chose.
 | `name` | Nom affiché, 40 caractères au plus. |
 | `view` | Vue où l'écran s'affiche en mode automatique : `on_foot` (à pied), `pilot`, `crew` (équipage / tourelle) ou `mining` (opérateur). Facultatif. La page Réglages peut choisir un autre écran pour chaque vue. |
 | `theme` | Couleurs de l'écran, en `#rrggbb` : `accent`, `ok`, `warning`, `danger`, `critical`, `background`, `glow`, `panel`, `panelBottom`, `line`, `text`, `label`, `dim`. Toutes facultatives ; les autres gardent le thème par défaut. |
+| `style` | Facultatif : style propre à cet écran (`classic`, `glace`, `ambre`, voir [styles.md](styles.md)). Absent ou inconnu : le style de l'application. Les couleurs de `theme` passent avant celles du style. |
 | `grid` | Nombre de colonnes et de lignes, de 1 à 24 chacun. |
 | `widgets` | Les widgets, 64 au plus. |
 
@@ -56,8 +57,9 @@ communes, toutes facultatives :
 - `hideHeader` : `true` pour garder le cadre du panneau sans sa ligne de titre (le contenu prend sa
   place) ;
 - `when` : conditions d'affichage ; sans `when`, toujours. Masqué, le widget laisse sa place vide.
-  - Contextes : `quantum` (saut quantique : alignement et voyage), `on_foot`, `pilot`, `crew`,
-    `mining` (contexte détecté), chacun une fois. Il suffit que l'un soit rempli.
+  - Contextes : `quantum` (saut quantique : alignement et voyage), `atmosphere` (en vaisseau,
+    dans une atmosphère : densité de l'air au vaisseau au-dessus de 0,001 kg/m³, 3 s de délai à la
+    limite), `on_foot`, `pilot`, `crew`, `mining` (contexte détecté), chacun une fois. Il suffit que l'un soit rempli.
   - Conditions sur les données (8 au plus), des objets
     `{ "field": "shields", "op": "below", "value": 30 }` :
     - nombres, dans l'unité affichée (% pour les proportions) : `above`, `below`, `equal`,

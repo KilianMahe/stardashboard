@@ -41,6 +41,79 @@ pub struct Settings {
     /// What the top bar strip and the Session panel show; `None`: as by default.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub session: Option<SessionDisplay>,
+    /// How the dashboard and the overlay look; `None`: as by default.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub appearance: Option<Appearance>,
+}
+
+/// How the dashboard and the overlay look (ticket 639): the style of the whole app.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
+pub struct Appearance {
+    /// The style's id; empty: the default style. The dashboard knows the styles: an id it does not
+    /// know shows as the default style.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub style: String,
+    /// Whether the style follows the ship's manufacturer (ticket 645); off by default.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub by_maker: bool,
+    /// The player's own list: a style for each manufacturer, as the game names it. Empty by
+    /// default: no manufacturer name is shipped.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub makers: Vec<MakerStyle>,
+}
+
+/// A manufacturer and its style.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MakerStyle {
+    pub maker: String,
+    pub style: String,
+}
+
+/// At most this many manufacturers in the list.
+pub const MAX_MAKERS: usize = 32;
+
+/// Whether `id` may name a style: 1 to 32 lowercase letters, digits or dashes.
+#[must_use]
+pub fn valid_style(id: &str) -> bool {
+    (1..=32).contains(&id.len())
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
+impl Appearance {
+    /// Why it is refused, if it is.
+    fn errors(&self) -> Vec<String> {
+        let mut errors = Vec::new();
+        if !self.style.is_empty() && !valid_style(&self.style) {
+            errors.push("appearance.style : identifiant de style invalide".to_owned());
+        }
+        if self.makers.len() > MAX_MAKERS {
+            errors.push(format!(
+                "appearance.makers : {MAX_MAKERS} constructeurs au plus"
+            ));
+        }
+        for (i, entry) in self.makers.iter().enumerate() {
+            let name = entry.maker.trim();
+            if name.is_empty()
+                || name.chars().count() > 64
+                || name.contains(['<', '>'])
+                || name.chars().any(char::is_control)
+            {
+                errors.push(format!(
+                    "appearance.makers.{i}.maker : 1 à 64 caractères, sans balise"
+                ));
+            }
+            if !valid_style(&entry.style) {
+                errors.push(format!(
+                    "appearance.makers.{i}.style : identifiant de style invalide"
+                ));
+            }
+        }
+        errors
+    }
 }
 
 /// The session values the strip and the panel may show (as the Session widget).
@@ -204,6 +277,9 @@ pub struct Public {
     /// What the strip and the Session panel show; left out by a dashboard that does not change it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session: Option<SessionDisplay>,
+    /// How the dashboard and the overlay look; left out by a dashboard that does not change it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub appearance: Option<Appearance>,
 }
 
 /// The default port of the dashboard.
@@ -222,6 +298,7 @@ impl Settings {
             overlay: Some(self.overlay),
             overlay_keys: Some(self.keys()),
             session: Some(self.session.clone().unwrap_or_default()),
+            appearance: Some(self.appearance.clone().unwrap_or_default()),
         }
     }
 
@@ -257,6 +334,9 @@ impl Settings {
         if let Some(session) = &public.session {
             errors.extend(session.errors());
         }
+        if let Some(appearance) = &public.appearance {
+            errors.extend(appearance.errors());
+        }
         if !errors.is_empty() {
             return Err(errors);
         }
@@ -286,6 +366,9 @@ impl Settings {
         }
         if let Some(session) = &public.session {
             self.session = (*session != SessionDisplay::default()).then(|| session.clone());
+        }
+        if let Some(appearance) = &public.appearance {
+            self.appearance = (*appearance != Appearance::default()).then(|| appearance.clone());
         }
         Ok(())
     }
@@ -589,6 +672,7 @@ mod tests {
                 overlay: None,
                 overlay_keys: None,
                 session: None,
+                appearance: None,
             })
             .unwrap();
         assert_eq!(
@@ -613,6 +697,7 @@ mod tests {
             overlay: None,
             overlay_keys: None,
             session: None,
+            appearance: None,
         };
         assert_eq!(settings.update(&bad).unwrap_err().len(), 3);
         let dir = tempfile::tempdir().unwrap();
@@ -641,6 +726,78 @@ mod tests {
                 .unwrap()
                 .contains(r#""overlay":true"#)
         );
+    }
+
+    #[test]
+    fn keeps_the_style() {
+        let mut settings = Settings::default();
+        let mut public = settings.public();
+        assert_eq!(public.appearance, Some(Appearance::default()));
+        public.appearance = Some(Appearance {
+            style: "glace".to_owned(),
+            ..Appearance::default()
+        });
+        settings.update(&public).unwrap();
+        assert_eq!(settings.public().appearance.unwrap().style, "glace");
+        public.appearance = None;
+        settings.update(&public).unwrap();
+        assert_eq!(
+            settings.appearance.as_ref().map(|a| a.style.as_str()),
+            Some("glace"),
+            "left out: unchanged"
+        );
+        public.appearance = Some(Appearance::default());
+        settings.update(&public).unwrap();
+        assert_eq!(settings.appearance, None, "the default is not written");
+        for bad in ["Glace", "a b", "<x>", &"a".repeat(33)] {
+            public.appearance = Some(Appearance {
+                style: bad.to_owned(),
+                ..Appearance::default()
+            });
+            assert!(settings.update(&public).is_err(), "{bad}");
+        }
+        assert!(
+            serde_json::from_str::<Appearance>(r#"{"style":"x","other":1}"#).is_err(),
+            "unknown keys refused"
+        );
+    }
+
+    #[test]
+    fn keeps_the_styles_of_the_manufacturers() {
+        let mut settings = Settings::default();
+        let mut public = settings.public();
+        let list = vec![MakerStyle {
+            maker: "Chantier Démo".to_owned(),
+            style: "ambre".to_owned(),
+        }];
+        public.appearance = Some(Appearance {
+            by_maker: true,
+            makers: list.clone(),
+            ..Appearance::default()
+        });
+        settings.update(&public).unwrap();
+        let kept = settings.public().appearance.unwrap();
+        assert!(kept.by_maker);
+        assert_eq!(kept.makers, list);
+        let json = serde_json::to_value(&kept).unwrap();
+        assert_eq!(json["byMaker"], true);
+        assert_eq!(json["makers"][0]["maker"], "Chantier Démo");
+
+        for (maker, style) in [("", "ambre"), ("<b>", "ambre"), ("Ok", "Ambre")] {
+            public.appearance = Some(Appearance {
+                makers: vec![MakerStyle {
+                    maker: maker.to_owned(),
+                    style: style.to_owned(),
+                }],
+                ..Appearance::default()
+            });
+            assert!(settings.update(&public).is_err(), "{maker} {style}");
+        }
+        public.appearance = Some(Appearance {
+            makers: vec![list[0].clone(); MAX_MAKERS + 1],
+            ..Appearance::default()
+        });
+        assert!(settings.update(&public).is_err(), "too many");
     }
 
     #[test]
@@ -722,6 +879,7 @@ mod tests {
                 overlay: None,
                 overlay_keys: None,
                 session: None,
+                appearance: None,
             })
             .unwrap();
         assert_eq!(
@@ -744,6 +902,7 @@ mod tests {
             overlay: None,
             overlay_keys: None,
             session: None,
+            appearance: None,
         };
         let link = |name: &str, url: &str| Link {
             name: name.to_owned(),

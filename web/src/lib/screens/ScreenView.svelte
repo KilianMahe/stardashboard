@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Fields } from '../protocol'
-  import { themeStyle } from '../theme'
+  import { screenStyle } from '../theme'
   import Panel from '../ui/Panel.svelte'
   import type { ActionPort } from '../widgets/action'
   import type { Screen } from './schema'
@@ -23,7 +23,8 @@
 <div
   class="screen"
   data-screen={screen.id}
-  style="{themeStyle(screen.theme)}; --columns: {screen.grid.columns}; --rows: {screen.grid.rows}"
+  data-style={screen.style}
+  style="{screenStyle(screen)}; --columns: {screen.grid.columns}; --rows: {screen.grid.rows}"
 >
   {#each screen.widgets as widget, i (i)}
     {const shown = $derived(widgetShown(widget, now, { fields, hold, key: `${screen.id}:${i}`, at: Math.max(at, Date.now()) }))}

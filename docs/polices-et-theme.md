@@ -8,6 +8,8 @@ Les polices sont dans l'interface (`web/dist`, puis dans l'exe du pont) : aucune
 | --------------- | ------------------------- | --------------- | ----------- | ------------------------------ |
 | Saira Condensed | Texte, libellés, boutons  | 400 à 700       | SIL OFL 1.1 | `@fontsource/saira-condensed`  |
 | Rajdhani        | Valeurs numériques, heure | 500 à 700       | SIL OFL 1.1 | `@fontsource/rajdhani`         |
+| Oxanium         | Style Glace               | 400 à 700       | SIL OFL 1.1 | `@fontsource/oxanium`          |
+| Share Tech Mono | Style Ambre               | 400             | SIL OFL 1.1 | `@fontsource/share-tech-mono`  |
 
 Seul le sous-ensemble latin est embarqué (le français y est). Aucune police de CIG ni du jeu.
 Le texte de la licence OFL est dans chaque paquet (`node_modules/@fontsource/*/LICENSE`) ; il est
@@ -58,6 +60,9 @@ Les couleurs sont des variables CSS (`web/src/app.css`), reprises des maquettes 
 | `panel`          | `--sd-panel-top` | `#0c1b31` | Haut des panneaux              |
 | `line`           | `--sd-line`    | `#1a3354` | Bordures                         |
 | `text`           | `--sd-fg`      | `#e6f1ff` | Texte                            |
+
+Ce sont les couleurs du style Classique, le style par défaut. Les autres styles (Glace, Ambre)
+changent couleurs, cadres, police et jauges : voir [styles.md](styles.md).
 
 Un écran peut remplacer ces couleurs dans son `theme` (`web/src/lib/theme.ts`). Seules des couleurs
 hexadécimales sont acceptées : un écran importé ne peut pas injecter d'autre CSS.

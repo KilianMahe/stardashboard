@@ -69,30 +69,31 @@
   .ship {
     fill: var(--sd-control-active);
     stroke: var(--sd-dim);
-    stroke-width: 1.2;
+    stroke-width: calc(1.2 * var(--sd-stroke, 1));
   }
 
   .face {
     fill: none;
-    stroke-width: 7;
-    stroke-linecap: round;
+    stroke-width: calc(7 * var(--sd-stroke, 1));
+    stroke-dasharray: var(--sd-dash, none);
+    stroke-linecap: var(--sd-ring-cap, round);
     transition: stroke-opacity 0.2s linear;
   }
 
   .total {
-    font-size: 14px;
+    font-size: calc(14px * var(--sd-font-scale, 1));
   }
 
   .values {
     display: flex;
     gap: 12px;
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     color: var(--sd-dim);
-    letter-spacing: 0.08em;
+    letter-spacing: calc(0.08em * var(--sd-tracking, 1));
   }
 
   b {
     color: var(--sd-fg);
-    font-size: 14px;
+    font-size: calc(14px * var(--sd-font-scale, 1));
   }
 </style>

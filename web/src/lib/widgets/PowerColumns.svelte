@@ -72,7 +72,7 @@
   }
 
   .count {
-    font-size: 24px;
+    font-size: calc(24px * var(--sd-font-scale, 1));
   }
 
   small {
@@ -81,9 +81,9 @@
   }
 
   .status {
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-warn);
     text-transform: uppercase;
   }
@@ -120,7 +120,8 @@
 
   .segments span {
     flex: 1;
-    border-radius: 2px;
+    border-radius: min(2px, var(--sd-gauge-radius, 2px));
+    clip-path: var(--sd-chip-clip, none);
     background: var(--sd-track);
   }
 
@@ -130,7 +131,7 @@
 
   [data-on='true'] .segments span {
     background: var(--sd-accent);
-    box-shadow: 0 0 4px color-mix(in srgb, var(--sd-accent) 50%, transparent);
+    box-shadow: 0 0 calc(4px * var(--sd-glow, 1)) color-mix(in srgb, var(--sd-accent) 50%, transparent);
   }
 
   [data-present='true'][data-on='false'] .segments span:first-child {
@@ -144,8 +145,9 @@
   .label {
     max-width: 100%;
     overflow: hidden;
-    font-size: 10px;
-    letter-spacing: 0.06em;
+    /* Seven columns side by side: the wider fonts of some styles take a little less here. */
+    font-size: calc(10px * var(--sd-font-scale, 1) * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.06em * var(--sd-tracking, 1));
     text-overflow: ellipsis;
     text-transform: uppercase;
     white-space: nowrap;

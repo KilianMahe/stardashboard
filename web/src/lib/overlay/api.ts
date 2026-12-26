@@ -1,6 +1,7 @@
 // The overlay's layout on the bridge (`/api/overlay`): read from anywhere, changed from this PC.
 
 import { defaultOverlay, parseOverlay, type OverlayLayout } from './schema'
+import { readAppearance, type Appearance } from '../styles/appearance.svelte'
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>
 const browserFetch: Fetch = (input, init) => fetch(input, init)
@@ -11,17 +12,20 @@ export interface LoadedOverlay {
   revision: number
   saved: boolean
   errors: string[]
+  /** The style of the whole app (settings), which the overlay takes unless the layout has its own. */
+  appearance?: Appearance
 }
 
 async function answer(response: Response): Promise<LoadedOverlay> {
-  const body = (await response.json().catch(() => ({}))) as { layout?: unknown; revision?: number; errors?: string[] }
+  const body = (await response.json().catch(() => ({}))) as { layout?: unknown; revision?: number; errors?: string[]; appearance?: unknown }
   if (!response.ok) throw new Error(body.errors?.join(' ; ') ?? String(response.status))
   const revision = body.revision ?? 0
-  if (body.layout === null || body.layout === undefined) return { layout: defaultOverlay(), revision, saved: false, errors: [] }
+  const appearance = readAppearance(body.appearance)
+  if (body.layout === null || body.layout === undefined) return { layout: defaultOverlay(), revision, saved: false, errors: [], appearance }
   const parsed = parseOverlay(body.layout)
   return parsed.ok
-    ? { layout: parsed.overlay, revision, saved: true, errors: [] }
-    : { layout: defaultOverlay(), revision, saved: true, errors: parsed.errors }
+    ? { layout: parsed.overlay, revision, saved: true, errors: [], appearance }
+    : { layout: defaultOverlay(), revision, saved: true, errors: parsed.errors, appearance }
 }
 
 export async function loadOverlay(fetcher: Fetch = browserFetch): Promise<LoadedOverlay> {

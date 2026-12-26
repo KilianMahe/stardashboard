@@ -162,6 +162,8 @@ struct Doc {
     name: String,
     view: Option<String>,
     theme: Option<BTreeMap<String, String>>,
+    /// The screen's own style (ticket 644); absent: the app's style.
+    style: Option<String>,
     grid: Grid,
     widgets: Vec<Map<String, Value>>,
 }
@@ -220,8 +222,15 @@ pub(crate) fn check_text(value: &Value, path: &str, depth: usize, errors: &mut V
     }
 }
 
-/// The contexts a widget's `when` may name (the quantum jump, then the views).
-const CONTEXTS: [&str; 5] = ["quantum", "on_foot", "pilot", "crew", "mining"];
+/// The contexts a widget's `when` may name (the quantum jump, the atmosphere, then the views).
+const CONTEXTS: [&str; 6] = [
+    "quantum",
+    "atmosphere",
+    "on_foot",
+    "pilot",
+    "crew",
+    "mining",
+];
 /// Operators of a condition on the data: on numbers, then on states, texts and yes / no.
 const NUMBER_OPS: [&str; 5] = ["above", "below", "between", "equal", "notEqual"];
 const STATE_OPS: [&str; 2] = ["is", "isNot"];
@@ -431,6 +440,13 @@ pub fn validate(value: &Value) -> Result<(), Vec<String>> {
         } else if !hex_color(color) {
             errors.push(format!("theme.{name} : couleur hexadécimale attendue"));
         }
+    }
+    if doc
+        .style
+        .as_deref()
+        .is_some_and(|id| !crate::settings::valid_style(id))
+    {
+        errors.push("style : identifiant de style invalide".into());
     }
     let (columns, rows) = (doc.grid.columns, doc.grid.rows);
     if !(1..=MAX_GRID).contains(&columns) || !(1..=MAX_GRID).contains(&rows) {
@@ -664,6 +680,7 @@ mod tests {
         };
         // The contexts as before, and conditions on the data.
         assert_eq!(with(json!(["quantum", "pilot"]), None), Ok(()));
+        assert_eq!(with(json!(["atmosphere"]), None), Ok(()));
         assert_eq!(
             with(
                 json!([
@@ -776,6 +793,13 @@ mod tests {
         let mut bad = screen("x");
         bad["theme"] = json!({ "accent": "red; background: url(x)" });
         assert!(validate(&bad).unwrap_err()[0].contains("hexadécimale"));
+
+        let mut bad = screen("x");
+        bad["style"] = json!("<b>");
+        assert!(validate(&bad).unwrap_err()[0].contains("style"));
+        let mut good = screen("x");
+        good["style"] = json!("ambre");
+        assert!(validate(&good).is_ok());
     }
 
     #[test]

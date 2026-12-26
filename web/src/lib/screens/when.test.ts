@@ -7,10 +7,10 @@ const qt = (name: string) => ({ value: { ordinal: 0, name }, text: name })
 
 describe('display conditions', () => {
   it('reads the context and the quantum drive', () => {
-    expect(situation({ 'sd.view': { value: 'pilot', text: '' }, qt_state: qt('TRAVELING') })).toEqual({ view: 'pilot', quantum: true, missile: false })
+    expect(situation({ 'sd.view': { value: 'pilot', text: '' }, qt_state: qt('TRAVELING') })).toEqual({ view: 'pilot', quantum: true, atmosphere: false, missile: false })
     expect(situation({ qt_state: qt('ALIGNING') }).quantum).toBe(true)
     expect(situation({ qt_state: qt('COOLDOWN') }).quantum).toBe(false)
-    expect(situation({})).toEqual({ view: null, quantum: false, missile: false })
+    expect(situation({})).toEqual({ view: null, quantum: false, atmosphere: false, missile: false })
   })
 
   it('shows always without a condition, else when one is met', () => {
@@ -21,6 +21,21 @@ describe('display conditions', () => {
     expect(conditionMet(['quantum'], jump)).toBe(true)
     expect(conditionMet(['on_foot', 'pilot'], cruise)).toBe(true)
     expect(conditionMet(['on_foot'], { view: null, quantum: false })).toBe(false)
+  })
+
+  it('knows the atmosphere only in a ship, from the bridge', () => {
+    const env = (view: string, environment?: string) => ({ 'sd.view': { value: view, text: '' }, ...(environment ? { 'sd.environment': { value: environment, text: '' } } : {}) })
+    expect(situation(env('pilot', 'atmosphere')).atmosphere).toBe(true)
+    expect(situation(env('mining', 'atmosphere')).atmosphere).toBe(true)
+    expect(situation(env('pilot', 'space')).atmosphere).toBe(false)
+    expect(situation(env('pilot')).atmosphere).toBe(false)
+    // A value left from the ship does not count on foot.
+    expect(situation(env('on_foot', 'atmosphere')).atmosphere).toBe(false)
+    const low = { view: 'pilot' as const, quantum: false, atmosphere: true }
+    expect(conditionMet(['atmosphere'], low)).toBe(true)
+    expect(conditionMet(['atmosphere'], { ...low, atmosphere: false })).toBe(false)
+    expect(conditionMet(['atmosphere'], { view: 'pilot', quantum: false })).toBe(false)
+    expect(conditionLabel(['atmosphere'])).toBe('En atmosphère')
   })
 
   it('names the conditions for the badge', () => {

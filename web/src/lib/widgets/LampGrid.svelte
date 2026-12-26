@@ -39,12 +39,13 @@
     --tone: var(--sd-muted);
 
     padding: 6px 4px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 3px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     text-align: center;
     color: var(--tone);
     white-space: nowrap;

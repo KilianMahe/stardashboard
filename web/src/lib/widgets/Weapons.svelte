@@ -69,21 +69,23 @@
     align-items: center;
     gap: 8px;
     padding: 3px 6px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
-    font-size: 13px;
+    clip-path: var(--sd-control-clip, none);
+    font-size: calc(13px * var(--sd-font-scale, 1));
   }
 
   .list .led {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: var(--sd-lamp-radius, 50%);
+    rotate: var(--sd-lamp-turn, 0deg);
     background: var(--sd-track);
   }
 
   [data-state='ready'] .led {
     background: var(--sd-ok);
-    box-shadow: 0 0 6px var(--sd-ok);
+    box-shadow: 0 0 calc(6px * var(--sd-glow, 1)) var(--sd-ok);
   }
 
   [data-state='powered'] .led {
@@ -97,8 +99,8 @@
   }
 
   .state {
-    font-size: 11px;
-    letter-spacing: 0.06em;
+    font-size: calc(11px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.06em * var(--sd-tracking, 1));
     color: var(--sd-dim);
   }
 
@@ -120,14 +122,14 @@
   }
 
   .label {
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-dim);
   }
 
   .count {
-    font-size: 24px;
+    font-size: calc(24px * var(--sd-font-scale, 1));
     color: var(--sd-warn);
   }
 
@@ -141,7 +143,7 @@
   }
 
   .preset {
-    font-size: 15px;
+    font-size: calc(15px * var(--sd-font-scale, 1));
     font-weight: 600;
   }
 
@@ -158,13 +160,14 @@
     flex-direction: column;
     align-items: center;
     padding: 6px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
   }
 
   .charge .sd-num {
-    font-size: 22px;
+    font-size: calc(22px * var(--sd-font-scale, 1));
     color: var(--tone);
   }
 

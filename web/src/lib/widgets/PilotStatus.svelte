@@ -83,13 +83,14 @@
     align-items: center;
     gap: 1px;
     padding: 4px 2px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     color: var(--tone);
   }
 
   .value {
-    font-size: 18px;
+    font-size: calc(18px * var(--sd-font-scale, 1));
     line-height: 1.1;
   }
 
@@ -100,8 +101,8 @@
   }
 
   .label {
-    font-size: 10px;
-    letter-spacing: 0.1em;
+    font-size: calc(10px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-label);
     text-transform: uppercase;
   }
@@ -116,11 +117,13 @@
 
   .title,
   .none {
+    /* An empty state too wears the style's line under the text. */
+    background: var(--sd-edge, none);
     display: flex;
     align-items: center;
     gap: 6px;
     min-width: 0;
-    font-size: 14px;
+    font-size: calc(14px * var(--sd-font-scale, 1));
     font-weight: 700;
   }
 
@@ -132,13 +135,15 @@
   }
 
   .none {
+    /* An empty state too wears the style's line under the text. */
+    background: var(--sd-edge, none);
     font-weight: 400;
     color: var(--sd-dim);
   }
 
   .objective {
     flex: none;
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
     line-height: 1.35;
     color: var(--sd-fg);
   }
@@ -155,7 +160,7 @@
     display: flex;
     align-items: baseline;
     gap: 6px;
-    font-size: 15px;
+    font-size: calc(15px * var(--sd-font-scale, 1));
     color: var(--sd-accent);
   }
 
@@ -170,19 +175,20 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
   }
 
   .track {
     flex: 1;
     height: 4px;
-    border-radius: 2px;
+    border-radius: min(2px, var(--sd-gauge-radius, 2px));
     background: var(--sd-track);
   }
 
   .fill {
     height: 100%;
-    border-radius: 2px;
+    border-radius: min(2px, var(--sd-gauge-radius, 2px));
     background: var(--sd-accent);
+    mask-image: var(--sd-gauge-mask-x, none);
   }
 </style>

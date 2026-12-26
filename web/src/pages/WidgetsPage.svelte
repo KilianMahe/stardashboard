@@ -26,12 +26,40 @@
   import Vario from '../lib/widgets/Vario.svelte'
   import VitalGroup from '../lib/widgets/VitalGroup.svelte'
   import Weapons from '../lib/widgets/Weapons.svelte'
+  import ScreenView from '../lib/screens/ScreenView.svelte'
+  import { PRESETS } from '../lib/editor/model'
+  import { SCHEMA_VERSION, type Screen, type Widget } from '../lib/screens/schema'
 
   /** Every widget on live data: for development and review (`#/dev/widgets`). */
   let { bridge }: { bridge: BridgeClient } = $props()
 
   const f = $derived(bridge.fields)
+
+  /** Every kind of widget the editor adds, at its size, on a 12 columns grid: the review of the
+   * styles walks through it (e2e). New kinds show here by themselves. */
+  const ROW = 120
+  const every: Screen = $derived.by(() => {
+    const widgets: Widget[] = []
+    let x = 0
+    let y = 0
+    let tallest = 0
+    for (const preset of PRESETS) {
+      if (x + preset.w > 12) {
+        x = 0
+        y += tallest
+        tallest = 0
+      }
+      widgets.push({ type: preset.type, x, y, w: preset.w, h: preset.h, ...(preset.title ? { title: t(preset.title) } : {}), ...preset.settings } as Widget)
+      x += preset.w
+      tallest = Math.max(tallest, preset.h)
+    }
+    return { schemaVersion: SCHEMA_VERSION, id: 'every', name: 'every', grid: { columns: 12, rows: y + tallest }, widgets }
+  })
 </script>
+
+<section class="every" data-testid="every-widgets" style:height="{every.grid.rows * ROW}px">
+  <ScreenView screen={every} fields={f} port={bridge} />
+</section>
 
 <div class="gallery">
   <Panel title={t('pages.widgets.vitals')} icon="heart-pulse">
@@ -127,6 +155,10 @@
 </div>
 
 <style>
+  .every {
+    flex: none;
+  }
+
   .tiles {
     display: flex;
     height: 200px;

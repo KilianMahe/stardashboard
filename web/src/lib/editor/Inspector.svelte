@@ -487,8 +487,9 @@
     gap: 6px;
     margin: 0;
     padding: 8px 10px 10px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 6px;
+    clip-path: var(--sd-control-clip, none);
   }
 
   legend {
@@ -576,8 +577,9 @@
     min-width: 0;
     height: 28px;
     padding: 0 6px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-fg);
     font: inherit;
@@ -587,8 +589,9 @@
   button {
     height: 30px;
     padding: 0 12px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control, 4px);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-label);
     font: inherit;

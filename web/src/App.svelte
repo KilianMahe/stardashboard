@@ -30,6 +30,7 @@
   import { intlTag, locale, setLanguage, t } from './lib/i18n/index.svelte'
   import { LOCAL_TIME, localTimeField } from './lib/catalog'
   import { currentViewport } from './lib/viewport'
+  import { MakerHold, appStyle, appearance, applyStyle, ship } from './lib/styles/appearance.svelte'
 
   const bridge = new BridgeClient()
   bridge.start()
@@ -70,6 +71,7 @@
   function takeSettings(settings: Settings): void {
     chosen = settings.screens
     sessionDisplay = settings.session ?? {}
+    appearance.current = settings.appearance ?? {}
     canChange = settings.canChange
     setLanguage(settings.language)
   }
@@ -77,6 +79,8 @@
     if (bridge.link !== 'online') return
     void untrack(() => loadSettings().then((answer) => answer.ok && takeSettings(answer.value)))
   })
+  // The style of the whole app (settings): its variables on the page's root, for every page.
+  $effect(() => applyStyle(document.documentElement, appStyle()))
   // Changed on the settings page: the bar follows at once.
   $effect(() => {
     const take = (event: Event) => takeSettings((event as CustomEvent<Settings>).detail)
@@ -87,7 +91,10 @@
   // The PC's clock, a field like the others (`sd.local_time`), checked every second.
   $effect(() => {
     const tag = intlTag(locale.lang)
-    const tick = () => bridge.setLocal(LOCAL_TIME, localTimeField(new Date(), tag))
+    const tick = () => {
+      bridge.setLocal(LOCAL_TIME, localTimeField(new Date(), tag))
+      clock = Date.now()
+    }
     tick()
     const timer = setInterval(tick, 1000)
     return () => clearInterval(timer)
@@ -95,6 +102,15 @@
 
   const views = new ViewChoice()
   $effect(() => views.observe(bridge.fields['sd.view']?.value))
+
+  // The ship's manufacturer and the detected view, for the style of the manufacturer (ticket 645):
+  // steadied, so that a blank for a moment does not change the style.
+  let clock = $state(Date.now())
+  const makerHold = new MakerHold()
+  $effect(() => {
+    ship.maker = makerHold.update(bridge.fields['veh_manufacturer']?.value, clock)
+    ship.view = bridge.fields['sd.view']?.value
+  })
 
   // A restarted bridge may serve a new interface: load it rather than keep the old one running.
   $effect(() => {

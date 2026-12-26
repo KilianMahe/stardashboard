@@ -136,8 +136,9 @@
     min-width: 160px;
     min-height: 40px;
     padding: 0 10px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control, 4px);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-fg);
     font: inherit;
@@ -170,8 +171,10 @@
 
   .themes button[aria-pressed='true'] {
     border-color: var(--sd-accent);
-    color: var(--sd-fg);
+    color: color-mix(in srgb, var(--sd-bg) var(--sd-active-fill, 0%), var(--sd-fg));
     background: color-mix(in srgb, var(--sd-accent) 18%, var(--sd-control, #0a1626));
+    background-image: var(--sd-active-texture, none);
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--sd-accent) var(--sd-active-fill, 0%), transparent);
   }
 
   /* The same buttons as the widget's settings window. */
@@ -181,8 +184,9 @@
     justify-content: center;
     min-height: 40px;
     padding: 0 16px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control, 4px);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-label);
     font: inherit;
@@ -214,8 +218,9 @@
     flex-direction: column;
     gap: 6px;
     padding: 8px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 6px;
+    clip-path: var(--sd-control-clip, none);
   }
 
   .head {

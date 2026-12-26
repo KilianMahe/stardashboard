@@ -52,9 +52,9 @@
   }
 
   .state {
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: calc(0.12em * var(--sd-tracking, 1));
     color: var(--sd-dim);
   }
 
@@ -75,12 +75,18 @@
   }
 
   .label {
-    font-size: 12px;
-    letter-spacing: 0.1em;
+    font-size: calc(12px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-dim);
   }
 
+  /* The style's mark before the label (none in some styles). */
+  .label::before {
+    content: var(--sd-bullet, none);
+    color: var(--sd-accent);
+  }
+
   .numbers .sd-num {
-    font-size: 18px;
+    font-size: calc(18px * var(--sd-font-scale, 1));
   }
 </style>

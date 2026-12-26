@@ -159,8 +159,9 @@
     place-items: center;
     width: 42px;
     height: 38px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     color: var(--sd-fg);
     cursor: pointer;
@@ -181,8 +182,9 @@
     gap: 10px;
     width: 360px;
     padding: 12px 14px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: linear-gradient(var(--sd-panel-top), var(--sd-panel-bottom));
     box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
   }
@@ -230,8 +232,9 @@
 
   .buttons button {
     padding: 6px 10px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     color: var(--sd-fg);
     cursor: pointer;
@@ -258,8 +261,9 @@
 
   .language select {
     padding: 4px 6px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-bg);
     color: var(--sd-fg);
     font: inherit;

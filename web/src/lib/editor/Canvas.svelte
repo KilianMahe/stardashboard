@@ -3,7 +3,7 @@
   import WhenBadge from './WhenBadge.svelte'
   import type { Fields } from '../protocol'
   import type { Screen } from '../screens/schema'
-  import { themeStyle } from '../theme'
+  import { screenStyle } from '../theme'
   import Panel from '../ui/Panel.svelte'
   import type { ActionPort } from '../widgets/action'
   import WidgetHost from '../screens/WidgetHost.svelte'
@@ -170,7 +170,7 @@
 <div
   class={['canvas', { dragging }]}
   bind:this={grid}
-  style="{themeStyle(screen.theme)}; --columns: {screen.grid.columns}; --rows: {screen.grid.rows}"
+  style="{screenStyle(screen)}; --columns: {screen.grid.columns}; --rows: {screen.grid.rows}"
   onclick={() => onselect(null)}
   data-testid="canvas"
 >

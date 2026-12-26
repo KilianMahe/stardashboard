@@ -121,6 +121,8 @@
   }
 
   .names {
+    /* The style's line under the text (none in some styles). */
+    background: var(--sd-edge, none);
     grid-area: names;
     display: flex;
     flex-direction: column;
@@ -131,8 +133,8 @@
   .maker,
   .kind {
     overflow: hidden;
-    font-size: 12px;
-    letter-spacing: 0.12em;
+    font-size: calc(12px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.12em * var(--sd-tracking, 1));
     color: var(--sd-label);
     text-overflow: ellipsis;
     text-transform: uppercase;
@@ -148,7 +150,7 @@
     overflow: hidden;
     font-size: clamp(16px, 4.5cqi, 30px);
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: calc(0.04em * var(--sd-tracking, 1));
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -175,11 +177,13 @@
     flex-shrink: 0;
     padding: 1px 9px;
     border: 1px solid var(--sd-line);
-    border-radius: 999px;
-    font-size: 11px;
+    border-style: var(--sd-rule, solid);
+    border-radius: var(--sd-chip-radius, 999px);
+    clip-path: var(--sd-chip-clip, none);
+    font-size: calc(11px * var(--sd-font-scale, 1));
     font-weight: 600;
     line-height: 1.4;
-    letter-spacing: 0.08em;
+    letter-spacing: calc(0.08em * var(--sd-tracking, 1));
     color: var(--sd-dim);
     text-transform: uppercase;
     white-space: nowrap;
@@ -202,8 +206,9 @@
     padding: 2px 14px;
     border: 2px solid var(--tone);
     border-radius: var(--sd-radius-control);
-    background: color-mix(in srgb, var(--tone) 14%, transparent);
-    color: var(--tone);
+    clip-path: var(--sd-control-clip, none);
+    background: var(--sd-active-texture, none), color-mix(in srgb, var(--tone) calc(14% + 0.86 * var(--sd-active-fill, 0%)), transparent);
+    color: color-mix(in srgb, var(--sd-bg) var(--sd-active-fill, 0%), var(--tone));
     line-height: 1.1;
     white-space: nowrap;
   }
@@ -227,12 +232,12 @@
   .mode-name {
     font-size: clamp(18px, 3.4cqi, 28px);
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: calc(0.14em * var(--sd-tracking, 1));
   }
 
   .mode-detail {
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    font-size: calc(11px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.08em * var(--sd-tracking, 1));
     text-transform: uppercase;
   }
 </style>

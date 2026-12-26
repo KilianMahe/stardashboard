@@ -36,10 +36,11 @@
     min-height: 0;
     padding: 4px 10px;
     border: 2px solid var(--sd-line, currentColor);
-    border-radius: 6px;
+    border-radius: var(--sd-radius, 6px);
+    clip-path: var(--sd-cut-clip, none);
     color: var(--sd-muted, currentColor);
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: calc(0.12em * var(--sd-tracking, 1));
     text-transform: uppercase;
   }
 
@@ -54,10 +55,11 @@
     color: var(--sd-warn);
   }
 
+  /* A major alert fills its box (how much: the style), its text then in the style's ink. */
   .missile[data-level='major'] {
     border-color: var(--sd-danger);
-    color: var(--sd-danger);
-    background: color-mix(in srgb, var(--sd-danger) 14%, transparent);
+    color: var(--sd-alert-ink, var(--sd-danger));
+    background: color-mix(in srgb, var(--sd-danger) var(--sd-alert-fill, 14%), transparent);
   }
 
   .missile[data-flashing] {

@@ -56,10 +56,19 @@ adapts what it shows to what you are doing.
   in game.
 - **Display conditions** on the game's data: show a widget only when shields are under 30 %, while
   the landing gear is down… One or several conditions, all or at least one. A condition only shows
-  or hides a widget: it never triggers a game action.
-- **Ready-made widgets**: 24 models in the screen and overlay editors, by theme and with a search:
+  or hides a widget: it never triggers a game action. **In atmosphere** shows a widget only in a ship
+  inside an atmosphere, from the air density at the ship, with a 3 s delay at its edge so that it
+  does not flicker.
+- **Styles**: **Classic** (the original look, by default), **Ice** (blue-grey glass, cyan lines, cut
+  corners, gauges in blocks) and **Amber** (amber terminal, double square frames, reversed title
+  bands, graduated gauges). Every widget, button, light, tab and page is redrawn in the style, not
+  only recoloured; the layout of the screens does not change. One style for the whole app in the
+  settings, one per screen in the editor, one for the overlay, and optionally one per ship
+  manufacturer, from a list of your own. The styles are original designs drawn by the project, with
+  open fonts (SIL OFL).
+- **Ready-made widgets**: 25 models in the screen and overlay editors, by theme and with a search:
   alerts shown only when needed (shields, hull, fuels, hunger, thirst, oxygen, health, overheating,
-  incoming missile, boost) and common readings (speed and altitude, quantum travel, vitals,
+  incoming missile, boost) and common readings (speed and altitude, altitude in atmosphere, quantum travel, vitals,
   environment, play time, network, frame rate…).
 - **Play time and statistics**: StarDashboard counts the time spent in the game (pause menu
   included, not the main menu nor loading screens), per session, and at each start adds the games
@@ -114,6 +123,12 @@ Ready-made widgets, and the play time statistics (simulated history of the demo)
 ![Ready-made widgets](docs/captures/en/gallery-1920x1080.png)
 
 ![Play time statistics](docs/captures/en/statistics-1920x1080.png)
+
+The pilot view in the Ice and Amber styles.
+
+![Pilot view, Ice style](docs/captures/en/pilot-ice-1920x1080.png)
+
+![Pilot view, Amber style](docs/captures/en/pilot-amber-1920x1080.png)
 
 ## Installation
 

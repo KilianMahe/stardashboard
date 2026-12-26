@@ -53,8 +53,9 @@
     max-width: 100%;
     height: 96px;
     padding: 8px 12px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-panel);
   }
 

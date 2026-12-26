@@ -177,7 +177,8 @@ Menu du bandeau (icône ☰ en haut à droite), **Éditeur** :
   direct et une courte description. Les alertes n'apparaissent que quand il le faut : boucliers
   sous 30 %, coque sous 50 %, hydrogène ou carburant quantique sous 25 %, faim ou soif sous 30,
   oxygène ou santé basse, surchauffe du vaisseau, température du corps anormale, missile entrant,
-  boost en cours. **Ajouter** place le modèle : c'est ensuite un widget normal, modifiable avec le
+  boost en cours. **Altitude en atmosphère** (thème Vol) n'affiche l'altitude au-dessus du niveau
+  de la mer qu'en vaisseau et dans l'atmosphère. **Ajouter** place le modèle : c'est ensuite un widget normal, modifiable avec le
   crayon (titre, données, conditions). Dans l'éditeur de l'overlay, les modèles à boutons ne sont
   pas proposés.
 - **Crayon et fenêtre de réglages** : un widget sélectionné porte un bouton crayon en haut à
@@ -237,7 +238,9 @@ Menu du bandeau (icône ☰ en haut à droite), **Éditeur** :
   se superposent sur le même graphique, chacune de sa couleur ;
 - **Affichage** (onglet **Conditions** de la fenêtre du crayon) : rien de
   coché, le widget est toujours là ; cochez **En quantum** pour ne le voir que pendant un saut
-  quantique, ou des contextes (à pied, pilote…). **Conditions sur les données** : **Ajouter une
+  quantique, **En atmosphère** pour ne le voir qu'en vaisseau dans une atmosphère (d'après la
+  densité de l'air au vaisseau, avec 3 s de délai à la limite de l'atmosphère pour ne pas
+  clignoter), ou des contextes (à pied, pilote…). **Conditions sur les données** : **Ajouter une
   condition**, choisissez une donnée (celle du widget ou une autre, avec la recherche par thème),
   un opérateur et une valeur. Nombres : au-dessus, en dessous, entre, égal, différent (dans l'unité
   affichée, % pour les jauges). États et oui / non : cochez une ou plusieurs valeurs de la liste ;
@@ -249,7 +252,7 @@ Menu du bandeau (icône ☰ en haut à droite), **Éditeur** :
   pour disparaître.
   Masqué, il laisse sa place vide. Dans l'éditeur, il reste visible avec un badge qui rappelle sa
   condition. Dans l'overlay, les contextes se choisissent pour chaque widget plus haut, et
-  **En quantum** s'y ajoute ;
+  **En quantum** et **En atmosphère** s'y ajoutent ;
 - le widget **Missile entrant** (écrans et overlay) n'apparaît que pendant l'alerte de missile
   entrant du jeu, en orange (alerte mineure) ou en rouge (majeure), clignotant quand le voyant du
   jeu clignote. Il ne donne ni nombre de missiles ni distance : le jeu ne les envoie pas. Dans les
@@ -325,6 +328,16 @@ Menu du bandeau (icône ☰ en haut à droite), **Réglages** :
 - **Port du tableau de bord** (2943 par défaut) et **Ouvrir au réseau local** : appliqués en cliquant
   **Redémarrer le pont** après **Enregistrer** ; le tableau de bord suit le nouveau port ;
 - **Écran de chaque vue** : « Automatique » prend l'écran prévu pour la vue, sinon celui choisi ;
+- **Style** : l'allure de tout le tableau de bord et de l'overlay, avec un aperçu de chacun.
+  **Classique** (par défaut), **Glace** (verre gris-bleu, traits cyan, angles coupés, jauges en
+  blocs) ou **Ambre** (terminal ambre, cadres doublés, bandeaux inversés, jauges graduées). La
+  disposition des écrans ne change pas, mais chaque widget, bouton, voyant, onglet et champ est
+  redessiné dans le style ; une valeur en alerte a aussi un signe (▲, ◆) dans Glace et
+  Ambre. L'overlay peut avoir son propre style (éditeur de l'overlay), dessiné en version allégée ;
+  **Style selon le constructeur du vaisseau** (désactivé par défaut) associe un style à chaque
+  constructeur de votre liste, à pied le style choisi revient ; un écran peut aussi avoir le sien
+  (éditeur, **Thème de l'écran**) ; les couleurs déjà réglées sur un
+  écran restent prioritaires. Enregistré à chaque choix ;
 - **Liens** : les sites ouverts dans un nouvel onglet depuis les Paramètres ⚙ (RSI, Spectrum, Erkul,
   UEX, SC Trade Tools par défaut) ; ajoutez, renommez, déplacez ou retirez-les (adresses https://) ;
 - **Temps de jeu** : vos heures déjà jouées, ajoutées au temps total (par exemple 120,5). Ces heures saisies sont celles d'avant le premier journal du jeu : elles s'ajoutent au total et la synchronisation ne les change jamais. Le bouton **Tout relire depuis les journaux du jeu** montre d'abord le total avant et après, puis relit tous les journaux présents après confirmation : un fichier supprimé ne compte plus, le temps mesuré et les heures saisies sont gardés. Deux boutons séparés remettent le **total** à zéro ou effacent l'**historique** des sessions. Après une remise à zéro du total, seules les parties jouées ensuite sont ajoutées depuis les journaux. Chacun dit ce qu'il efface et demande une confirmation, car l'effacement ne peut pas être annulé. En mode démo ou en relecture, rien n'est enregistré ;
@@ -339,7 +352,7 @@ choisit aussi depuis la tablette.
 
 **Mes données** : le bouton **Exporter mes données** enregistre un seul fichier
 `stardashboard-data-AAAA-MM-JJ.json` avec vos écrans et leurs widgets, l'overlay, les réglages
-(langue, liens, raccourcis, écran de chaque vue, port et réseau local) et le temps de jeu avec
+(langue, liens, raccourcis, écran de chaque vue, style, port et réseau local) et le temps de jeu avec
 l'historique des sessions. La passphrase, les journaux et les chemins de votre PC n'y sont jamais.
 L'export ne se fait que depuis le PC où tourne StarDashboard, pas depuis une tablette. Le choix de
 vue fait à la main est propre à chaque navigateur et n'est pas exporté.

@@ -36,6 +36,8 @@
 
 <style>
   .readout {
+    /* The style's line under the text (none in some styles). */
+    background: var(--sd-edge, none);
     --icon: 0px;
     display: flex;
     flex-direction: column;
@@ -73,12 +75,18 @@
   }
 
   .label {
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-dim);
     text-transform: uppercase;
     overflow-wrap: anywhere;
+  }
+
+  /* The style's mark before the label (none in some styles). */
+  .label::before {
+    content: var(--sd-bullet, none);
+    color: var(--sd-accent);
   }
 
   .value {
@@ -96,6 +104,22 @@
 
   [data-size='lg'] .value {
     font-size: clamp(12px, calc((100cqi - var(--icon)) / var(--ems)), 34px);
+  }
+
+  .value > .sd-num {
+    text-shadow: var(--sd-value-glow, none);
+  }
+
+  /* An alert is also told by a sign before the value (styles that set one). */
+  [data-severity='warning'] .value > .sd-num::before {
+    content: var(--sd-sign-warn, none);
+    color: var(--sd-warn);
+  }
+
+  [data-severity='danger'] .value > .sd-num::before,
+  [data-severity='critical'] .value > .sd-num::before {
+    content: var(--sd-sign-danger, none);
+    color: var(--sd-danger);
   }
 
   .unit {

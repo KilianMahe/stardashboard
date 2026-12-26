@@ -33,23 +33,25 @@
   }
 
   li {
+    /* The style's line under the text (none in some styles). */
+    background: var(--sd-edge, none);
     display: grid;
     grid-template-columns: auto auto minmax(0, 1fr);
     align-items: center;
     gap: 8px;
     padding: 2px 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
     color: var(--sd-fg);
   }
 
+  /* A long line wraps rather than being cut: the list scrolls. */
   li span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   time {
-    font-size: 11px;
+    font-size: calc(11px * var(--sd-font-scale, 1));
     color: var(--sd-dim);
   }
 
@@ -66,8 +68,10 @@
   }
 
   .empty {
+    /* An empty state too wears the style's line under the text. */
+    background: var(--sd-edge, none);
     margin: 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
     color: var(--sd-dim);
   }
 </style>

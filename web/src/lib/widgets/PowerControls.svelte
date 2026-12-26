@@ -49,14 +49,14 @@
   }
 
   .count {
-    font-size: 11px;
-    letter-spacing: 0.1em;
+    font-size: calc(11px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-label);
     text-transform: uppercase;
   }
 
   .count .sd-num {
-    font-size: 14px;
+    font-size: calc(14px * var(--sd-font-scale, 1));
     color: var(--sd-fg);
   }
 
@@ -88,28 +88,29 @@
     gap: 4px;
     max-width: 100%;
     overflow: hidden;
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: calc(0.06em * var(--sd-tracking, 1));
     text-transform: uppercase;
     white-space: nowrap;
   }
 
   .state {
-    font-size: 10px;
+    font-size: calc(10px * var(--sd-font-scale, 1));
     color: var(--sd-muted);
   }
 
   .led {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--sd-lamp-radius, 50%);
+    rotate: var(--sd-lamp-turn, 0deg);
     background: var(--sd-track);
   }
 
   .tile[data-on='true'] .led {
     background: var(--sd-ok);
-    box-shadow: 0 0 6px var(--sd-ok);
+    box-shadow: 0 0 calc(6px * var(--sd-glow, 1)) var(--sd-ok);
   }
 
   .tile[data-on='false'] .led {

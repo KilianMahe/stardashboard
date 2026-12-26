@@ -56,12 +56,13 @@
   .dial {
     fill: none;
     stroke: var(--sd-track);
-    stroke-width: 6;
+    stroke-width: calc(6 * var(--sd-stroke, 1));
+    stroke-dasharray: var(--sd-dash, none);
   }
 
   line {
     stroke: var(--sd-dim);
-    stroke-width: 1.5;
+    stroke-width: calc(1.5 * var(--sd-stroke, 1));
   }
 
   line.level {
@@ -70,8 +71,8 @@
 
   .needle {
     stroke: var(--sd-accent);
-    stroke-width: 2.5;
-    stroke-linecap: round;
+    stroke-width: calc(2.5 * var(--sd-stroke, 1));
+    stroke-linecap: var(--sd-ring-cap, round);
     transition: transform 0.15s linear;
   }
 
@@ -80,19 +81,19 @@
   }
 
   .value {
-    font-size: 16px;
+    font-size: calc(16px * var(--sd-font-scale, 1));
     fill: var(--sd-fg);
   }
 
   .unit {
-    font-size: 9px;
+    font-size: calc(9px * var(--sd-font-scale, 1));
     fill: var(--sd-dim);
   }
 
   figcaption {
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: calc(0.12em * var(--sd-tracking, 1));
     color: var(--sd-label);
   }
 </style>

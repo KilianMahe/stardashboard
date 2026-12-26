@@ -41,11 +41,12 @@
     gap: 6px;
     min-width: 0;
     padding: 0 8px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
-    font-size: 13px;
+    clip-path: var(--sd-control-clip, none);
+    font-size: calc(13px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: calc(0.06em * var(--sd-tracking, 1));
     text-transform: uppercase;
     color: var(--sd-dim);
     white-space: nowrap;

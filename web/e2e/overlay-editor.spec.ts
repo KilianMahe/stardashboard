@@ -163,8 +163,9 @@ test('an overlay widget can show only during a quantum jump', async ({ page, req
   const screen = page.getByTestId('overlay-screen')
   const dialog = await openSettings(page, screen.locator('[data-widget="session"]'), 'Conditions')
   const when = dialog.getByTestId('widget-when')
-  // The contexts are chosen above, for the item: here only the quantum jump.
-  await expect(when.getByRole('checkbox')).toHaveCount(1)
+  // The contexts are chosen above, for the item: here only the quantum jump and the atmosphere.
+  await expect(when.getByRole('checkbox')).toHaveCount(2)
+  await expect(when.getByLabel('En atmosphère')).toBeVisible()
   await when.getByLabel('En quantum').check()
   await expect(screen.locator('[data-widget="session"]').getByTestId('when-badge')).toBeVisible()
   // The preview stays drawn and says when the widget shows.

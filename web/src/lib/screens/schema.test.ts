@@ -41,6 +41,12 @@ describe('parseScreen', () => {
     expect(parseScreen({ ...base, theme: { font: 'Comic' } }).ok).toBe(false)
   })
 
+  it('takes a style of its own, by id only', () => {
+    expect(parseScreen({ ...base, style: 'glace' }).ok).toBe(true)
+    expect(parseScreen({ ...base, style: 'from-a-later-version' }).ok).toBe(true)
+    expect(parseScreen({ ...base, style: 'url(x)' }).ok).toBe(false)
+  })
+
   it('refuses widgets outside the grid, other versions and broken JSON', () => {
     const outside = { ...base, widgets: [{ type: 'shields', x: 3, y: 0, w: 2, h: 1 }] }
     const result = parseScreen(outside)

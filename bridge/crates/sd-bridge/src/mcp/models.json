@@ -394,6 +394,35 @@
   }
  },
  {
+  "id": "altitudeAtmosphere",
+  "name": {
+   "fr": "Altitude en atmosphère",
+   "en": "Altitude in atmosphere"
+  },
+  "description": {
+   "fr": "L'altitude au-dessus du niveau de la mer, seulement en vaisseau et dans l'atmosphère.",
+   "en": "Altitude above sea level, only in a ship and in an atmosphere."
+  },
+  "theme": "flight",
+  "alert": false,
+  "onOverlay": true,
+  "size": {
+   "w": 3,
+   "h": 1
+  },
+  "widget": {
+   "type": "readout",
+   "field": "alt",
+   "size": "lg",
+   "format": {
+    "unit": "auto"
+   },
+   "when": [
+    "atmosphere"
+   ]
+  }
+ },
+ {
   "id": "landing",
   "name": {
    "fr": "Approche",

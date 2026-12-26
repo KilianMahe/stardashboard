@@ -46,19 +46,19 @@
   }
 
   .title {
-    font-size: 17px;
+    font-size: calc(17px * var(--sd-font-scale, 1));
     font-weight: 700;
   }
 
   .giver {
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
     color: var(--sd-dim);
   }
 
   .objective {
     display: flex;
     gap: 6px;
-    font-size: 14px;
+    font-size: calc(14px * var(--sd-font-scale, 1));
     color: var(--sd-label);
   }
 
@@ -73,15 +73,15 @@
   }
 
   .label {
-    font-size: 12px;
-    letter-spacing: 0.1em;
+    font-size: calc(12px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-dim);
   }
 
   .track {
     flex: 1;
     height: 6px;
-    border-radius: 2px;
+    border-radius: min(2px, var(--sd-gauge-radius, 2px));
     background: var(--sd-track);
     overflow: hidden;
   }
@@ -89,6 +89,7 @@
   .fill {
     height: 100%;
     background: var(--sd-accent);
+    mask-image: var(--sd-gauge-mask-x, none);
   }
 
   .time {
@@ -100,6 +101,8 @@
   }
 
   .none {
+    /* An empty state too wears the style's line under the text. */
+    background: var(--sd-edge, none);
     color: var(--sd-muted);
   }
 </style>

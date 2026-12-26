@@ -122,7 +122,7 @@
     max-width: 100%;
     font-size: clamp(10px, 9cqi, 13px);
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: calc(0.12em * var(--sd-tracking, 1));
     color: var(--sd-label);
     text-transform: uppercase;
     text-align: center;
@@ -136,15 +136,17 @@
     flex: none;
   }
 
+  /* The ring's look comes from the style: width and ends of its stroke, blocks (a mask). */
   svg {
     width: 100%;
     height: 100%;
+    mask-image: var(--sd-ring-mask, none);
   }
 
   circle {
     fill: none;
-    stroke-width: 7;
-    stroke-linecap: round;
+    stroke-width: var(--sd-ring-w, 7);
+    stroke-linecap: var(--sd-ring-cap, round);
   }
 
   .track {
@@ -152,7 +154,7 @@
   }
 
   .fill {
-    filter: drop-shadow(0 0 3px currentColor);
+    filter: drop-shadow(0 0 calc(3px * var(--sd-glow, 1)) currentColor);
     transition: stroke-dasharray 0.15s linear;
   }
 
@@ -172,7 +174,21 @@
   .value {
     font-size: clamp(15px, 16cqi, 30px);
     color: var(--sd-fg);
+    text-shadow: var(--sd-value-glow, none);
   }
+
+  /* An alert is also told by a sign before the value (styles that set one). */
+  [data-severity='warning'] .value::before {
+    content: var(--sd-sign-warn, none);
+    color: var(--sd-warn);
+  }
+
+  [data-severity='danger'] .value::before,
+  [data-severity='critical'] .value::before {
+    content: var(--sd-sign-danger, none);
+    color: var(--sd-danger);
+  }
+
 
   .unit {
     font-size: clamp(10px, 8cqi, 14px);

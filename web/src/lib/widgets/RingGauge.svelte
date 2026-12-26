@@ -50,7 +50,7 @@
         r={RADIUS}
         class="fill"
         stroke={color}
-        style:filter="drop-shadow(0 0 4px {color})"
+        style:filter="drop-shadow(0 0 calc(4px * var(--sd-glow, 1)) {color})"
         stroke-dasharray="{filled} {CIRCUMFERENCE}"
         transform="rotate(135 50 50)"
       />
@@ -77,15 +77,17 @@
     flex: none;
   }
 
+  /* The ring's look comes from the style: width and ends of its stroke, blocks (a mask). */
   svg {
     width: 100%;
     height: 100%;
+    mask-image: var(--sd-ring-mask, none);
   }
 
   circle {
     fill: none;
-    stroke-width: 7;
-    stroke-linecap: round;
+    stroke-width: var(--sd-ring-w, 7);
+    stroke-linecap: var(--sd-ring-cap, round);
   }
 
   .track {
@@ -106,8 +108,24 @@
     line-height: 1;
   }
 
+  .value {
+    text-shadow: var(--sd-value-glow, none);
+  }
+
+  /* An alert is also told by a sign before the value (styles that set one). */
+  [data-severity='warning'] .value::before {
+    content: var(--sd-sign-warn, none);
+    color: var(--sd-warn);
+  }
+
+  [data-severity='danger'] .value::before,
+  [data-severity='critical'] .value::before {
+    content: var(--sd-sign-danger, none);
+    color: var(--sd-danger);
+  }
+
   .unit {
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     color: var(--sd-dim);
   }
 
@@ -115,9 +133,9 @@
     max-width: 100%;
     text-align: center;
     overflow-wrap: anywhere;
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: calc(0.12em * var(--sd-tracking, 1));
     color: var(--sd-label);
     text-transform: uppercase;
   }

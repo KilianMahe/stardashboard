@@ -432,7 +432,14 @@ async fn get_overlay(State(hub): State<AppState>) -> Response {
     let Some(store) = hub.overlay_store.clone() else {
         return errors(StatusCode::SERVICE_UNAVAILABLE, "overlay indisponible");
     };
-    Json(serde_json::json!({ "layout": store.get(), "revision": store.revision() })).into_response()
+    // The style of the whole app, which the overlay takes unless its layout has its own.
+    let appearance = hub
+        .settings
+        .as_ref()
+        .and_then(|settings| settings.public().appearance)
+        .unwrap_or_default();
+    Json(serde_json::json!({ "layout": store.get(), "revision": store.revision(), "appearance": appearance }))
+        .into_response()
 }
 
 /// Saves the overlay's layout. From the dashboard on this PC only.

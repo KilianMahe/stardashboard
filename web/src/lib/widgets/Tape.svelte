@@ -61,9 +61,9 @@
   }
 
   figcaption {
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: calc(0.12em * var(--sd-tracking, 1));
     color: var(--sd-label);
   }
 
@@ -74,33 +74,36 @@
   .bg {
     fill: var(--sd-control);
     stroke: var(--sd-line);
+    stroke-width: var(--sd-stroke, 1);
+    rx: min(4px, var(--sd-radius-control, 4px));
   }
 
   .ticks line {
     stroke: var(--sd-muted);
-    stroke-width: 1;
+    stroke-width: calc(1 * var(--sd-stroke, 1));
   }
 
   .ticks line.major {
     stroke: var(--sd-dim);
-    stroke-width: 1.5;
+    stroke-width: calc(1.5 * var(--sd-stroke, 1));
   }
 
   .ticks text {
     font-family: var(--sd-font-num);
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
     fill: var(--sd-dim);
   }
 
   .window rect {
+    rx: min(3px, var(--sd-radius-control, 3px));
     fill: var(--sd-bg);
     stroke: var(--tone);
-    stroke-width: 1.5;
+    stroke-width: calc(1.5 * var(--sd-stroke, 1));
   }
 
   .window text {
-    font-size: 20px;
+    font-size: calc(20px * var(--sd-font-scale, 1));
     fill: var(--sd-fg);
   }
 </style>

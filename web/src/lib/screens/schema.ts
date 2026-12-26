@@ -202,6 +202,8 @@ export const screenSchema = z
     /** The view this screen shows in AUTO. */
     view: z.enum(VIEWS.map((v) => v.id) as [ViewId, ...ViewId[]]).optional(),
     theme: theme.optional(),
+    /** The screen's own style (ticket 644); left out: the app's style. An unknown id shows the app's. */
+    style: z.string().regex(/^[a-z0-9-]{1,32}$/).optional(),
     grid: z.strictObject({ columns: z.int().min(1).max(MAX_GRID), rows: z.int().min(1).max(MAX_GRID) }),
     widgets: z.array(widgetSchema).max(MAX_WIDGETS),
   })

@@ -15,13 +15,19 @@ export interface OverlayContext {
   inGame: boolean
   /** The ship aligns or travels in quantum. */
   quantum: boolean
+  /** In a ship, in an atmosphere (debounced by the bridge). */
+  atmosphere?: boolean
   /** The game's incoming missile warning is on. */
   missile?: boolean
 }
 
 /** The context from the bridge's fields and status. */
-export function overlayContext(view: unknown, game: string | undefined, { inGame = true, quantum = false, missile = false }: { inGame?: boolean; quantum?: boolean; missile?: boolean } = {}): OverlayContext {
-  return { view: isViewId(view) ? view : null, connected: game === 'connected', inGame, quantum, missile }
+export function overlayContext(
+  view: unknown,
+  game: string | undefined,
+  { inGame = true, quantum = false, atmosphere = false, missile = false }: { inGame?: boolean; quantum?: boolean; atmosphere?: boolean; missile?: boolean } = {},
+): OverlayContext {
+  return { view: isViewId(view) ? view : null, connected: game === 'connected', inGame, quantum, atmosphere, missile }
 }
 
 /** Where the game is, from its `sd.game_state` (`FRONT_END`, `LOADING`, `IN_GAME`). */

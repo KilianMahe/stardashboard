@@ -7,6 +7,50 @@ Projet indépendant et non officiel, ni approuvé ni soutenu par Roberts Space I
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-26
+
+Des styles pour toute l'application, Glace et Ambre, qui redessinent chaque widget et chaque page,
+avec un style par écran, pour l'overlay ou selon le constructeur du vaisseau, et un widget prêt à
+l'emploi qui donne l'altitude en atmosphère. Restent à confirmer : la condition « En atmosphère »
+n'est vérifiée qu'en mode démo, pas encore en jeu (lune sans atmosphère, hangar de station, près du
+sol) ; le style selon le constructeur n'est vérifié qu'avec le vaisseau de la démo ; les jauges de
+saut ne sont vérifiées que sur un saut simulé ; l'alerte missile n'a pas encore été vue en jeu ;
+l'assistant MCP n'a pas été essayé avec une vraie IA ; les heures tirées des journaux du jeu sont une
+estimation ; l'effet de l'overlay sur les FPS du jeu n'est pas mesuré ; le correctif de l'overlay
+lent à démarrer est vérifié par des tests automatiques, pas encore en jeu.
+
+### Ajouts
+
+- Widget prêt à l'emploi **Altitude en atmosphère** (thème Vol, écrans et overlay) et nouvelle
+  condition d'affichage **En atmosphère** : en vaisseau, dans une atmosphère, d'après la densité de
+  l'air au vaisseau, avec 3 s de délai à la limite pour ne pas clignoter (ticket 648).
+- Styles de l'application : **Classique** (le style actuel, par défaut, inchangé), **Glace** (verre
+  gris-bleu, traits cyan, angles coupés, en-têtes hachurés, jauges en blocs, police Oxanium) et
+  **Ambre** (terminal ambre, cadres droits doublés, bandeaux inversés, jauges graduées, trame, police
+  Share Tech Mono). Choix dans Réglages > Style avec un aperçu, et un style propre à l'overlay dans
+  son éditeur (version allégée sur le jeu). Cette première étape couvre les cadres, les jauges, les
+  valeurs, les tuiles, la Session et l'alerte missile ; les autres widgets suivent. Dans Glace et
+  Ambre, une valeur en alerte a aussi un signe. Chaque style est une déclaration dans un seul
+  fichier ; la marche pour en ajouter un est dans `docs/styles.md` (ticket 639).
+- Style propre à un écran, dans l'éditeur (Thème de l'écran > Style de l'écran) : le bandeau du haut
+  et les autres écrans gardent le style de l'application, les couleurs du thème de l'écran restent
+  prioritaires. Exporté et importé avec l'écran, réglable par l'assistant MCP (ticket 644).
+- Style selon le constructeur du vaisseau (Réglages > Style), désactivé par défaut : une liste à vous
+  associe un style à chaque constructeur, le constructeur actuel est proposé ; à pied, le style de
+  l'application revient, sans clignotement. L'ordre de priorité des styles est rappelé dans les
+  Réglages (ticket 645).
+- Glace et Ambre redessinent tous les widgets et toutes les pages, pas seulement leurs couleurs :
+  boutons et interrupteurs (angles coupés, double trait, état actif hachuré ou en vidéo inverse),
+  voyants carrés ou en losange, traits du cap, des bandes, du variomètre et de la silhouette,
+  courbes en marches ou sans remplissage, pastilles, marques et traits sous les textes, onglets et
+  champs des Réglages, des Statistiques, des éditeurs, des modales et de la galerie. Un test parcourt
+  chaque style et chaque sorte de widget (ticket 646).
+
+### Documentation
+
+- README (anglais et français) à jour avec les styles et l'altitude en atmosphère, captures de la
+  vue Pilote en Glace et en Ambre.
+
 ## [1.4.0] - 2026-12-24
 
 Des libellés et des formats d'affichage par donnée, des jauges de saut quantique qui se vident pendant

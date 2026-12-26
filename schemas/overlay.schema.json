@@ -21,6 +21,10 @@
     "background": {
       "type": "boolean"
     },
+    "style": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,32}$"
+    },
     "items": {
       "maxItems": 32,
       "type": "array",
@@ -145,7 +149,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -153,6 +157,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -438,7 +443,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -446,6 +451,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -591,7 +597,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -599,6 +605,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -744,7 +751,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -752,6 +759,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -897,7 +905,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -905,6 +913,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -1050,7 +1059,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -1058,6 +1067,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -1203,7 +1213,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -1211,6 +1221,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -1356,7 +1367,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -1364,6 +1375,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -1509,7 +1521,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -1517,6 +1529,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -1662,7 +1675,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -1670,6 +1683,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -1815,7 +1829,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -1823,6 +1837,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -1968,7 +1983,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -1976,6 +1991,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -2121,7 +2137,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -2129,6 +2145,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -2274,7 +2291,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -2282,6 +2299,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -2427,7 +2445,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -2435,6 +2453,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -2774,7 +2793,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -2782,6 +2801,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -3051,7 +3071,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -3059,6 +3079,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -3326,7 +3347,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -3334,6 +3355,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -3509,7 +3531,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -3517,6 +3539,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -3666,7 +3689,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -3674,6 +3697,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -3827,7 +3851,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -3835,6 +3859,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -3984,7 +4009,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -3992,6 +4017,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -4157,7 +4183,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -4165,6 +4191,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -4310,7 +4337,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -4318,6 +4345,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -4463,7 +4491,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -4471,6 +4499,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -4616,7 +4645,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -4624,6 +4653,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -4769,7 +4799,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -4777,6 +4807,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -4922,7 +4953,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -4930,6 +4961,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -5075,7 +5107,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -5083,6 +5115,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -5289,7 +5322,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -5297,6 +5330,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -5461,7 +5495,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -5469,6 +5503,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",
@@ -5639,7 +5674,7 @@
                   },
                   "when": {
                     "minItems": 1,
-                    "maxItems": 13,
+                    "maxItems": 14,
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -5647,6 +5682,7 @@
                           "type": "string",
                           "enum": [
                             "quantum",
+                            "atmosphere",
                             "on_foot",
                             "pilot",
                             "crew",

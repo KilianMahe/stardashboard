@@ -61,16 +61,29 @@
 
   .label {
     min-width: 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-dim);
     text-transform: uppercase;
     overflow-wrap: anywhere;
   }
 
   .value {
-    font-size: 16px;
+    font-size: calc(16px * var(--sd-font-scale, 1));
+    text-shadow: var(--sd-value-glow, none);
+  }
+
+  /* An alert is also told by a sign before the value (styles that set one). */
+  [data-severity='warning'] .value::before {
+    content: var(--sd-sign-warn, none);
+    color: var(--sd-warn);
+  }
+
+  [data-severity='danger'] .value::before,
+  [data-severity='critical'] .value::before {
+    content: var(--sd-sign-danger, none);
+    color: var(--sd-danger);
   }
 
   small {
@@ -81,17 +94,27 @@
 
   .track {
     position: relative;
-    height: 8px;
+    height: var(--sd-gauge-h, 8px);
     overflow: hidden;
-    border-radius: 2px;
+    border-radius: var(--sd-gauge-radius, 2px);
     background: var(--sd-track);
+  }
+
+  /* Graduations across the bar (styles that set them), over the fill. */
+  .track::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--sd-gauge-ticks-x, none);
+    pointer-events: none;
   }
 
   .fill {
     position: absolute;
     inset: 0 auto 0 0;
     background: var(--fill);
-    box-shadow: 0 0 6px var(--fill);
+    box-shadow: 0 0 calc(6px * var(--sd-glow, 1)) var(--fill);
+    mask-image: var(--sd-gauge-mask-x, none);
     transition: width 0.15s linear, height 0.15s linear;
   }
 
@@ -109,12 +132,18 @@
 
   [data-orientation='vertical'] .track {
     flex: 1;
-    width: 14px;
+    width: calc(var(--sd-gauge-h, 8px) + 6px);
     height: auto;
     min-height: 60px;
   }
 
+  [data-orientation='vertical'] .track::after {
+    background: var(--sd-gauge-ticks-y, none);
+  }
+
   [data-orientation='vertical'] .fill {
     inset: auto 0 0 0;
+    mask-image: var(--sd-gauge-mask-y, none);
+    mask-position: bottom;
   }
 </style>

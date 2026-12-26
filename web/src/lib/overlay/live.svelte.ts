@@ -3,6 +3,7 @@
 
 import { defaultOverlay, type OverlayLayout } from './schema'
 import { loadOverlay, type LoadedOverlay } from './api'
+import type { Appearance } from '../styles/appearance.svelte'
 
 export const CHECK_MS = 2000
 
@@ -10,6 +11,8 @@ export class LiveOverlay {
   layout: OverlayLayout = $state(defaultOverlay())
   revision = $state(-1)
   errors: string[] = $state([])
+  /** The style of the whole app, which the overlay takes unless its layout has its own. */
+  appearance: Appearance = $state({})
   #timer: ReturnType<typeof setInterval> | null = null
 
   constructor(private readonly load: () => Promise<LoadedOverlay> = () => loadOverlay()) {}
@@ -18,6 +21,8 @@ export class LiveOverlay {
   async refresh(): Promise<void> {
     try {
       const loaded = await this.load()
+      const appearance = loaded.appearance ?? {}
+      if (JSON.stringify(appearance) !== JSON.stringify(this.appearance)) this.appearance = appearance
       if (loaded.revision === this.revision) return
       this.layout = loaded.layout
       this.revision = loaded.revision

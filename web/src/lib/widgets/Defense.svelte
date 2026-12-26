@@ -47,14 +47,14 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
-    letter-spacing: 0.1em;
+    font-size: calc(11px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-label);
     text-transform: uppercase;
   }
 
   .value {
-    font-size: 20px;
+    font-size: calc(20px * var(--sd-font-scale, 1));
     color: var(--tone);
   }
 
@@ -67,7 +67,7 @@
     position: relative;
     width: 14px;
     min-height: 20px;
-    border-radius: 3px;
+    border-radius: min(3px, var(--sd-gauge-radius, 3px));
     background: var(--sd-track);
   }
 
@@ -76,7 +76,8 @@
     right: 0;
     bottom: 0;
     left: 0;
-    border-radius: 3px;
+    border-radius: min(3px, var(--sd-gauge-radius, 3px));
     background: var(--tone);
+    mask-image: var(--sd-gauge-mask-x, none);
   }
 </style>

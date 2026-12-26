@@ -56,11 +56,19 @@ machine, et adapte son affichage à ce que vous faites.
 - **Conditions d'affichage** sur les données du jeu : un widget visible seulement quand les
   boucliers passent sous 30 %, quand le train est sorti… Une ou plusieurs conditions, toutes ou au
   moins une. Une condition ne fait qu'afficher ou masquer un widget : elle ne déclenche jamais
-  d'action du jeu.
-- **Widgets prêts à l'emploi** : 24 modèles dans l'éditeur d'écrans et celui de l'overlay, par
+  d'action du jeu. **En atmosphère** n'affiche un widget qu'en vaisseau dans une atmosphère,
+  d'après la densité de l'air au vaisseau, avec 3 s de délai à la limite pour ne pas clignoter.
+- **Styles** : **Classique** (l'allure d'origine, par défaut), **Glace** (verre gris-bleu, traits
+  cyan, angles coupés, jauges en blocs) et **Ambre** (terminal ambre, cadres droits doublés,
+  bandeaux inversés, jauges graduées). Chaque widget, bouton, voyant, onglet et page est redessiné
+  dans le style, pas seulement recoloré ; la disposition des écrans ne change pas. Un style pour
+  toute l'application dans les réglages, un par écran dans l'éditeur, un pour l'overlay, et au
+  choix un par constructeur de vaisseau, selon une liste à vous. Les styles sont des créations du
+  projet, avec des polices libres (SIL OFL).
+- **Widgets prêts à l'emploi** : 25 modèles dans l'éditeur d'écrans et celui de l'overlay, par
   thème et avec une recherche : des alertes visibles seulement si besoin (boucliers, coque,
   carburants, faim, soif, oxygène, santé, surchauffe, missile entrant, boost) et des lectures
-  courantes (vitesse et altitude, voyage quantique, besoins vitaux, environnement, temps de jeu,
+  courantes (vitesse et altitude, altitude en atmosphère, voyage quantique, besoins vitaux, environnement, temps de jeu,
   réseau, images par seconde…).
 - **Temps de jeu et statistiques** : StarDashboard compte le temps passé en jeu (menu pause compris,
   sans le menu principal ni les chargements), par session, et ajoute à chaque lancement les parties
@@ -118,6 +126,12 @@ Les widgets prêts à l'emploi, et les statistiques du temps de jeu (historique 
 ![Widgets prêts à l'emploi](docs/captures/galerie-1920x1080.png)
 
 ![Statistiques du temps de jeu](docs/captures/statistiques-1920x1080.png)
+
+La vue Pilote dans les styles Glace et Ambre.
+
+![Vue Pilote, style Glace](docs/captures/pilote-glace-1920x1080.png)
+
+![Vue Pilote, style Ambre](docs/captures/pilote-ambre-1920x1080.png)
 
 ## Installation
 

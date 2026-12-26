@@ -102,16 +102,28 @@
     flex: none;
     width: 16px;
     border: 1px solid var(--sd-line);
-    border-radius: 3px;
+    border-radius: min(3px, var(--sd-gauge-radius, 3px) * 1.5);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-track);
     overflow: hidden;
+  }
+
+  /* Graduations across the tube (styles that set them), over the level. */
+  .tube::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--sd-gauge-ticks-y, none);
+    pointer-events: none;
   }
 
   .level {
     position: absolute;
     inset: auto 0 0;
     background: var(--fill);
-    box-shadow: 0 0 6px var(--fill);
+    box-shadow: 0 0 calc(6px * var(--sd-glow, 1)) var(--fill);
+    mask-image: var(--sd-gauge-mask-y, none);
+    mask-position: bottom;
     transition: height 0.3s;
   }
 
@@ -146,16 +158,16 @@
   }
 
   .state {
-    font-size: 11px;
-    letter-spacing: 0.06em;
+    font-size: calc(11px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.06em * var(--sd-tracking, 1));
     color: var(--fill);
     text-transform: uppercase;
   }
 
   .label {
     overflow: hidden;
-    font-size: 11px;
-    letter-spacing: 0.1em;
+    font-size: calc(11px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.1em * var(--sd-tracking, 1));
     color: var(--sd-label);
     text-overflow: ellipsis;
     text-transform: uppercase;

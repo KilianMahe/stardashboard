@@ -390,8 +390,9 @@
 
   .figures > div {
     padding: 6px 12px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius);
+    clip-path: var(--sd-control-clip, none);
     background: linear-gradient(var(--sd-panel-top), var(--sd-panel-bottom));
   }
 
@@ -432,8 +433,9 @@
   .tabs button,
   select {
     padding: 6px 14px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control);
     color: var(--sd-fg);
     font: inherit;
@@ -443,6 +445,9 @@
   .tabs button[aria-selected='true'] {
     background: var(--sd-control-active);
     border-color: var(--sd-accent);
+    color: color-mix(in srgb, var(--sd-bg) var(--sd-active-fill, 0%), currentColor);
+    background-image: var(--sd-active-texture, none);
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--sd-accent) var(--sd-active-fill, 0%), transparent);
   }
 
   .period {
@@ -460,8 +465,9 @@
     justify-content: center;
     gap: 10px;
     padding: 10px 12px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius);
+    clip-path: var(--sd-control-clip, none);
     background: linear-gradient(var(--sd-panel-top), var(--sd-panel-bottom));
   }
 

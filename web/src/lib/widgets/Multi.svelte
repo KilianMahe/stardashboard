@@ -35,11 +35,11 @@
 
   [data-direction='horizontal'] > :global(* + *) {
     padding-left: 10px;
-    border-left: 1px solid var(--sd-line);
+    border-left: 1px var(--sd-rule, solid) var(--sd-line);
   }
 
   [data-direction='vertical'] > :global(* + *) {
     padding-top: 6px;
-    border-top: 1px solid var(--sd-line);
+    border-top: 1px var(--sd-rule, solid) var(--sd-line);
   }
 </style>

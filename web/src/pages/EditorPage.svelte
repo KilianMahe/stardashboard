@@ -7,7 +7,9 @@
   import Inspector from '../lib/editor/Inspector.svelte'
   import WidgetDialog from '../lib/editor/WidgetDialog.svelte'
   import type { ActionPort } from '../lib/widgets/action'
-  import { t, tn, type Key } from '../lib/i18n/index.svelte'
+  import { locale, t, tn, type Key } from '../lib/i18n/index.svelte'
+  import { STYLES } from '../lib/styles'
+  import { appStyle } from '../lib/styles/appearance.svelte'
   import { dismiss, toast } from '../lib/ui/toast.svelte'
   import {
     PRESETS,
@@ -26,7 +28,7 @@
   import type { ScreenLibrary } from '../lib/screens/library.svelte'
   import { parseScreen, type Screen } from '../lib/screens/schema'
   import { MAX_FILE_BYTES, exportName, exportScreen, importScreen } from '../lib/screens/transfer'
-  import { DEFAULT_THEME, THEME_VARIABLES, themeStyle, type ThemeColor } from '../lib/theme'
+  import { DEFAULT_THEME, THEME_VARIABLES, screenStyle, type ThemeColor } from '../lib/theme'
   import Icon from '../lib/ui/Icon.svelte'
   import Gallery from '../lib/editor/Gallery.svelte'
   import WidgetPreview from '../lib/editor/WidgetPreview.svelte'
@@ -355,6 +357,24 @@
       {#if draft.theme && !readOnly}
         <button type="button" onclick={() => edit({ ...draft, theme: undefined })}>{t('editor.theme.default')}</button>
       {/if}
+      <!-- The screen's own style (ticket 644): an exception to the app's style. -->
+      <label class="field style">
+        <span>{t('editor.style')}</span>
+        <select
+          data-testid="screen-style"
+          disabled={readOnly}
+          value={draft.style ?? ''}
+          onchange={(e) => {
+            const { style: _, ...rest } = draft
+            const id = e.currentTarget.value
+            edit(id === '' ? rest : { ...rest, style: id })
+          }}
+        >
+          <option value="">{t('editor.style.inherit', { value: appStyle().name[locale.lang] })}</option>
+          {#each STYLES as style (style.id)}<option value={style.id}>{style.name[locale.lang]}</option>{/each}
+        </select>
+      </label>
+      <p class="hint">{t('editor.style.hint')}</p>
     </details>
 
     <h3>{t('editor.addWidget')}</h3>
@@ -459,7 +479,7 @@
         port={noAction}
         width={(widget.w * (globalThis.innerWidth || 1600)) / draft.grid.columns}
         height={(widget.h * Math.max(200, (globalThis.innerHeight || 900) - 48)) / draft.grid.rows}
-        style={themeStyle(draft.theme)}
+        style={screenStyle(draft)}
       />
     {/snippet}
     {#snippet tools()}
@@ -505,6 +525,14 @@
     border-right-width: 1px;
   }
 
+  .screen-settings .style {
+    display: grid;
+    gap: 4px;
+    margin-top: 10px;
+    color: var(--sd-label);
+    font-size: 0.8rem;
+  }
+
   .screen-settings summary {
     min-height: 32px;
     padding: 6px 0;
@@ -520,8 +548,9 @@
   .tabs a {
     flex: 1;
     padding: 6px 8px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     color: var(--sd-label);
     font-size: 0.8rem;
     text-align: center;
@@ -530,8 +559,10 @@
 
   .tabs a[aria-current='page'] {
     border-color: var(--sd-accent);
-    color: var(--sd-fg);
+    color: color-mix(in srgb, var(--sd-bg) var(--sd-active-fill, 0%), var(--sd-fg));
     background: color-mix(in srgb, var(--sd-accent) 18%, transparent);
+    background-image: var(--sd-active-texture, none);
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--sd-accent) var(--sd-active-fill, 0%), transparent);
   }
 
   h3 {
@@ -674,8 +705,9 @@
     max-height: 40vh;
     overflow: auto;
     padding: 6px 14px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 6px;
+    clip-path: var(--sd-control-clip, none);
     background: color-mix(in srgb, var(--sd-bg, #050b14) 94%, var(--sd-danger));
     font-size: 0.8rem;
     box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
@@ -733,8 +765,9 @@
   select {
     height: 30px;
     padding: 0 8px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: 4px;
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-fg);
     font: inherit;
@@ -752,8 +785,9 @@
     justify-content: center;
     height: 32px;
     padding: 0 12px;
-    border: 1px solid var(--sd-line);
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
     border-radius: var(--sd-radius-control, 4px);
+    clip-path: var(--sd-control-clip, none);
     background: var(--sd-control, #0a1626);
     color: var(--sd-label);
     font: inherit;

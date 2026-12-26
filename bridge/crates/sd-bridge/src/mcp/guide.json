@@ -173,6 +173,7 @@
     "h": 1
    }
   },
+  "style": "Optional \"style\" of a screen: the id of one of the styles (see styles) for this screen alone; left out: the style the player chose for the whole app. Its \"theme\" colors still win over the style's.",
   "buttons": "Widgets with buttons (actions, switches, powercontrols, flight) send one game action per click of the player, never by themselves. Buttons added through you are flagged to the player."
  },
  "overlay": {
@@ -185,19 +186,38 @@
    "flight",
    "powercontrols",
    "switches"
-  ]
+  ],
+  "style": "Optional \"style\": the id of one of the styles (see styles) for the overlay alone; left out: the style the player chose for the whole app. Only the look changes (colors, frames, font, gauges), never the placement."
  },
+ "styles": [
+  {
+   "id": "classic",
+   "name": "Classic",
+   "look": "Night blue, rounded corners, solid gauges: the original look."
+  },
+  {
+   "id": "glace",
+   "name": "Ice",
+   "look": "Blue-grey glass screens, cyan lines, cut corners, gauges in blocks."
+  },
+  {
+   "id": "ambre",
+   "name": "Amber",
+   "look": "Amber terminal, square double frames, reversed title bands, graduated gauges."
+  }
+ ],
  "when": {
   "order": "A widget shows when all of these hold: its screen is shown (view, set_view_screen) or, in the overlay, its item.show holds; one of the contexts of \"when\" holds, if it names any; and its conditions on the data hold. The \"missile\" widget also needs the game's missile warning.",
   "contexts": {
    "list": [
     "quantum",
+    "atmosphere",
     "on_foot",
     "pilot",
     "crew",
     "mining"
    ],
-   "meaning": "quantum: aligning or travelling in quantum; the views as detected. One of those named is enough."
+   "meaning": "quantum: aligning or travelling in quantum; atmosphere: in a ship, inside an atmosphere (from the air density at the ship, held 3 s at its edge); the views as detected. One of those named is enough."
   },
   "conditions": {
    "shape": "{ \"field\": data id, \"op\": operator, \"value\": number, \"to\": number (between only) } or { \"field\", \"op\": \"is\" | \"isNot\", \"values\": [texts] }",

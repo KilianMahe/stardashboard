@@ -40,15 +40,15 @@
   }
 
   .parents {
-    font-size: 12px;
-    letter-spacing: 0.08em;
+    font-size: calc(12px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.08em * var(--sd-tracking, 1));
     color: var(--sd-dim);
   }
 
   .place {
-    font-size: 20px;
+    font-size: calc(20px * var(--sd-font-scale, 1));
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: calc(0.04em * var(--sd-tracking, 1));
   }
 
   .tags {
@@ -59,11 +59,12 @@
 
   .tag {
     padding: 3px 8px;
-    border: 1px solid var(--sd-line);
-    border-radius: 3px;
-    font-size: 12px;
+    border: var(--sd-control-border, 1px solid) var(--sd-line);
+    border-radius: min(3px, var(--sd-chip-radius, 3px));
+    clip-path: var(--sd-chip-clip, none);
+    font-size: calc(12px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: calc(0.08em * var(--sd-tracking, 1));
     color: var(--sd-label);
   }
 
@@ -91,8 +92,8 @@
 
   .label {
     flex: 1;
-    font-size: 13px;
-    letter-spacing: 0.08em;
+    font-size: calc(13px * var(--sd-font-scale, 1));
+    letter-spacing: calc(0.08em * var(--sd-tracking, 1));
     color: var(--sd-dim);
   }
 
@@ -102,6 +103,7 @@
   }
 
   .pip {
+    rotate: var(--sd-lamp-turn, 0deg);
     width: 14px;
     height: 8px;
     border-radius: 1px;
@@ -113,7 +115,7 @@
   }
 
   .value {
-    font-size: 18px;
+    font-size: calc(18px * var(--sd-font-scale, 1));
     color: var(--tone);
   }
 </style>

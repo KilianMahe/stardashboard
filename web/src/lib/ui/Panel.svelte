@@ -45,10 +45,17 @@
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    background: linear-gradient(180deg, var(--sd-panel-top), var(--sd-panel-bottom));
+    /* The style's look (lib/styles): cut corners with their two diagonal lines, a texture over the
+       color, the frame's shadow. With the classic style: no cut, no texture. */
+    background:
+      linear-gradient(135deg, transparent calc(50% - 0.8px), var(--sd-line) 50%, transparent calc(50% + 0.8px)) 0 0 / var(--sd-cut, 0px) var(--sd-cut, 0px) no-repeat,
+      linear-gradient(135deg, transparent calc(50% - 0.8px), var(--sd-line) 50%, transparent calc(50% + 0.8px)) 100% 100% / var(--sd-cut, 0px) var(--sd-cut, 0px) no-repeat,
+      var(--sd-panel-texture, none),
+      linear-gradient(180deg, var(--sd-panel-top), var(--sd-panel-bottom));
     border: 1px solid var(--sd-line);
     border-radius: var(--sd-radius);
-    box-shadow: inset 0 1px 0 rgb(120 180 255 / 6%);
+    box-shadow: var(--sd-panel-shadow, inset 0 1px 0 rgb(120 180 255 / 6%));
+    clip-path: var(--sd-cut-clip, none);
   }
 
   /* No frame: transparent, the text and drawings keep a light dark outline on a bright scene. */
@@ -56,12 +63,15 @@
     background: none;
     border-color: transparent;
     box-shadow: none;
-    text-shadow:
+    clip-path: none;
+    /* The values take it too, in place of the style's glow. */
+    --sd-value-glow:
       -1px 0 0 rgb(0 0 0 / 75%),
       1px 0 0 rgb(0 0 0 / 75%),
       0 -1px 0 rgb(0 0 0 / 75%),
       0 1px 0 rgb(0 0 0 / 75%),
       0 0 4px rgb(0 0 0 / 90%);
+    text-shadow: var(--sd-value-glow);
   }
 
   .panel[data-bare='true'] :global(svg),
@@ -70,58 +80,55 @@
     filter: drop-shadow(0 0 1px rgb(0 0 0 / 90%)) drop-shadow(0 0 3px rgb(0 0 0 / 60%));
   }
 
+  /* The title line: on the panel, or on a band (hatched, in reverse video…) set by the style. */
   header {
+    --tone: var(--sd-accent);
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 12px 0;
+    padding: var(--sd-head-pad, 8px 12px 0);
+    background: var(--sd-head-band, none);
+    clip-path: var(--sd-head-clip, none);
+  }
+
+  /* Without a band, the panel's padding keeps the room above the title. */
+  .panel[data-bare='true'] header {
+    background: none;
   }
 
   .mark {
     flex: none;
-    width: 3px;
+    width: var(--sd-head-mark, 3px);
     height: 12px;
     border-radius: 1px;
-    background: var(--sd-accent);
+    background: var(--sd-head-ink, var(--tone));
   }
 
   .icon {
     display: flex;
-    color: var(--sd-accent);
+    color: var(--sd-head-ink, var(--tone));
   }
 
-  [data-tone='ok'] .icon {
-    color: var(--sd-ok);
+  [data-tone='ok'] header {
+    --tone: var(--sd-ok);
   }
 
-  [data-tone='warn'] .icon {
-    color: var(--sd-warn);
+  [data-tone='warn'] header {
+    --tone: var(--sd-warn);
   }
 
-  [data-tone='danger'] .icon {
-    color: var(--sd-danger);
-  }
-
-  [data-tone='ok'] .mark {
-    background: var(--sd-ok);
-  }
-
-  [data-tone='warn'] .mark {
-    background: var(--sd-warn);
-  }
-
-  [data-tone='danger'] .mark {
-    background: var(--sd-danger);
+  [data-tone='danger'] header {
+    --tone: var(--sd-danger);
   }
 
   h2 {
     flex: 1;
     margin: 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--sd-font-scale, 1));
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: calc(0.12em * var(--sd-tracking, 1));
     text-transform: uppercase;
-    color: var(--sd-label);
+    color: var(--sd-head-ink, var(--sd-label));
   }
 
   .body {
